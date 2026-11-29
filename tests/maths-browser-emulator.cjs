@@ -38,7 +38,8 @@ const paths=['maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html'
  await page.locator('.option').first().waitFor();
  assert.equal(await page.locator('.option').count(),4);
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path+' '+width+' overflow');
- await page.locator('.option').first().click();await page.locator('#check').click();await page.locator('#continue').click();
+ const word=path.includes('direct-inverse-proportion-word-problems');
+ if(word){await page.locator('[data-original-index="2"]').click();await page.locator('#check').click();assert.ok(await page.locator('.option').first().evaluate(e=>e.classList.contains('correct')));await page.reload();await page.waitForSelector('.option.correct');assert.equal(await page.locator('.option.correct').getAttribute('data-original-index'),'2');await page.locator('#continue').click();}else{await page.locator('.option').first().click();await page.locator('#check').click();await page.locator('#continue').click();}
  if(['maths-inverse-proportion-quiz.html','maths-direct-proportion-quiz.html','maths-direct-inverse-proportion-word-problems-quiz.html'].includes(path)){
  await page.getByRole('link',{name:'Learn',exact:true}).click();
  await page.getByRole('link',{name:'Simulator',exact:true}).click();
@@ -53,7 +54,7 @@ const paths=['maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html'
  await page.getByText('Progress saved.',{exact:true}).waitFor({timeout:20000});
  const topic=path.replace(/^maths-/,'').replace(/-quiz.html$/,'');
  const read=()=>page.evaluate(async topic=>{const a=SkillUpAuth;return (await a.db.collection('skillup_progress').doc(a.auth.currentUser.uid+'_Mathematics_'+topic).get()).data();},topic);
- const prior=await read();assert.equal(prior.total_questions,30);assert.equal(prior.xp,prior.score*10);
+ const prior=await read();assert.equal(prior.total_questions,30);assert.equal(prior.xp,prior.score*10);if(word)assert.equal(prior.score,8,'balanced positions must preserve canonical scoring');
  assert.ok(await page.locator('#retryWrong').isVisible(), 'Partial practice must be exercised');
  {
  await page.locator('#retryWrong').click();

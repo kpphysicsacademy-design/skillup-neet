@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f3f9ff">
-<meta name="skillup-release" content="20261115-comparing-numbers-quiz-standard-v1">
+<meta name="skillup-release" content="20261129-comparing-numbers-design-v2">
 <meta name="description" content="Practise comparing and ordering whole numbers, decimals, fractions and integers with 30 questions, instant explanations and mistake revision.">
 <title>SkillUp Maths | Comparing Numbers — Practice</title>
 <style>
@@ -47,6 +47,12 @@ main{width:min(100% - 24px,620px);margin:auto;padding:12px 8px 28px}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(max-width:480px){.nav{min-height:44px;padding:5px 9px;gap:7px}.brand{font-size:14px}.pill{font-size:10px;padding:5px 7px}main{width:100%;padding:10px 9px 22px}.hero{padding:2px 2px 10px}.hero h1{font-size:19px}.quiz,.finish{padding:12px;border-radius:11px}.question{font-size:18px;margin:7px 0 11px}.option{min-height:39px;padding:7px 9px;font-size:13px}.options{gap:6px}.btn{min-height:37px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+
+/* Compact, high-contrast quiz layout; preserve existing controls and progress IDs. */
+:root{--ink:#111827;--muted:#475569;--bg:#fff;--line:#dce3ea;--green:#287a19;--blue:#1769aa}
+main{max-width:620px;padding-bottom:24px}.hero h1{color:#111827}.hero .muted{display:none}
+.quiz{border:0;padding:8px 0 12px}.question{font-weight:800;overflow-wrap:anywhere}.option{min-height:48px;border-radius:12px;border:1px solid #dce3ea;box-shadow:0 2px 0 #e5e9ef;font-size:15px}.option span:last-child{min-width:0;overflow-wrap:anywhere}.letter{width:28px;height:28px;flex-basis:28px;border:0;color:#111827;background:#e6eeff}.option:nth-child(2) .letter{background:#dcfce7}.option:nth-child(3) .letter{background:#fff0d5}.option:nth-child(4) .letter{background:#f3e8ff}.option.selected{outline:2px solid var(--blue);outline-offset:-2px}.btn{min-height:44px}.track{height:8px}.progress-row{font-size:12px;color:#111827}.topic-link{min-height:44px;background:#f0f7ff;margin:8px 0;color:#174d80}.nav{flex-wrap:wrap}.brand{white-space:normal}.qmeta{color:#475569}
+@media(max-width:480px){.quiz{padding:8px 0 12px}.option{min-height:48px;font-size:14px}.btn{min-height:44px}.hero h1{font-size:20px}}
 </style>
 
 </head>
@@ -65,7 +71,7 @@ main{width:min(100% - 24px,620px);margin:auto;padding:12px 8px 28px}
 <p class="muted">Whole numbers · Decimals · Fractions · Integers · Ordering</p>
 <a class="topic-link" href="maths-comparing-numbers-simulator.html?v=20261110-comparing-numbers-simulator-v1">🔢 Explore Comparing Numbers Simulator →</a>
 
-<div class="progress-row"><span id="progressText">Question 1 of 30</span><span id="percent">0%</span></div>
+<div class="progress-row"><span id="progressText">Question 1 of 30</span><span id="percent">0 / 30</span></div>
 <div class="track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="fill"></div></div>
 </section>
 <section class="quiz" id="quiz">
@@ -94,7 +100,7 @@ const $=id=>document.getElementById(id);
 function render(){
  chosen=null;locked=false;const item=questions[index];
  $('progressText').textContent='Question '+(index+1)+' of '+questions.length;
- $('percent').textContent=Math.round(index/questions.length*100)+'%';
+ $('percent').textContent=index+' / '+questions.length;
  $('fill').style.width=(index/questions.length*100)+'%';document.querySelector('[role="progressbar"]').setAttribute('aria-valuenow',String(Math.round(index/questions.length*100)));
  $('qmeta').textContent='QUESTION '+(index+1)+' · '+item.d;
  $('question').textContent=item.q;$('feedback').className='feedback';$('feedback').textContent='';
@@ -114,7 +120,7 @@ $('check').addEventListener('click',()=>{
 $('continue').addEventListener('click',()=>{
  if(!locked)return;index++;
  if(index<questions.length){render();window.scrollTo({top:0,behavior:'smooth'});return;}
- $('quiz').style.display='none';$('fill').style.width='100%';$('progressText').textContent='Quiz complete';$('percent').textContent='100%';document.querySelector('[role="progressbar"]').setAttribute('aria-valuenow','100');
+ $('quiz').style.display='none';$('fill').style.width='100%';$('progressText').textContent='Quiz complete';$('percent').textContent=questions.length+' / '+questions.length;document.querySelector('[role="progressbar"]').setAttribute('aria-valuenow','100');
  const pct=Math.round(score/questions.length*100),card=document.createElement('section');card.className='finish';
  card.innerHTML='<div class="trophy">🏆</div><h2>Comparing Numbers Complete!</h2><p><a href="maths-comparing-numbers-simulator.html?v=20261110-comparing-numbers-simulator-v1" style="color:#116b96;font-weight:850;text-decoration:none">🔢 Explore Comparing Numbers Simulator →</a></p><div class="score">'+score+' / '+questions.length+'</div><p class="muted">'+pct+'% correct • '+(score*10)+' XP earned</p><div id="wrongReview" style="text-align:left;margin-top:18px"></div><button class="btn" id="retryWrong" style="display:'+(wrongAttempts.length?'inline-block':'none')+'">↻ Retry wrong answers ('+wrongAttempts.length+')</button><br><button class="btn" id="retry" style="margin-top:12px">Practice all questions again</button>';
  const review=card.querySelector('#wrongReview');

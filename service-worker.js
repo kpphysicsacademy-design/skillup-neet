@@ -3,7 +3,7 @@
  * Firebase and all cross-origin requests remain network-only; user progress/API data
  * is never added to Cache Storage.
  */
-const CACHE_NAME = 'skillup-offline-v30-zoology-quiz-learn-navigation';
+const CACHE_NAME = 'skillup-offline-v31-maths-header';
 const PRECACHE_URLS = [
   '/index.html',
   '/learn.html',
@@ -93,7 +93,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(request);
-    const freshTheme = /^\/(?:shared-nav\.js|physics-design-system\.css|physics-duolingo-quiz\.css|physics-physical-quantities-theme\.css)$/.test(url.pathname);
+    const freshTheme = /^\/(?:shared-nav\.js|maths-standard-header\.js|physics-design-system\.css|physics-duolingo-quiz\.css|physics-physical-quantities-theme\.css)$/.test(url.pathname);
     const networkFetch = fetch(request, freshTheme ? {cache:'no-cache'} : {}).then(response => {
       if (response && response.ok && response.type === 'basic') {
         cache.put(request, response.clone()).catch(() => {});

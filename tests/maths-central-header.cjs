@@ -28,6 +28,16 @@ const assert = require('node:assert/strict');
  const back=page.locator('header a.back,header a.su-maths-back').first();
  await back.click();
  await page.waitForURL('**/maths-home.html*');
+ await page.goto('http://127.0.0.1:8765/maths-positive-negative-rationals-quiz.html');
+ await page.waitForFunction(()=>!!document.getElementById('skillup-chemistry-quiz-theme'));
+ const links=page.locator('.topic-actions > a');
+ assert.deepEqual(await links.allTextContents(),['Learn','Simulator']);
+ const layout=await links.evaluateAll(xs=>xs.map(x=>{const r=x.getBoundingClientRect(),s=getComputedStyle(x);return {x:r.x,y:r.y,w:r.width,h:r.height,bg:s.backgroundColor,color:s.color,href:x.getAttribute('href')};}));
+ assert.equal(layout.length,2);assert.ok(Math.abs(layout[0].y-layout[1].y)<1);assert.ok(Math.abs(layout[0].w-layout[1].w)<1);assert.ok(layout[1].x>=layout[0].x+layout[0].w);
+ for(const x of layout){assert.equal(x.bg,'rgb(255, 255, 255)');assert.equal(x.color,'rgb(17, 17, 17)');assert.ok(x.h>=44);}
+ assert.match(layout[0].href,/maths-positive-negative-rationals-learn\.html/);assert.match(layout[1].href,/maths-positive-negative-rationals-simulator\.html/);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ console.log('PASS rational navigation',width);
  console.log('PASS',width);
  await page.close();
  }

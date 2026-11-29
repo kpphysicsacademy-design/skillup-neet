@@ -28,7 +28,8 @@ const paths=['maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html'
  const topic=path.replace(/^maths-/,'').replace(/-quiz.html$/,'');
  const read=()=>page.evaluate(async topic=>{const a=SkillUpAuth;return (await a.db.collection('skillup_progress').doc(a.auth.currentUser.uid+'_Mathematics_'+topic).get()).data();},topic);
  const prior=await read();assert.equal(prior.total_questions,30);assert.equal(prior.xp,prior.score*10);
- if(await page.locator('#retryWrong').isVisible()){
+ assert.ok(await page.locator('#retryWrong').isVisible(), 'Partial practice must be exercised');
+ {
  await page.locator('#retryWrong').click();
  for(let i=0;i<30;i++){await page.locator('.option').first().click();await page.locator('#check').click();await page.locator('#continue').click();if(await page.locator('#quiz').isHidden())break;}
  await page.getByText('Practice only — full quiz progress unchanged.',{exact:true}).waitFor();

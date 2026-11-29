@@ -6,7 +6,7 @@ const paths=['maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html'
  const ctx=await browser.newContext({viewport:{width,height:900}});
  await ctx.route('**/firebasejs/10.12.2/*',async route=>{const name=route.request().url().split('/').pop();await route.fulfill({path:require('node:path').join(process.cwd(),'node_modules/firebase',name),contentType:'application/javascript'});});
  await ctx.route('**/central-config.js*',route=>route.fulfill({contentType:'application/javascript',body:"window.SKILLUP_FIREBASE_CONFIG={apiKey:'demo-key',authDomain:'demo-skillup-maths.firebaseapp.com',projectId:'demo-skillup-maths'};firebase.initializeApp(window.SKILLUP_FIREBASE_CONFIG);firebase.auth().useEmulator('http://127.0.0.1:9099');firebase.firestore().useEmulator('127.0.0.1',8080);"}));
- await ctx.route('**/identitytoolkit.googleapis.com/**',r=>r.abort());
+ await ctx.route('https://identitytoolkit.googleapis.com/**',r=>r.abort());
  const page=await ctx.newPage();
  page.on('requestfailed',r=>console.error('Browser request failed',r.url(),r.failure()?.errorText));
  page.on('pageerror',e=>console.error('Browser page error',e.message));

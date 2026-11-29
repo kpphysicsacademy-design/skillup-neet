@@ -15,6 +15,7 @@ const paths=['maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html'
  if(process.env.MATHS_NATIVE_AUTH==='1'){
  const cdp=await ctx.newCDPSession(page);
  await cdp.send('Network.enable');
+ await cdp.send('Browser.setPermission',{permission:{name:'local-network-access'},setting:'granted',origin:'http://127.0.0.1:8765'});
  cdp.on('Network.loadingFailed',e=>console.error('Native transport diagnostic',JSON.stringify({errorText:e.errorText,blockedReason:e.blockedReason,corsErrorStatus:e.corsErrorStatus})));
  const response=await ctx.request.fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key',{method:'OPTIONS',headers:{Origin:'http://127.0.0.1:8765','Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type,x-client-version,x-firebase-gmpid'}});
  console.log('Native Auth preflight',response.status(),JSON.stringify(response.headers()));

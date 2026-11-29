@@ -38,6 +38,23 @@ const assert = require('node:assert/strict');
  assert.match(layout[0].href,/maths-positive-negative-rationals-learn\.html/);assert.match(layout[1].href,/maths-positive-negative-rationals-simulator\.html/);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  console.log('PASS rational navigation',width);
+ await page.goto('http://127.0.0.1:8765/maths-inverse-proportion-quiz.html');
+ await page.waitForSelector('#options .option');
+ assert.equal(await page.locator('#percent').textContent(),'0 / 30');
+ assert.equal(await page.locator('#options .option').count(),4);
+ const nav=await page.locator('.topic-actions>a').evaluateAll(xs=>xs.map(x=>({y:x.getBoundingClientRect().y,w:x.getBoundingClientRect().width,bg:getComputedStyle(x).backgroundColor})));
+ assert.equal(nav.length,2);assert.ok(Math.abs(nav[0].y-nav[1].y)<1);assert.ok(Math.abs(nav[0].w-nav[1].w)<1);assert.ok(nav.every(x=>x.bg==='rgb(255, 255, 255)'));
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.getByRole('link',{name:'Learn',exact:true}).click();
+ await page.waitForURL('**/maths-inverse-proportion-learn.html');
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.getByRole('link',{name:'Simulator',exact:true}).click();
+ await page.waitForURL('**/maths-inverse-proportion-simulator.html');
+ for(let n=1;n<=24;n++){await page.locator('#workers').fill(String(n));assert.equal(Number(await page.locator('#days').textContent()),Number((48/n).toFixed(2)));}
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.getByRole('link',{name:'Quiz',exact:true}).click();
+ await page.waitForURL('**/maths-inverse-proportion-quiz.html');
+ console.log('PASS inverse proportion three pages and 24 calculations',width);
  console.log('PASS',width);
  await page.close();
  }

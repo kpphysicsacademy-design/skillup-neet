@@ -89,6 +89,26 @@ const assert = require('node:assert/strict');
  await page.waitForURL('**/maths-direct-proportion-'+{quiz:'learn',learn:'simulator',simulator:'quiz'}[kind]+'.html');
  }
  console.log('PASS direct proportion three pages and 25 graph calculations',width);
+ await page.goto('http://127.0.0.1:8765/maths-direct-inverse-proportion-word-problems-quiz.html');
+ await page.waitForSelector('#options .option');assert.equal(await page.locator('#percent').textContent(),'0 / 30');
+ for(const kind of ['quiz','learn','simulator']){
+ assert.equal(await page.locator('main h1').innerText(),'Direct and Inverse Proportion Word Problems');
+ assert.equal(await page.locator('.topic-actions>a').count(),2);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ if(kind==='learn'){await page.locator('#show').click();assert.ok(await page.locator('#answer').isVisible());}
+ if(kind==='simulator'){
+ for(const [mode,x,y,t,expected] of [['direct',4,60,7,'Direct: 105'],['direct',2.5,200,4.5,'Direct: 360'],['inverse',6,12,9,'Inverse: 8'],['inverse',60,4,80,'Inverse: 3']]){
+ await page.locator('#mode').selectOption(mode);
+ for(const [id,val] of [['x',x],['y',y],['target',t]])await page.locator('#'+id).fill(String(val));
+ assert.equal(await page.locator('#answer').textContent(),expected);
+ }
+ await page.locator('#target').fill('0');assert.equal(await page.locator('#answer').textContent(),'Enter positive finite values');
+ await page.locator('#target').fill('');assert.equal(await page.locator('#answer').textContent(),'Enter positive finite values');
+ }
+ await page.getByRole('link',{name:{quiz:'Learn',learn:'Simulator',simulator:'Quiz'}[kind],exact:true}).click();
+ await page.waitForURL('**/maths-direct-inverse-proportion-word-problems-'+{quiz:'learn',learn:'simulator',simulator:'quiz'}[kind]+'.html');
+ }
+ console.log('PASS word problems three pages and both calculator modes',width);
  console.log('PASS',width);
  await page.close();
  }

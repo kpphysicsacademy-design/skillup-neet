@@ -1,0 +1,23 @@
+name: Inverse proportion live qualification
+on:
+  pull_request:
+    paths:
+      - 'tests/maths-inverse-live.cjs'
+      - '.github/workflows/maths-inverse-live.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      EXPECTED_RELEASE: 46711d2c7bb014db0ba94f3c20f9024beb7817f8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/maths-inverse-live.cjs

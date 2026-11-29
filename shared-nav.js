@@ -115,7 +115,7 @@
       !document.querySelector('meta[name="skillup-no-standard-menu"][content="true"]') &&
       !document.querySelector('script[src*="maths-standard-header.js"]')) {
     const mathsHeader = document.createElement('script');
-    mathsHeader.src = '/maths-standard-header.js?v=20261104-standard-header-v1';
+    mathsHeader.src = '/maths-standard-header.js?v=20261129-no-menu-v2';
     document.head.appendChild(mathsHeader);
   }
 

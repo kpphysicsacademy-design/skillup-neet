@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const paths=['maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html','maths-solutions-of-equations-class9-quiz.html','maths-graph-linear-equation-class9-quiz.html'];
+const paths=['maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html','maths-solutions-of-equations-class9-quiz.html','maths-graph-linear-equation-class9-quiz.html','maths-complementary-events-class10-quiz.html'];
 (async()=>{const browser=await chromium.launch();try{
  for(const path of paths)for(const width of [320,360,390,768,1440]){
  const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});

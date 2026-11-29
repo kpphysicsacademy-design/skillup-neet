@@ -45,12 +45,16 @@ const assert = require('node:assert/strict');
  const nav=await page.locator('.topic-actions>a').evaluateAll(xs=>xs.map(x=>({y:x.getBoundingClientRect().y,w:x.getBoundingClientRect().width,bg:getComputedStyle(x).backgroundColor})));
  assert.equal(nav.length,2);assert.ok(Math.abs(nav[0].y-nav[1].y)<1);assert.ok(Math.abs(nav[0].w-nav[1].w)<1);assert.ok(nav.every(x=>x.bg==='rgb(255, 255, 255)'));
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ const verifyInverseDesign=async()=>{const spacing=await page.locator('main section.hero,main section.quiz,main section.study-card').evaluateAll(xs=>xs.map(e=>{const c=getComputedStyle(e);return {padding:[c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft],margin:c.marginBottom};}));assert.ok(spacing.length>=2);assert.ok(spacing.every(x=>x.padding.every(p=>p==='12px')&&x.margin==='10px'));assert.equal(await page.locator('header .brand').innerText(),'SkillUp Maths');assert.equal(await page.locator('header a.back').count(),1);assert.equal(await page.locator('main h1').innerText(),'Inverse Proportion');assert.ok(await page.evaluate(()=>['::before','::after'].every(p=>getComputedStyle(document.body,p).display==='none')));const a=await page.locator('.topic-actions>a').evaluateAll(xs=>xs.map(x=>({y:x.getBoundingClientRect().y,w:x.getBoundingClientRect().width,h:x.getBoundingClientRect().height,bg:getComputedStyle(x).backgroundColor,weight:getComputedStyle(x).fontWeight})));assert.equal(a.length,2);assert.ok(Math.abs(a[0].y-a[1].y)<1&&Math.abs(a[0].w-a[1].w)<1);assert.ok(a.every(x=>x.h>=44&&x.bg==='rgb(255, 255, 255)'&&x.weight==='800'));};
+ await verifyInverseDesign();
  await page.getByRole('link',{name:'Learn',exact:true}).click();
  await page.waitForURL('**/maths-inverse-proportion-learn.html');
+ await verifyInverseDesign();
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.getByRole('link',{name:'Simulator',exact:true}).click();
  await page.waitForURL('**/maths-inverse-proportion-simulator.html');
- for(let n=1;n<=24;n++){await page.locator('#workers').fill(String(n));assert.equal(Number(await page.locator('#days').textContent()),Number((48/n).toFixed(2)));}
+ await verifyInverseDesign();
+ for(let n=1;n<=24;n++){await page.locator('#workers').fill(String(n));assert.equal(Number(await page.locator('#days').textContent()),Number((48/n).toFixed(2)));const p=await page.locator('#inverse-point').evaluate(e=>({x:Number(e.getAttribute('cx')),y:Number(e.getAttribute('cy')),workers:Number(e.dataset.workers),days:Number(e.dataset.days)}));assert.equal(p.workers,n);assert.equal(p.days,48/n);assert.ok(Math.abs(p.x-(34+(n-1)*272/23))<1e-6);assert.ok(Math.abs(p.y-(146-(48/n)*128/48))<1e-6);}
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.getByRole('link',{name:'Quiz',exact:true}).click();
  await page.waitForURL('**/maths-inverse-proportion-quiz.html');

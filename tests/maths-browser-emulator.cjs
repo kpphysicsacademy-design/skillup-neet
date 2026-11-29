@@ -26,9 +26,10 @@ const paths=['maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html'
  }
  page.on('requestfailed',r=>console.error('Browser request failed',r.url(),r.failure()?.errorText));
  page.on('pageerror',e=>console.error('Browser page error',e.message));
- await ctx.route('**/maths-auth-test-fixture.html',route=>route.fulfill({contentType:'text/html',body:'<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="central-config.js"></script><script src="central-auth.js"></script>'}));
- await page.goto('http://127.0.0.1:8765/maths-auth-test-fixture.html');
+ await page.goto('http://127.0.0.1:8765/tests/maths-auth-test-fixture.html');
  await page.waitForFunction(()=>window.SkillUpAuth?.auth);
+ assert.ok(await page.evaluate(()=>isSecureContext&&location.origin==='http://127.0.0.1:8765'));
+ console.log('Auth fixture origin',await page.evaluate(()=>({origin:location.origin,secure:isSecureContext})));
  assert.equal(await page.evaluate(()=>SkillUpAuth.auth.app.options.projectId),'demo-skillup-maths');
  assert.ok(await page.evaluate(()=>!!SkillUpAuth.auth.emulatorConfig),'Auth emulator must be connected before sign-in');
  // Comparing Numbers retains its existing login gate; seed auth on same origin then reload.
@@ -70,7 +71,8 @@ const paths=['maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html'
  const empty=(await a.db.collection('skillup_progress').where('user_id','==',other).get({source:'server'})).empty;
  let denied=false;
  try{await doc(owner).get();}catch(e){denied=e.code==='permission-denied';}
- await a.saveProgress({subject:'Mathematics',topic,completed:true,score:1,total_questions:30,percentage:100/30,xp:10},{owner:other,finishedAt:Date.now()});
+ const adapter=SkillUpMathsProgress.create(topic,a,sessionStorage);
+ try{await adapter.complete(1,30);}finally{adapter.dispose();}
  const otherRow=(await doc(other).get({source:'server'})).data();
  await a.auth.signOut();
  await a.auth.signInWithEmailAndPassword(email.replace('isolation-',''),'SyntheticPass123!');

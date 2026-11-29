@@ -9,6 +9,8 @@ const assert = require('node:assert/strict');
  await page.goto('http://127.0.0.1:8765/maths-home.html');
  await page.waitForFunction(()=>document.querySelectorAll('#content .concept').length===424);
  assert.equal(await page.locator('#home-menu-toggle,.su-maths-menu-btn').count(),0);
+ // Layout-only fixture: replace auth helper in this isolated browser, never production.
+ await page.route('**/central-auth.js',r=>r.fulfill({contentType:'application/javascript',body:'window.SkillUpAuth={requireAuth:async()=>({user:{uid:"layout-fixture"}})};'}));
  await page.goto('http://127.0.0.1:8765/maths-comparing-numbers-quiz.html');
  await page.waitForSelector('.su-maths-standard-header');
  assert.equal(await page.locator('.su-maths-menu-btn,#home-menu-toggle').count(),0);

@@ -38,6 +38,16 @@ const paths=['maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html'
  for(let i=0;i<30;i++){await page.locator('.option').first().click();await page.locator('#check').click();await page.locator('#continue').click();if(await page.locator('#quiz').isHidden())break;}
  await page.getByText('Practice only — full quiz progress unchanged.',{exact:true}).waitFor();
  assert.deepEqual(await read(),prior);
+ // Replay the actual central transaction with identical and older completion timestamps.
+ await page.evaluate(async ({topic,prior})=>{
+ const a=SkillUpAuth;
+ const row={subject:'Mathematics',topic,completed:true,score:prior.score,total_questions:prior.total_questions,percentage:prior.percentage,xp:prior.xp};
+ const guard={owner:a.auth.currentUser.uid,finishedAt:prior.quiz_finished_at};
+ await Promise.all([a.saveProgress(row,guard),a.saveProgress(row,guard)]);
+ await a.saveProgress({...row,xp:9999},{...guard,finishedAt:guard.finishedAt-1});
+ },{topic,prior});
+ assert.deepEqual(await read(),prior,'Replay must not change saved progress');
+ console.log('PASS duplicate result replay',path);
  }
  }
  console.log('PASS',path,width);

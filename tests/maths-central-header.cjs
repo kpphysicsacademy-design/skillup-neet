@@ -68,7 +68,23 @@ const assert = require('node:assert/strict');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const cards=await page.locator('main section.hero,main section.quiz,main section.study-card').evaluateAll(xs=>xs.map(e=>getComputedStyle(e).padding));
  assert.ok(cards.every(x=>x==='12px'));
- if(kind==='simulator'){for(let n=0;n<=24;n++){await page.locator('#graph-x').fill(String(n));assert.equal(Number(await page.locator('#graph-y').textContent()),2*n);const p=await page.locator('#direct-point').evaluate(e=>[Number(e.getAttribute('cx')),Number(e.getAttribute('cy'))]);assert.ok(Math.abs(p[0]-(34+n*272/24))<1e-6&&Math.abs(p[1]-(146-2*n*128/48))<1e-6);}}
+ if(kind==='simulator'){
+ await page.locator('[data-mode="unit"]').click();
+ for(const [q,v,t,a] of [[4,240,7,'₹420'],[3,45,5,'₹75'],[6,54,10,'₹90'],[2.5,10,3,'₹12']]){
+ for(const [id,val] of [['qty',q],['total',v],['target',t]])await page.locator('#'+id).fill(String(val));
+ assert.equal(await page.locator('#answer').textContent(),a);
+ }
+ await page.locator('#qty').fill('0');assert.equal(await page.locator('#answer').textContent(),'Check your values');
+ await page.locator('[data-mode="equation"]').click();
+ for(const [x,y,n,a] of [[4,20,7,35],[2,6,9,27],[2.5,10,3,12]]){
+ for(const [id,val] of [['x1',x],['y1',y],['x2',n]])await page.locator('#'+id).fill(String(val));
+ assert.equal(await page.locator('#answer').textContent(),'When x = '+n+', y = '+a);
+ }
+ await page.locator('#x1').fill('0');assert.equal(await page.locator('#answer').textContent(),'Check your values');
+ await page.locator('[data-mode="unit"]').click();
+ await page.locator('[data-q="3"]').click();assert.equal(await page.locator('#answer').textContent(),'₹75');
+ console.log('PASS direct proportion both calculator modes, invalid inputs and preset',width);
+ for(let n=0;n<=24;n++){await page.locator('#graph-x').fill(String(n));assert.equal(Number(await page.locator('#graph-y').textContent()),2*n);const p=await page.locator('#direct-point').evaluate(e=>[Number(e.getAttribute('cx')),Number(e.getAttribute('cy'))]);assert.ok(Math.abs(p[0]-(34+n*272/24))<1e-6&&Math.abs(p[1]-(146-2*n*128/48))<1e-6);}}
  await page.getByRole('link',{name:{quiz:'Learn',learn:'Simulator',simulator:'Quiz'}[kind],exact:true}).click();
  await page.waitForURL('**/maths-direct-proportion-'+{quiz:'learn',learn:'simulator',simulator:'quiz'}[kind]+'.html');
  }

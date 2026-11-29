@@ -67,14 +67,14 @@ const paths=['maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html'
  await a.auth.signOut();
  await a.auth.createUserWithEmailAndPassword(email,'SyntheticPass123!');
  const other=a.auth.currentUser.uid;
- const empty=!(await doc(other).get()).exists;
+ const empty=(await a.db.collection('skillup_progress').where('user_id','==',other).get({source:'server'})).empty;
  let denied=false;
  try{await doc(owner).get();}catch(e){denied=e.code==='permission-denied';}
  await a.saveProgress({subject:'Mathematics',topic,completed:true,score:1,total_questions:30,percentage:100/30,xp:10},{owner:other,finishedAt:Date.now()});
- const otherRow=(await doc(other).get()).data();
+ const otherRow=(await doc(other).get({source:'server'})).data();
  await a.auth.signOut();
  await a.auth.signInWithEmailAndPassword(email.replace('isolation-',''),'SyntheticPass123!');
- return {distinct:owner!==other,empty,denied,otherScore:otherRow?.score,ownerRow:(await doc(owner).get()).data()};
+ return {distinct:owner!==other,empty,denied,otherScore:otherRow?.score,ownerRow:(await doc(owner).get({source:'server'})).data()};
  },{topic,prior,email:'isolation-math-'+(process.env.MATHS_NATIVE_AUTH==='1'?'native':'mediated')+'-'+width+'-'+paths.indexOf(path)+'@example.test'});
  assert.ok(isolation.distinct&&isolation.empty&&isolation.denied,'Cross-account read isolation failed');
  assert.equal(isolation.otherScore,1);

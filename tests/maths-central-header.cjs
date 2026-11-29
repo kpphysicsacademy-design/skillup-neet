@@ -89,6 +89,20 @@ const assert = require('node:assert/strict');
  await page.waitForURL('**/maths-direct-proportion-'+{quiz:'learn',learn:'simulator',simulator:'quiz'}[kind]+'.html');
  }
  console.log('PASS direct proportion three pages and 25 graph calculations',width);
+ await page.goto('http://127.0.0.1:8765/maths-scientific-notation-quiz.html');
+ await page.waitForSelector('#options .option');assert.equal(await page.locator('#percent').textContent(),'0 / 30');
+ for(const kind of ['quiz','learn','simulator']){
+ assert.equal(await page.locator('main h1').innerText(),'Scientific Notation');assert.equal(await page.locator('.topic-actions>a').count(),2);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ if(kind==='learn'){await page.locator('#show').click();assert.ok(await page.locator('#answer').isVisible());}
+ if(kind==='simulator'){
+ for(const [x,y] of [['4500000','4.5 × 10⁶'],['0.00072','7.2 × 10⁻⁴'],['0.000000000001','1 × 10⁻¹²'],['5','5 × 10⁰'],['0','0']]){await page.locator('#number').fill(x);assert.equal(await page.locator('#standard').textContent(),y);}
+ await page.locator('#number').fill('');assert.equal(await page.locator('#ordinary').textContent(),'Check your input');
+ await page.locator('[data-mode="toOrdinary"]').click();await page.locator('#coefficient').fill('2');await page.locator('#power').fill('-30');assert.equal(Number(await page.locator('#ordinary').textContent()),2e-30);
+ await page.locator('[data-mode="multiply"]').click();await page.locator('#c1').fill('5');await page.locator('#c2').fill('2');await page.locator('#p1').fill('-30');await page.locator('#p2').fill('-30');assert.equal(await page.locator('#standard').textContent(),'1 × 10⁻⁵⁹');
+ }
+ await page.getByRole('link',{name:{quiz:'Learn',learn:'Simulator',simulator:'Quiz'}[kind],exact:true}).click();
+ }
+ console.log('PASS scientific notation three pages and simulator',width);
  console.log('PASS',width);
  await page.close();
  }

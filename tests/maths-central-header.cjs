@@ -59,6 +59,20 @@ const assert = require('node:assert/strict');
  await page.getByRole('link',{name:'Quiz',exact:true}).click();
  await page.waitForURL('**/maths-inverse-proportion-quiz.html');
  console.log('PASS inverse proportion three pages and 24 calculations',width);
+ await page.goto('http://127.0.0.1:8765/maths-direct-proportion-quiz.html');
+ await page.waitForSelector('#options .option');
+ assert.equal(await page.locator('#percent').textContent(),'0 / 30');
+ for(const kind of ['quiz','learn','simulator']){
+ assert.equal(await page.locator('main h1').innerText(),'Direct Proportion');
+ assert.equal(await page.locator('.topic-actions>a').count(),2);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ const cards=await page.locator('main section.hero,main section.quiz,main section.study-card').evaluateAll(xs=>xs.map(e=>getComputedStyle(e).padding));
+ assert.ok(cards.every(x=>x==='12px'));
+ if(kind==='simulator'){for(let n=0;n<=24;n++){await page.locator('#graph-x').fill(String(n));assert.equal(Number(await page.locator('#graph-y').textContent()),2*n);const p=await page.locator('#direct-point').evaluate(e=>[Number(e.getAttribute('cx')),Number(e.getAttribute('cy'))]);assert.ok(Math.abs(p[0]-(34+n*272/24))<1e-6&&Math.abs(p[1]-(146-2*n*128/48))<1e-6);}}
+ await page.getByRole('link',{name:{quiz:'Learn',learn:'Simulator',simulator:'Quiz'}[kind],exact:true}).click();
+ await page.waitForURL('**/maths-direct-proportion-'+{quiz:'learn',learn:'simulator',simulator:'quiz'}[kind]+'.html');
+ }
+ console.log('PASS direct proportion three pages and 25 graph calculations',width);
  console.log('PASS',width);
  await page.close();
  }

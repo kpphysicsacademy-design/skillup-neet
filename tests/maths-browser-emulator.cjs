@@ -12,6 +12,13 @@ const paths=['maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html'
    await route.fulfill({response,headers:{...response.headers(),'access-control-allow-origin':'http://127.0.0.1:8765','access-control-allow-methods':'GET, POST, OPTIONS','access-control-allow-headers':route.request().headers()['access-control-request-headers']||'content-type, authorization'}}); 
  });
  const page=await ctx.newPage();
+ if(process.env.MATHS_NATIVE_AUTH==='1'){
+ const cdp=await ctx.newCDPSession(page);
+ await cdp.send('Network.enable');
+ cdp.on('Network.loadingFailed',e=>console.error('Native transport diagnostic',JSON.stringify({errorText:e.errorText,blockedReason:e.blockedReason,corsErrorStatus:e.corsErrorStatus})));
+ const response=await ctx.request.fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key',{method:'OPTIONS',headers:{Origin:'http://127.0.0.1:8765','Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type,x-client-version,x-firebase-gmpid'}});
+ console.log('Native Auth preflight',response.status(),JSON.stringify(response.headers()));
+ }
  page.on('requestfailed',r=>console.error('Browser request failed',r.url(),r.failure()?.errorText));
  page.on('pageerror',e=>console.error('Browser page error',e.message));
  await ctx.route('**/maths-auth-test-fixture.html',route=>route.fulfill({contentType:'text/html',body:'<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="central-config.js"></script><script src="central-auth.js"></script>'}));

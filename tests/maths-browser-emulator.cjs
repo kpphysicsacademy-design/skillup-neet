@@ -7,7 +7,7 @@ const paths=['maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html'
  await ctx.route('**/firebasejs/10.12.2/*',async route=>{const name=route.request().url().split('/').pop();await route.fulfill({path:require('node:path').join(process.cwd(),'node_modules/firebase',name),contentType:'application/javascript'});});
  await ctx.route('**/central-config.js*',route=>route.fulfill({contentType:'application/javascript',body:"window.SKILLUP_FIREBASE_CONFIG={apiKey:'demo-key',authDomain:'demo-skillup-maths.firebaseapp.com',projectId:'demo-skillup-maths'};firebase.initializeApp(window.SKILLUP_FIREBASE_CONFIG);firebase.auth().useEmulator('http://127.0.0.1:9099');firebase.firestore().useEmulator('127.0.0.1',8080);"}));
  await ctx.route(url=>url.hostname==='identitytoolkit.googleapis.com'||url.hostname==='securetoken.googleapis.com'||url.hostname==='firestore.googleapis.com',r=>r.abort());
- await ctx.route(url=>url.hostname==='127.0.0.1'&&url.port==='9099',async route=>{
+ if(process.env.MATHS_NATIVE_AUTH!=='1') await ctx.route(url=>url.hostname==='127.0.0.1'&&url.port==='9099',async route=>{
    const response=await route.fetch({maxRedirects:0});
    await route.fulfill({response,headers:{...response.headers(),'access-control-allow-origin':'http://127.0.0.1:8765','access-control-allow-methods':'GET, POST, OPTIONS','access-control-allow-headers':route.request().headers()['access-control-request-headers']||'content-type, authorization'}}); 
  });

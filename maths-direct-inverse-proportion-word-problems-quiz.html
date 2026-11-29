@@ -173,9 +173,10 @@ function render(){
  $('check').style.display='block';$('check').disabled=true;
  $('continue').className='btn continue';$('continue').textContent=index===questions.length-1?'See results →':'Continue →';
  $('options').replaceChildren();
- item.o.forEach((text,j)=>{
-  const b=document.createElement('button');b.type='button';b.className='option';
-  const letter=document.createElement('span');letter.className='letter';letter.textContent=String.fromCharCode(65+j);
+ const order=[0,1,2,3];const target=originalQuestions.indexOf(item)%4;[order[target],order[item.a]]=[order[item.a],order[target]];
+ order.forEach((j,pos)=>{const text=item.o[j];
+  const b=document.createElement('button');b.type='button';b.className='option';b.dataset.originalIndex=String(j);
+  const letter=document.createElement('span');letter.className='letter';letter.textContent=String.fromCharCode(65+pos);
   const label=document.createElement('span');label.textContent=text;b.append(letter,label);
   b.addEventListener('click',()=>{if(locked||(owner&&!sessionValid))return;chosen=j;document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;});
   $('options').appendChild(b);
@@ -184,10 +185,10 @@ function render(){
 $('check').addEventListener('click',()=>{
  if(chosen===null||locked||(owner&&!sessionValid))return;
  locked=true;answers[index]=chosen;persist();const item=questions[index],buttons=[...document.querySelectorAll('.option')];
- buttons.forEach((b,j)=>{b.disabled=true;if(j===item.a)b.classList.add('correct');});
+ buttons.forEach((b,j)=>{b.disabled=true;if(Number(b.dataset.originalIndex)===item.a)b.classList.add('correct');});
  const feedback=$('feedback');
  if(chosen===item.a){score++;streak++;$('xp').textContent=score*10;$('streak').textContent=streak;feedback.className='feedback show good';feedback.textContent='✨ Correct! '+item.why;}
- else{streak=0;$('streak').textContent='0';wrongAttempts.push({q:item.q,chosen:item.o[chosen],answer:item.o[item.a],explanation:item.why});buttons[chosen].classList.add('wrong');feedback.className='feedback show bad';feedback.textContent='Not quite. '+item.why+' Correct answer: '+item.o[item.a]+'.';}
+ else{streak=0;$('streak').textContent='0';wrongAttempts.push({q:item.q,chosen:item.o[chosen],answer:item.o[item.a],explanation:item.why});buttons.find(b=>Number(b.dataset.originalIndex)===chosen).classList.add('wrong');feedback.className='feedback show bad';feedback.textContent='Not quite. '+item.why+' Correct answer: '+item.o[item.a]+'.';}
  $('check').style.display='none';$('continue').className='btn continue show';
 });
 $('continue').addEventListener('click',()=>{
@@ -224,7 +225,7 @@ async function start(){
  }}
  }
  }catch(e){}
- render();if(answers.length===index+1){$('options').children[answers[index]].click();$('check').click();}
+ render();if(answers.length===index+1){$('options').querySelector('[data-original-index="'+answers[index]+'"]').click();$('check').click();}
 }
 start();
 })();

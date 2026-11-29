@@ -20,7 +20,7 @@ const paths=['maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html'
  assert.equal(await page.evaluate(()=>SkillUpAuth.auth.app.options.projectId),'demo-skillup-maths');
  assert.ok(await page.evaluate(()=>!!SkillUpAuth.auth.emulatorConfig),'Auth emulator must be connected before sign-in');
  // Comparing Numbers retains its existing login gate; seed auth on same origin then reload.
- await page.evaluate(async email=>{await SkillUpAuth.auth.createUserWithEmailAndPassword(email,'SyntheticPass123!');},'math-'+width+'-'+paths.indexOf(path)+'@example.test');
+ await page.evaluate(async email=>{await SkillUpAuth.auth.createUserWithEmailAndPassword(email,'SyntheticPass123!');},'math-'+(process.env.MATHS_NATIVE_AUTH==='1'?'native':'mediated')+'-'+width+'-'+paths.indexOf(path)+'@example.test');
  await page.goto('http://127.0.0.1:8765/'+path);
  await page.locator('.option').first().waitFor();
  assert.equal(await page.locator('.option').count(),4);

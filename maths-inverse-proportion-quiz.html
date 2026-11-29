@@ -159,12 +159,12 @@ function render(){
   const b=document.createElement('button');b.type='button';b.className='option';
   const letter=document.createElement('span');letter.className='letter';letter.textContent=String.fromCharCode(65+j);
   const label=document.createElement('span');label.textContent=text;b.append(letter,label);
-  b.addEventListener('click',()=>{if(locked)return;chosen=j;document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;});
+  b.addEventListener('click',()=>{if(locked||(owner&&!sessionValid))return;chosen=j;document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;});
   $('options').appendChild(b);
  });
 }
 $('check').addEventListener('click',()=>{
- if(chosen===null||locked)return;
+ if(chosen===null||locked||(owner&&!sessionValid))return;
  locked=true;answers[index]=chosen;persist();const item=questions[index],buttons=[...document.querySelectorAll('.option')];
  buttons.forEach((b,j)=>{b.disabled=true;if(j===item.a)b.classList.add('correct');});
  const feedback=$('feedback');
@@ -173,7 +173,7 @@ $('check').addEventListener('click',()=>{
  $('check').style.display='none';$('continue').className='btn continue show';
 });
 $('continue').addEventListener('click',()=>{
- if(!locked)return;index++;persist();
+ if(!locked||(owner&&!sessionValid))return;index++;persist();
  if(index<questions.length){render();window.scrollTo({top:0,behavior:'smooth'});return;}
  $('quiz').style.display='none';$('fill').style.width='100%';$('progressText').textContent='Quiz complete';$('percent').textContent=questions.length+' / '+questions.length;document.querySelector('[role="progressbar"]').setAttribute('aria-valuenow','100');
  const pct=Math.round(score/questions.length*100);
@@ -198,7 +198,7 @@ $('continue').addEventListener('click',()=>{
 });
 async function start(){
  try{const session=await api?.getSession?.();owner=session?.user?.uid||null;sessionValid=Boolean(owner&&api.auth.currentUser?.uid===owner);
- if(sessionValid){api.auth.onAuthStateChanged(u=>{if(u?.uid!==owner){sessionValid=false;location.reload();}});
+ if(sessionValid){api.auth.onAuthStateChanged(u=>{if(u?.uid!==owner){sessionValid=false;document.querySelectorAll('#quiz button').forEach(b=>b.disabled=true);const notice=document.createElement('p');notice.setAttribute('role','status');notice.textContent='Account changed. Reload this page to continue with your current account.';document.getElementById('quiz').prepend(notice);}});
  const raw=sessionStorage.getItem(attemptKey());if(raw){const a=JSON.parse(raw);if(Number.isInteger(a.index)&&a.index>=0&&a.index<questions.length&&Array.isArray(a.answers)&&a.answers.length>=a.index&&a.answers.length<=a.index+1&&a.answers.every(x=>Number.isInteger(x)&&x>=0&&x<4)){
  answers=a.answers.slice();index=a.index;
  for(let i=0;i<index;i++){const q=questions[i],v=answers[i];if(v===q.a){score++;streak++;}else{streak=0;wrongAttempts.push({q:q.q,chosen:q.o[v],answer:q.o[q.a],explanation:q.why});}}

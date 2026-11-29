@@ -37,6 +37,10 @@ const paths=['maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html'
  await page.goto('http://127.0.0.1:8765/'+path);
  await page.locator('.option').first().waitFor();
  assert.equal(await page.locator('.option').count(),4);
+ assert.equal(await page.locator('#percent').textContent(),'0 / 30');
+ assert.equal(await page.locator('.su-maths-standard-header').count(),0);
+ const visual=await page.evaluate(()=>{const h=getComputedStyle(document.querySelector('.hero')),q=getComputedStyle(document.querySelector('.quiz'));return [h.backgroundColor,h.backgroundImage,parseFloat(q.paddingLeft)];});
+ assert.equal(visual[0],'rgb(255, 255, 255)');assert.equal(visual[1],'none');assert.ok(visual[2]>=12);
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path+' '+width+' overflow');
  await page.locator('.option').first().click();await page.locator('#check').click();await page.locator('#continue').click();
  if(width===390){

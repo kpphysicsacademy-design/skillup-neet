@@ -1,0 +1,24 @@
+name: Maths Batch 02 content qualification
+on:
+  pull_request:
+    paths:
+      - 'maths-batch02-engine.js'
+      - 'maths-*-class10-quiz.html'
+      - 'maths-home.html'
+      - 'maths-path-data.js'
+      - 'tests/maths-batch02-content.cjs'
+      - '.github/workflows/maths-batch02-content.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quiz-content:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/maths-batch02-content.cjs
+      - run: node tests/maths-class10-route-audit.cjs

@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'tests/class10-phase2-*'
+      - 'tests/class10-phase4-*'
       - '.github/workflows/class10-phase2.yml'
 permissions:
   contents: read
@@ -35,4 +36,5 @@ jobs:
       - run: |
           echo '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"port":8080},"auth":{"port":9099}}}' > firebase.maths-test.json
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/maths-server.log 2>&1 &
+          node tests/class10-phase4-simulator.cjs
           npx firebase emulators:exec --only firestore,auth --project demo-skillup-maths --config firebase.maths-test.json 'node tests/class10-phase2-browser.cjs'

@@ -21,7 +21,9 @@ async function main(){
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow: '+topic+' @'+width);
     const first=await page.locator('#question').textContent();
     await page.locator('#tablearn').click();
-    assert.equal(await page.locator('#learnCards .card').count(),3);
+    assert.equal(await page.locator('#learnCards .card').count(),4);
+    assert.deepEqual(await page.locator('#learnCards .card h2').allTextContents(),["Tangent","Perpendicular radius","Equal tangents","Tangent length"]);
+    for(const card of await page.locator('#learnCards .card p').allTextContents())assert.ok(card.trim().length>10);
     await page.locator('#tabsimulator').click();
     await page.locator('#simCalculate').click();
     const firstCalculation=await page.locator('#simOutput').textContent();

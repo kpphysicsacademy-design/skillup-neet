@@ -1,0 +1,22 @@
+name: Tangents to a Circle qualification
+on:
+  pull_request:
+    paths:
+      - 'maths-tangents-to-a-circle*'
+      - 'maths-home.html'
+      - 'tests/maths-tangents-single*'
+      - '.github/workflows/maths-tangents-single.yml'
+permissions:
+  contents: read
+jobs:
+  content-browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/maths-tangents-single-content.cjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/maths-tangents-single-browser.cjs

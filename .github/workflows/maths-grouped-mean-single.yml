@@ -1,0 +1,22 @@
+name: Mean of Grouped Data qualification
+on:
+  pull_request:
+    paths:
+      - 'maths-mean-of-grouped-data*'
+      - 'maths-home.html'
+      - 'tests/maths-grouped-mean-single*'
+      - '.github/workflows/maths-grouped-mean-single.yml'
+permissions:
+  contents: read
+jobs:
+  content-browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/maths-grouped-mean-single-content.cjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/maths-grouped-mean-single-browser.cjs

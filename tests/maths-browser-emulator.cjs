@@ -52,7 +52,8 @@ const paths=['maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html'
  for(let i=1;i<30;i++){await page.locator('.option').first().click();await page.locator('#check').click();await page.locator('#continue').click();}
  await page.getByText('Progress saved.',{exact:true}).waitFor({timeout:20000});
  const topic=path.replace(/^maths-/,'').replace(/-quiz.html$/,'');
- const read=()=>page.evaluate(async topic=>{const a=SkillUpAuth;return (await a.db.collection('skillup_progress').doc(a.auth.currentUser.uid+'_Mathematics_'+topic).get()).data();},topic);
+ const owner=await page.evaluate(()=>SkillUpAuth.auth.currentUser.uid);
+  const read=async()=>{for(let attempt=0;attempt<2;attempt++){try{await page.waitForFunction(uid=>window.SkillUpAuth?.auth?.currentUser?.uid===uid,owner,{timeout:15000});assert.equal(new URL(page.url()).pathname,'/'+path,'Unexpected quiz navigation');return await page.evaluate(async ({topic,owner})=>{const a=SkillUpAuth;if(a.auth.currentUser?.uid!==owner)throw Error('Owner changed');return (await a.db.collection('skillup_progress').doc(owner+'_Mathematics_'+topic).get({source:'server'})).data();},{topic,owner});}catch(e){if(attempt!==0||!String(e).includes('Execution context was destroyed'))throw e;await page.waitForLoadState('domcontentloaded');}}};
  const prior=await read();assert.equal(prior.total_questions,30);assert.equal(prior.xp,prior.score*10);
  assert.ok(await page.locator('#retryWrong').isVisible(), 'Partial practice must be exercised');
  {

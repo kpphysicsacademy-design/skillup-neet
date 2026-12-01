@@ -2,7 +2,7 @@
    No automatic progress migration or modification to existing topic IDs. */
 (function(w){
 'use strict';
-const configs=[{"id":"class11-intervals-of-real-numbers","title":"Intervals of Real Numbers","chapter":"Sets","cards":[["Open and closed intervals","(a,b) excludes both endpoints; [a,b] includes both."],["Half-open intervals","[a,b) includes a but excludes b; (a,b] excludes a but includes b."],["Unbounded intervals","Infinity is never an included endpoint. For example x ≥ a is [a,∞)."]]}];
+const configs=[{"id":"class11-intervals-of-real-numbers","title":"Intervals of Real Numbers","chapter":"Sets","cards":[["Open and closed intervals","(a,b) means a < x < b; [a,b] means a ≤ x ≤ b. Example: (2,5) excludes 2 and 5, while [2,5] includes both."],["Half-open intervals","[a,b) means a ≤ x < b; (a,b] means a < x ≤ b. Example: [−2,3) includes −2 but excludes 3."],["Unbounded intervals","Infinity always uses parentheses. x ≥ 2 gives [2,∞); x < 3 gives (−∞,3). Intersection keeps common values; union combines values."]]}];
 const byId=Object.fromEntries(configs.map(x=>[x.id,x]));
 const triples=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[9,12,15]];
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);

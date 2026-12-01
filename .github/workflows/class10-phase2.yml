@@ -22,11 +22,14 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: |
+          set -euo pipefail
           node -e 'for(const x of require("./tests/class10-phase2-manifest.json"))console.log(x.pr,x.sha,x.id)' | while read pr sha id; do
             git fetch origin "refs/pull/$pr/head"
             test "$(git rev-parse FETCH_HEAD)" = "$sha" || exit 1
             git checkout "$sha" -- "maths-$id-engine.js" "maths-$id-class10-quiz.html"
+            git show "$sha:maths-home.html" > "/tmp/class10-route-$id.html"
           done
+      - run: node tests/class10-phase2-routes.cjs
       - run: npm install --no-save --package-lock=false firebase@11.10.0 firebase-tools@14.12.0 playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: |

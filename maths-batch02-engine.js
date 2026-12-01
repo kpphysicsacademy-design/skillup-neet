@@ -22,7 +22,7 @@ function build(id){
    const x=-6+(i%7),y=-5+(i%9),dx=t[(i%2)],dy=t[(i+1)%2];
    const sx=(i%3===0?-1:1)*dx*scale,sy=(i%4===0?-1:1)*dy*scale;
    const d=t[2]*scale;
-   bank.push(question('Distance between A('+x+','+y+') and B('+(x+sx)+','+(y+sy)+')?',d,[d+1,d+2,Math.max(1,d-1)],'d=√(('+sx+')²+('+sy+')²)='+d+'.',i));
+   bank.push(question('Distance between A('+x+','+y+') and B('+(x+sx)+','+(y+sy)+')?',d,[d+1,d+2,Math.max(1,d-1)],'Using the distance formula, d=√(('+sx+')²+('+sy+')²)='+d+' units.',i));
   }else if(id==='section-formula'){
    const m=1+(i%3),n=2+(i%4),ux=1+(i%3),uy=(i%2?2:-1),ax=-5+i%7,ay=-4+i%5;
    const bx=ax+(m+n)*ux,by=ay+(m+n)*uy,px=ax+m*ux,py=ay+m*uy;

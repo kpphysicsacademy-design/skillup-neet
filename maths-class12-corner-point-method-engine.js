@@ -1,0 +1,92 @@
+/* SkillUp Mathematics Batch 02: independent Class 12 concept quiz.
+   No automatic progress migration or modification to existing topic IDs. */
+(function(w){
+'use strict';
+const configs=[{"id":"class12-corner-point-method","title":"Corner Point Method","chapter":"Linear Programming","cards":[["Find feasible vertices","Solve pairs of boundary equations, including axes. Retain intersections satisfying every inequality."],["Evaluate the objective","For a nonempty bounded feasible polygon, evaluate Z=px+qy at every vertex and compare values for maximum or minimum."],["Ties and degeneracy","Equal optimal values at distinct vertices imply their connecting segment is optimal. A degenerate vertex can have more than two active constraints; count it once."]]}];
+const byId=Object.fromEntries(configs.map(x=>[x.id,x]));
+const triples=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[9,12,15]];
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const frac=(a,b)=>{const g=gcd(a,b);return b/g===1?String(a/g):(a/g)+'/'+(b/g)};
+function question(q,correct,wrong,why,seed){
+  const answer=String(correct);
+  const opts=[answer,...wrong.map(String)].filter((x,i,a)=>a.indexOf(x)===i);
+  if(opts.length!==4)throw Error('Non-distinct options: '+q);
+  const position=seed%4;const ordered=opts.slice(1);ordered.splice(position,0,answer);
+  return {q:q,o:ordered,a:position,why:why};
+}
+function build(id){if(id!=="class12-corner-point-method")throw Error('Unknown topic');return [{"q":"Intersection of x+y=4 and x−y=0?","o":["(2,2)","(4,0)","(0,4)","(2,0)"],"a":0,"why":"Add equations to obtain x, then y."},{"q":"Maximum Z=2x+y over x+y≤4, x,y≥0?","o":["4","8","9","0"],"a":1,"why":"Compare the three vertices."},{"q":"Minimum Z=x+2y over x+y≤4, x,y≥0?","o":["4","8","0","2"],"a":2,"why":"Origin minimizes both positive terms."},{"q":"Maximize Z=x+y over x+y≤2, x,y≥0. Optimal set?","o":["Origin","Entire region","No solution","Edge x+y=2"],"a":3,"why":"Every point on the edge has the same optimal value."},{"q":"Value of Z=3x+2y at (2,2)?","o":["10","8","12","6"],"a":0,"why":"Substitute coordinates."},{"q":"At (2,0), constraints x≤2, x+y≤2, y≥0 are active. How many distinct vertices does this point represent?","o":["2","1","3","0"],"a":1,"why":"Coincident boundary intersections represent one vertex."},{"q":"Intersection of x+y=6 and x−y=0?","o":["(6,0)","(0,6)","(3,3)","(3,0)"],"a":2,"why":"Add equations to obtain x, then y."},{"q":"Maximum Z=3x+y over x+y≤4, x,y≥0?","o":["4","13","0","12"],"a":3,"why":"Compare the three vertices."},{"q":"Minimum Z=x+3y over x+y≤4, x,y≥0?","o":["0","4","12","3"],"a":0,"why":"Origin minimizes both positive terms."},{"q":"Maximize Z=x+y over x+y≤3, x,y≥0. Optimal set?","o":["Origin","Edge x+y=3","Entire region","No solution"],"a":1,"why":"Every point on the edge has the same optimal value."},{"q":"Value of Z=3x+2y at (3,2)?","o":["11","15","13","9"],"a":2,"why":"Substitute coordinates."},{"q":"At (3,0), constraints x≤3, x+y≤3, y≥0 are active. How many distinct vertices does this point represent?","o":["2","3","0","1"],"a":3,"why":"Coincident boundary intersections represent one vertex."},{"q":"Intersection of x+y=8 and x−y=0?","o":["(4,4)","(8,0)","(0,8)","(4,0)"],"a":0,"why":"Add equations to obtain x, then y."},{"q":"Maximum Z=4x+y over x+y≤4, x,y≥0?","o":["4","16","17","0"],"a":1,"why":"Compare the three vertices."},{"q":"Minimum Z=x+4y over x+y≤4, x,y≥0?","o":["4","16","0","4"],"a":2,"why":"Origin minimizes both positive terms."},{"q":"Maximize Z=x+y over x+y≤4, x,y≥0. Optimal set?","o":["Origin","Entire region","No solution","Edge x+y=4"],"a":3,"why":"Every point on the edge has the same optimal value."},{"q":"Value of Z=3x+2y at (4,2)?","o":["16","14","18","12"],"a":0,"why":"Substitute coordinates."},{"q":"At (4,0), constraints x≤4, x+y≤4, y≥0 are active. How many distinct vertices does this point represent?","o":["2","1","3","0"],"a":1,"why":"Coincident boundary intersections represent one vertex."},{"q":"Intersection of x+y=10 and x−y=0?","o":["(10,0)","(0,10)","(5,5)","(5,0)"],"a":2,"why":"Add equations to obtain x, then y."},{"q":"Maximum Z=5x+y over x+y≤4, x,y≥0?","o":["4","21","0","20"],"a":3,"why":"Compare the three vertices."},{"q":"Minimum Z=x+5y over x+y≤4, x,y≥0?","o":["0","4","20","5"],"a":0,"why":"Origin minimizes both positive terms."},{"q":"Maximize Z=x+y over x+y≤5, x,y≥0. Optimal set?","o":["Origin","Edge x+y=5","Entire region","No solution"],"a":1,"why":"Every point on the edge has the same optimal value."},{"q":"Value of Z=3x+2y at (5,2)?","o":["17","21","19","15"],"a":2,"why":"Substitute coordinates."},{"q":"At (5,0), constraints x≤5, x+y≤5, y≥0 are active. How many distinct vertices does this point represent?","o":["2","3","0","1"],"a":3,"why":"Coincident boundary intersections represent one vertex."},{"q":"Intersection of x+y=12 and x−y=0?","o":["(6,6)","(12,0)","(0,12)","(6,0)"],"a":0,"why":"Add equations to obtain x, then y."},{"q":"Maximum Z=6x+y over x+y≤4, x,y≥0?","o":["4","24","25","0"],"a":1,"why":"Compare the three vertices."},{"q":"Minimum Z=x+6y over x+y≤4, x,y≥0?","o":["4","24","0","6"],"a":2,"why":"Origin minimizes both positive terms."},{"q":"Maximize Z=x+y over x+y≤6, x,y≥0. Optimal set?","o":["Origin","Entire region","No solution","Edge x+y=6"],"a":3,"why":"Every point on the edge has the same optimal value."},{"q":"Value of Z=3x+2y at (6,2)?","o":["22","20","24","18"],"a":0,"why":"Substitute coordinates."},{"q":"At (6,0), constraints x≤6, x+y≤6, y≥0 are active. How many distinct vertices does this point represent?","o":["2","1","3","0"],"a":1,"why":"Coincident boundary intersections represent one vertex."}];}
+function boot(){
+ const id=document.body.dataset.topic,cfg=byId[id];
+ if(!cfg)throw Error('Unknown topic '+id);
+ const questions=build(id),$=x=>document.getElementById(x);
+ document.title=cfg.title+' | SkillUp Maths';
+ $('title').textContent=cfg.title;$('chapter').textContent='CLASS 12 · '+cfg.chapter;
+ const state={index:0,chosen:null,locked:false,answers:[],wrong:[],score:0,streak:0,partial:false,finished:false,owner:null,sessionValid:false,epoch:0,mode:'quiz'};
+ const original=questions.slice();let active=original.slice();let adapter=null,auth=null;
+ function key(){return 'skillup.maths.attempt.v1:'+encodeURIComponent(state.owner)+':'+id}
+ function authOk(){return state.sessionValid&&auth?.auth?.currentUser?.uid===state.owner&&state.epoch===0}
+ function saveAttempt(){if(!authOk()||state.partial)return;try{sessionStorage.setItem(key(),JSON.stringify({index:state.index,answers:state.answers.slice()}))}catch(_){}}
+ function clearAttempt(){if(!authOk())return;try{sessionStorage.removeItem(key())}catch(_){}}
+ function mode(name){state.mode=name;for(const key of ['quiz','learn','simulator']){$(key+'Panel').hidden=key!==name;$('tab'+key).setAttribute('aria-pressed',String(key===name));$('tab'+key).hidden=key===name}if(name==='learn')makeLearn();if(name==='simulator')makeSimulator()}
+ for(const name of ['quiz','learn','simulator'])$('tab'+name).addEventListener('click',()=>mode(name));
+ function makeLearn(){const root=$('learnCards');root.replaceChildren();cfg.cards.forEach(([heading,content])=>{const card=document.createElement('article');card.className='card';const h=document.createElement('h2');h.textContent=heading;const p=document.createElement('p');p.textContent=content;card.append(h,p);root.append(card)})}
+ function render(){
+  if(state.finished)return;
+  const item=active[state.index];state.chosen=null;state.locked=false;
+  $('questionCount').textContent='Question '+(state.index+1)+' of '+active.length;
+  $('numericProgress').textContent=state.index+' / '+active.length;
+  $('bar').style.width=(state.index/active.length*100)+'%';
+  $('progress').setAttribute('aria-valuenow',String(Math.round(state.index/active.length*100)));
+  $('question').textContent=item.q;$('options').replaceChildren();
+  $('feedback').textContent='';$('feedback').hidden=true;$('check').hidden=false;$('check').disabled=true;$('next').hidden=true;
+  item.o.forEach((v,j)=>{const b=document.createElement('button');b.type='button';b.className='option';const a=document.createElement('span');a.className='letter';a.textContent='ABCD'[j];const label=document.createElement('span');label.textContent=v;b.append(a,label);
+   b.addEventListener('click',()=>{if(state.locked||(state.owner&&!authOk()))return;state.chosen=j;[...$('options').children].forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;});
+   $('options').append(b)});
+  $('xp').textContent=String(state.score*10);$('streak').textContent=String(state.streak);
+ }
+ function check(){
+  if(state.chosen===null||state.locked||(state.owner&&!authOk()))return;
+  state.locked=true;const item=active[state.index],correct=state.chosen===item.a;
+  state.answers[state.index]=state.chosen;saveAttempt();
+  [...$('options').children].forEach((b,j)=>{b.disabled=true;if(j===item.a)b.classList.add('correct');if(j===state.chosen&&!correct)b.classList.add('wrong')});
+  if(correct){state.score++;state.streak++}else{state.streak=0;state.wrong.push(item)}
+  $('feedback').textContent=(correct?'Correct. ':'Not quite. Correct answer: '+item.o[item.a]+'. ')+item.why;
+  $('feedback').hidden=false;$('check').hidden=true;$('next').hidden=false;$('xp').textContent=String(state.score*10);$('streak').textContent=String(state.streak);
+ }
+ $('check').addEventListener('click',check);
+ $('next').addEventListener('click',()=>{
+  if(!state.locked||(state.owner&&!authOk()))return;
+  state.index++;saveAttempt();
+  if(state.index<active.length){render();return}
+  state.finished=true;clearAttempt();$('quizQuestions').hidden=true;$('completion').hidden=false;$('bar').style.width='100%';$('progress').setAttribute('aria-valuenow','100');
+  $('questionCount').textContent='Quiz complete';$('numericProgress').textContent=active.length+' / '+active.length;
+  $('score').textContent=state.score+' / '+active.length;
+  $('completionNote').textContent=state.partial?'Practice only — full quiz progress unchanged.':'Full attempt completed. Sign in to save your result.';
+  $('retryWrong').hidden=state.wrong.length===0;
+  if(!state.partial){if(authOk()&&adapter){adapter($('completion'),state.score,active.length,false)}else $('completionNote').textContent='Progress service unavailable; result not confirmed saved.'}
+ });
+ function restart(onlyWrong){if(state.owner&&!authOk())return;
+  const previous=state.wrong.slice();state.partial=onlyWrong;state.finished=false;state.answers=[];state.index=0;state.chosen=null;state.locked=false;state.score=0;state.streak=0;state.wrong=[];active=onlyWrong?previous:original.slice();
+  $('completion').hidden=true;$('quizQuestions').hidden=false;render();saveAttempt();mode('quiz')
+ }
+ $('retryAll').addEventListener('click',()=>restart(false));$('retryWrong').addEventListener('click',()=>restart(true));
+ function makeSimulator(){const root=$('simFields'),out=$('simOutput'),mode=$('simMode');root.replaceChildren();mode.replaceChildren();['Unique maximum','Minimum requirements','Multiple optimal solutions','Minimum with capacity limits','Degenerate vertex'].forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=s;mode.append(o)});let fields=[];function setup(){root.replaceChildren();const m=+mode.value,defs=m===1?[3,5,2,1,8,1,3,9]:m===2?[1,2,1,2,12,2,1,12]:m===4?[3,5,1,0,4,1,1,4]:[3,5,1,2,12,2,1,12];fields=['Unit objective X','Unit objective Y','Constraint 1 X','Constraint 1 Y','Limit 1','Constraint 2 X','Constraint 2 Y','Limit 2',...(m===2?['Minimum X','Minimum Y']:[])].map((name,j)=>{const l=document.createElement('label'),i=document.createElement('input');l.textContent=name;i.type='number';i.step='any';i.value=defs[j]??1;l.append(i);root.append(l);return i});draw()}function draw(){out.replaceChildren();const line=s=>{const p=document.createElement('p');p.textContent=s;out.append(p)},v=fields.map(i=>Number(i.value)),m=+mode.value;if(fields.some(i=>!i.value.trim())||!v.every(z=>Number.isFinite(z)&&z>=0&&z<=100)){line('Use nonnegative finite inputs from 0 to 100.');return}const [p,q,a,b,c,d,e,f,lx=0,ly=0]=v,diet=m===1,min=diet||m===3,sign=diet?-1:1;if((!diet&&(a+d===0||b+e===0))||(diet&&((a+b===0&&c>0)||(d+e===0&&f>0)))){line('Unsupported unbounded capacity or impossible nutrient requirement.');return}const C=[[sign*a,sign*b,sign*c],[sign*d,sign*e,sign*f],[-1,0,-lx],[0,-1,-ly]],fmt=z=>Number(z.toPrecision(8)).toString(),ok=([x,y])=>C.every(([u,w,k])=>u*x+w*y<=k+1e-8*Math.max(1,Math.abs(k))),pts=[];line('Step 1: x,y are quantities of '+(diet?'foods':'products')+' X and Y.');line('Step 2: '+(min?'Minimize cost':'Maximize profit')+' Z='+p+'x+'+q+'y');line('Step 3: '+a+'x+'+b+'y '+(diet?'≥':'≤')+' '+c+'; '+d+'x+'+e+'y '+(diet?'≥':'≤')+' '+f+'; x≥'+lx+', y≥'+ly);for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const [u,w,k]=C[i],[s,t,l]=C[j],det=u*t-w*s;if(!det)continue;const P=[(k*t-w*l)/det,(u*l-k*s)/det];if(P.every(Number.isFinite)){line('Boundary pair '+(i+1)+', '+(j+1)+': determinant '+fmt(det)+'; intersection ('+P.map(fmt).join(', ')+') — '+(ok(P)?'feasible':'infeasible'));if(ok(P)&&!pts.some(Q=>Math.hypot(P[0]-Q[0],P[1]-Q[1])<1e-9))pts.push(P)}}if(!pts.length){line('No feasible solution.');return}const val=([x,y])=>p*x+q*y,best=pts.reduce((A,B)=>(min?val(B)<val(A):val(B)>val(A))?B:A),z=val(best);line('Step 4: draw boundary lines and shade the common half-plane.');[[a,b,c],[d,e,f]].forEach(([u,w,k],i)=>line('Boundary '+(i+1)+': x-intercept '+(u?fmt(k/u):'not unique')+'; y-intercept '+(w?fmt(k/w):'not unique')));line('Step 5: evaluate feasible intersections.');pts.forEach(P=>{const active=C.map(([u,w,k],i)=>Math.abs(u*P[0]+w*P[1]-k)<=1e-8*Math.max(1,Math.abs(k))?i+1:null).filter(i=>i!==null);line('('+P.map(fmt).join(', ')+'): Z='+fmt(val(P))+'; active constraints '+active.join(', ')+(active.length>2?' (degenerate vertex)':''))});const ties=pts.filter(P=>Math.abs(val(P)-z)<=1e-8*Math.max(1,Math.abs(z)));line('Optimal value '+fmt(z)+' at '+ties.map(P=>'('+P.map(fmt).join(', ')+')').join('; '));if(ties.length>1)line('Multiple optimal solutions: every convex combination of these optimal vertices is optimal.');line('Constraint slacks: '+C.map(([u,w,k])=>fmt(k-u*best[0]-w*best[1])).join(', '));if(diet)line('Feasible region is unbounded; nonnegative costs ensure a finite minimum.');const X=Math.max(1,...pts.map(P=>P[0]))*1.3,Y=Math.max(1,...pts.map(P=>P[1]))*1.3;let sample=min?Infinity:-Infinity,count=0;for(let i=0;i<=80;i++)for(let j=0;j<=80;j++){const P=[X*i/80,Y*j/80];if(ok(P)){count++;sample=min?Math.min(sample,val(P)):Math.max(sample,val(P))}}line('Grid check: '+count+' feasible samples; '+(count?fmt(sample):'no sampled feasible point')+' (approximate).');let poly=[[0,0],[X,0],[X,Y],[0,Y]];for(const [u,w,k] of C){const next=[];for(let i=0;i<poly.length;i++){const A=poly[i],B=poly[(i+1)%poly.length],fa=u*A[0]+w*A[1]-k,fb=u*B[0]+w*B[1]-k;if(fa<=0)next.push(A);if((fa<=0)!==(fb<=0)){const t=fa/(fa-fb);next.push(A.map((z,j)=>z+t*(B[j]-z)))}}poly=next}const xy=([x,y])=>[30+260*x/X,170-145*y/Y],ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 320 200');svg.setAttribute('role','img');svg.setAttribute('aria-label','Feasible region and constraints');function el(tag,attrs,txt){const z=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([key,val])=>z.setAttribute(key,val));if(txt)z.textContent=txt;svg.append(z)}el('path',{d:'M30 25 V170 H290',stroke:'currentColor',fill:'none'});el('text',{x:295,y:175,fill:'currentColor'},'x');el('text',{x:18,y:20,fill:'currentColor'},'y');el('polygon',{points:poly.map(P=>xy(P).join(',')).join(' '),fill:'#86efac','fill-opacity':.4,stroke:'#16a34a'});C.forEach(([u,w,k],i)=>{const hits=[];if(w)hits.push([0,k/w],[X,(k-u*X)/w]);if(u)hits.push([k/u,0],[(k-w*Y)/u,Y]);const H=hits.filter(P=>P[0]>=0&&P[0]<=X&&P[1]>=0&&P[1]<=Y);if(H.length>=2){const [x1,y1]=xy(H[0]),[x2,y2]=xy(H[H.length-1]);el('line',{x1,y1,x2,y2,stroke:['#2563eb','#9333ea','#64748b','#64748b'][i],'stroke-width':2})}});const hits=[];if(q)hits.push([0,z/q],[X,(z-p*X)/q]);if(p)hits.push([z/p,0],[(z-q*Y)/p,Y]);const H=hits.filter(P=>P[0]>=0&&P[0]<=X&&P[1]>=0&&P[1]<=Y);if(H.length>=2){const [x1,y1]=xy(H[0]),[x2,y2]=xy(H[H.length-1]);el('line',{x1,y1,x2,y2,stroke:'#dc2626','stroke-dasharray':'5 3'})}ties.forEach(P=>{const [x,y]=xy(P);el('circle',{cx:x,cy:y,r:4,fill:'#dc2626'})});const [x,y]=xy(best);el('circle',{cx:x,cy:y,r:5,fill:'#dc2626'});el('text',{x:x+7,y:y-7,fill:'#dc2626','font-size':11},'Optimum');out.append(svg);if(diet)line('Shading is clipped to the displayed window; region continues beyond it.')}mode.onchange=setup;root.onchange=draw;$('simCalculate').onclick=draw;setup()}
+async function initialize(){
+  auth=w.SkillUpAuth;
+  if(!auth?.getSession||!auth?.auth){$('saveInfo').textContent='Practice mode; authenticated progress service unavailable.';render();return}
+  try{
+   const session=await auth.getSession();state.owner=session?.user?.uid||null;state.sessionValid=!!state.owner&&auth.auth.currentUser?.uid===state.owner;
+   if(state.sessionValid){adapter=typeof w.bindMathsQuizProgress==='function'?w.bindMathsQuizProgress(id):null;$('saveInfo').textContent='Signed in — full attempts can be saved.';auth.auth.onAuthStateChanged(u=>{if(u?.uid!==state.owner){state.epoch++;state.sessionValid=false;$('saveInfo').textContent='Account changed. Reload before continuing.';[...$('quizPanel').querySelectorAll('button')].forEach(b=>b.disabled=true)}});
+    const raw=sessionStorage.getItem(key());if(raw){const a=JSON.parse(raw);if(Number.isInteger(a.index)&&a.index>=0&&a.index<active.length&&Array.isArray(a.answers)&&a.answers.length>=a.index&&a.answers.length<=a.index+1&&a.answers.every(x=>Number.isInteger(x)&&x>=0&&x<4)){
+     state.index=a.index;state.answers=a.answers.slice();
+     for(let j=0;j<a.index;j++){const item=active[j];if(a.answers[j]===item.a){state.score++;state.streak++}else{state.streak=0;state.wrong.push(item)}}
+    }}
+   }else $('saveInfo').textContent='Practice mode; sign in before starting to save progress.';
+  }catch(e){$('saveInfo').textContent='Sign-in unavailable. Practice continues without saving.'}
+  render();
+  if(state.answers.length===state.index+1){const btn=$('options').children[state.answers[state.index]];if(btn){btn.click();check()}}
+ }
+ mode('quiz');initialize();
+}
+w.SkillUpClass12LPCorner={build,boot,topicIds:configs.map(x=>x.id)};
+})(window);

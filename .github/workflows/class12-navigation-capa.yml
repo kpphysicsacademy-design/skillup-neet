@@ -1,0 +1,25 @@
+name: Class 12 navigation CAPA
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  route-regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/class12-navigation-capa.cjs
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm install --no-save --package-lock=false firebase@11.10.0 firebase-tools@14.12.0 playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"port":8080},"auth":{"port":9099}}}' > firebase.maths-test.json
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/maths-server.log 2>&1 &
+          npx firebase emulators:exec --only firestore,auth --project demo-skillup-maths --config firebase.maths-test.json 'node tests/class12-navigation-auth.cjs'

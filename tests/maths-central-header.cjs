@@ -8,7 +8,10 @@ const assert = require('node:assert/strict');
  await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
  await page.goto('http://127.0.0.1:8765/maths-home.html');
  await page.waitForFunction(()=>Array.isArray(window.SKILLUP_MATH_PATH)&&document.querySelectorAll('#content .concept').length===window.SKILLUP_MATH_PATH.reduce((n,[,chapters])=>n+Object.values(chapters).flat().length,0));
- assert.ok(await page.locator('#content .concept').count()>=424,'Curriculum must retain baseline concept count');
+ // Approved removal of three JEE Mixed Practice entries reduces the baseline from 424 to 421.
+ assert.ok(await page.locator('#content .concept').count()>=421,'Curriculum must retain approved baseline concept count');
+ const mixed=await page.evaluate(()=>window.SKILLUP_MATH_PATH.find(([level])=>level.startsWith('IIT JEE'))[1]['JEE Mixed Practice']);
+ assert.deepEqual(mixed,['Single-correct MCQs','Multiple-correct questions','Numerical value questions']);
  assert.equal(await page.locator('#home-menu-toggle,.su-maths-menu-btn').count(),0);
  // Layout-only fixture: replace auth helper in this isolated browser, never production.
  await page.route('**/central-auth.js',r=>r.fulfill({contentType:'application/javascript',body:'window.SkillUpAuth={requireAuth:async()=>({user:{uid:"layout-fixture"}})};'}));

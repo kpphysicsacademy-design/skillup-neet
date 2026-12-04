@@ -7,7 +7,8 @@ const assert = require('node:assert/strict');
  const page=await browser.newPage({viewport:{width,height:900},serviceWorkers:'block'});
  await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
  await page.goto('http://127.0.0.1:8765/maths-home.html');
- await page.waitForFunction(()=>document.querySelectorAll('#content .concept').length===424);
+ await page.waitForFunction(()=>Array.isArray(window.SKILLUP_MATH_PATH)&&document.querySelectorAll('#content .concept').length===window.SKILLUP_MATH_PATH.reduce((n,[,chapters])=>n+Object.values(chapters).flat().length,0));
+ assert.ok(await page.locator('#content .concept').count()>=424,'Curriculum must retain baseline concept count');
  assert.equal(await page.locator('#home-menu-toggle,.su-maths-menu-btn').count(),0);
  // Layout-only fixture: replace auth helper in this isolated browser, never production.
  await page.route('**/central-auth.js',r=>r.fulfill({contentType:'application/javascript',body:'window.SkillUpAuth={requireAuth:async()=>({user:{uid:"layout-fixture"}})};'}));

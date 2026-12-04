@@ -28,11 +28,11 @@ assert.doesNotMatch(page,/requireAuth/,'Daily practice must remain available wit
 (async()=>{
  const start=js.indexOf('async function saveDailyPracticeProgress'),end=js.indexOf('window.SkillUpSaveDailyPracticeProgress',start);
  assert.ok(start>=0&&end>start,'daily practice progress helper must exist');
- let saved=null,restored=false;
- const auth={auth:{currentUser:{uid:'student'}},getSession:async()=>{restored=true;return {user:{uid:'student'}};},saveProgress:async row=>{saved=row;}};
+ let saved=null,guard=null,restored=false;
+ const auth={auth:{currentUser:{uid:'student'}},getSession:async()=>{restored=true;return {user:{uid:'student'}};},saveProgress:async (row,g)=>{saved=row;guard=g;}};
  const c={window:{SkillUpAuth:auth},Date};vm.createContext(c);vm.runInContext(js.slice(start,end),c);
- const ok=await c.saveDailyPracticeProgress({exam:'NEET',score:180,total:60,correct:45,wrong:0,skip:15,percentage:75,stats:{Physics:{correct:12,wrong:0,skip:3}}});
- assert.equal(ok,true);assert.equal(restored,true);
+ const ok=await c.saveDailyPracticeProgress({owner:'student',finishedAt:123,mistakes:[{subject:'Physics',question:'Example',selected:null,correct:'A'}],exam:'NEET',score:180,total:60,correct:45,wrong:0,skip:15,percentage:75,stats:{Physics:{correct:12,wrong:0,skip:3}}});
+ assert.equal(ok,true);assert.equal(restored,true);assert.equal(guard.owner,'student');assert.equal(guard.finishedAt,123);assert.equal(saved.mistake_review.length,1);const prior=saved;assert.equal(await c.saveDailyPracticeProgress({owner:'other',finishedAt:124}),false);assert.equal(saved,prior);assert.equal(await c.saveDailyPracticeProgress({finishedAt:124}),false);assert.equal(saved,prior);
  assert.equal(saved.subject,'TestCentre');assert.ok(saved.topic.startsWith('NEET-'));assert.equal(saved.topic.split('-').length,4);
  assert.equal(saved.test_type,'daily_starter_practice');assert.equal(saved.score,180);assert.equal(saved.total_questions,60);
  assert.equal(saved.correct_answers,45);assert.equal(saved.incorrect_answers,0);assert.equal(saved.skipped_answers,15);assert.equal(saved.percentage,75);

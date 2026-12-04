@@ -661,10 +661,7 @@ window.SKILLUP_MATH_PATH=[
       "JEE Mixed Practice": [
         "Single-correct MCQs",
         "Multiple-correct questions",
-        "Numerical value questions",
-        "Match-the-following",
-        "Multi-concept problems",
-        "Previous-pattern timed practice"
+        "Numerical value questions"
       ]
     }
   ]

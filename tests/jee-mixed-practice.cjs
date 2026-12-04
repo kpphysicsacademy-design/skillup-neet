@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const E=require('../maths-jee-mixed-practice-engine.js');
+const single={q:'2+2',type:'single',options:['3','4'],answer:1};
+const multiple={q:'Select even numbers',type:'multiple',options:['2','3','4'],answer:[0,2]};
+const numeric={q:'Half of 3',type:'numeric',answer:1.5};
+const matching={q:'Match squares',type:'matching',left:['2','3'],right:['9','4'],answer:[1,0]};
+assert(E.correct(single,1));assert(!E.correct(single,'1'));
+assert(E.correct(multiple,[2,0]));for(const a of [[0],[0,0],[0,1,2]])assert(!E.correct(multiple,a));
+assert(E.correct(numeric,'1.50'));for(const a of ['',' ','0x1','1.5abc','Infinity',null])assert(!E.correct(numeric,a));
+assert(E.correct(matching,[1,0]));assert(!E.correct(matching,[1,1]));
+let now=0;const timed=E.createAttempt({questions:[single],seconds:10,clock:()=>now});timed.select(1);timed.setMode('learn');timed.setMode('simulator');timed.setMode('quiz');assert.equal(timed.snapshot().draft,1);now=10000;assert(timed.snapshot().finished);assert.throws(()=>timed.submit());
+const a=E.createAttempt({questions:[single,multiple,numeric,matching]});for(const v of [1,[2,0],'1.5',[1,0]]){a.select(v);assert(a.submit());assert.throws(()=>a.submit());a.next()}assert.equal(a.snapshot().score,4);assert(a.snapshot().finished);
+(async()=>{let cb,completed=0,flushed=0;const auth={currentUser:{uid:'A'},onAuthStateChanged(fn){cb=fn;return ()=>{}}};const api={auth,getSession:async()=>({user:{uid:'A'}})};const service={create:()=>({complete:async()=>{completed++},flush:async()=>{flushed++;return true},dispose(){}})};const p=await E.bindProgress('jee-mixed-test',api,service);assert.equal(await p.save(a,true),false);assert.equal(completed,0);assert.equal(await p.save(a),true);assert.equal(await p.save(a),true);assert.equal(completed,1);assert.equal(flushed,1);auth.currentUser={uid:'B'};cb(auth.currentUser);auth.currentUser={uid:'A'};cb(auth.currentUser);assert.equal(await p.save(a),false);p.dispose();console.log('Mixed assessment core tests passed')})().catch(e=>{console.error(e);process.exitCode=1});

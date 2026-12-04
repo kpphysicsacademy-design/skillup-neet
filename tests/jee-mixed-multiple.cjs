@@ -1,0 +1,4 @@
+const assert=require('node:assert/strict'),E=require('../maths-jee-mixed-practice-engine.js'),bank=require('../maths-jee-mixed-multiple-bank.js');
+const truth=['1101','1101','1110','1110','1110','1100','1110','1110','1100','1110','1110','1110','1110','1110','1110','1110','1110','1110','1110','1110','1110','1100','1110','1100','1110','1110','1110','1110','1110','1110'];
+assert.equal(bank.length,30);assert.equal(new Set(bank.map(q=>q.q)).size,30);
+bank.forEach((q,i)=>{E.validate(q);assert.equal(q.options.length,4);const expected=[0,1,2,3].filter(j=>truth[i][(j+i%4)%4]==='1');assert.deepEqual(q.answer,expected);for(let mask=0;mask<16;mask++){const a=[0,1,2,3].filter(j=>mask&(1<<j));assert.equal(E.correct(q,a),JSON.stringify(a)===JSON.stringify(expected),q.q)}});console.log('30 keys and 480 selection combinations checked');

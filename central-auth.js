@@ -81,7 +81,7 @@
       if(!valid()||!Number.isSafeInteger(guard.finishedAt))throw new Error('Invalid progress session');
       // Unique daily attempts use a deterministic document ID and a single owner-scoped write.
       // Existing rules deny reads of missing TestCentre documents; do not change production rules.
-      if(progress.subject==='TestCentre' && progress.traceability_version===1 && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(progress.attempt_id||'') && /^(NEET|JEE)$/.test(progress.exam||'') && /^\d{4}-\d{2}-\d{2}$/.test(progress.test_date||'') && progress.topic===progress.exam+'-'+progress.test_date+'-'+progress.attempt_id){
+      if((progress.subject==='TestCentre'||progress.subject==='MathsOlympiad') && progress.traceability_version===1 && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(progress.attempt_id||'') && (progress.subject==='TestCentre'?/^(NEET|JEE)$/.test(progress.exam||''):/^Olympiad-Class-(?:[6-9]|1[0-2])$/.test(progress.exam||'')) && /^\d{4}-\d{2}-\d{2}$/.test(progress.test_date||'') && progress.topic===progress.exam+'-'+progress.test_date+'-'+progress.attempt_id){
         if(!valid())throw new Error('Account changed during attempt write');
         await ref.set(Object.assign({},row,{quiz_finished_at:guard.finishedAt}),{merge:true});
         if(!valid())throw new Error('Account changed during attempt write');

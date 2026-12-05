@@ -55,6 +55,9 @@ await p.evaluate(()=>SkillUpAuth.auth.createUserWithEmailAndPassword('olympiad-b
 await p.waitForFunction(()=>!document.querySelector('#start').disabled);
 assert.equal(await p.locator('#quiz').isHidden(),true);
 assert.equal((await p.evaluate(()=>SkillUpAuth.getProgress('MathsOlympiad'))).length,0);
+await p.evaluate(()=>{const uid=SkillUpAuth.auth.currentUser.uid;localStorage.setItem('skillup.olympiad.draft.v1:'+uid,JSON.stringify({owner:uid,id:'12345678-1234-4123-8123-123456789abc',day:'2099-01-01',grade:6,started:Date.now()+90000,answers:Array(20).fill(null)}))});
+await p.reload();await p.waitForFunction(()=>window.SkillUpAuth?.auth?.currentUser);assert.equal(await p.locator('#quiz').isHidden(),true);
+assert.equal(await p.evaluate(()=>localStorage.getItem('skillup.olympiad.draft.v1:'+SkillUpAuth.auth.currentUser.uid)),null);
 await p.evaluate(async()=>{await SkillUpAuth.auth.signOut();await SkillUpAuth.auth.signInWithEmailAndPassword('olympiad-a@example.test','SyntheticPass123!')});
 await p.locator('#quiz').waitFor({state:'visible'});const restored=await p.evaluate(()=>JSON.parse(localStorage.getItem('skillup.olympiad.draft.v1:'+SkillUpAuth.auth.currentUser.uid)));
 assert.equal(restored.id,ownerDraft.id);assert.equal(await p.locator('#quiz input[type=radio]').first().isChecked(),true);

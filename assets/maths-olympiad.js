@@ -5,8 +5,8 @@ const syncing=new Set();const doneKey=(u,id)=>'skillup.olympiad.done.v1:'+u+':'+
 async function sync(u,row,finishedAt){const key=pendingKey(u,row.attempt_id);if(uid()!==u||syncing.has(key))return false;syncing.add(key);
 const submit=async()=>{if(uid()!==u)return false;if(read(doneKey(u,row.attempt_id)))return true;
 const stored=read(key);if(stored&&stored.owner===u&&stored.row?.attempt_id===row.attempt_id){row=stored.row;finishedAt=stored.finishedAt}
-await api.saveProgress(row,{owner:u,finishedAt});if(uid()!==u)return false;write(doneKey(u,row.attempt_id),{saved:true});remove(key);return true};
-try{if(navigator.locks?.request)return await navigator.locks.request('skillup.olympiad.submit:'+u+':'+row.attempt_id,submit);return await submit()}finally{syncing.delete(key)}}
+await api.saveProgress(row,{owner:u,finishedAt});if(uid()!==u)return false;if(write(doneKey(u,row.attempt_id),{saved:true}))remove(key);return true};
+try{if(navigator.locks?.request)return await navigator.locks.request('skillup.olympiad.submit:'+u+':'+row.attempt_id,submit);status('Your browser cannot guarantee cross-tab submission protection. Close other Olympiad tabs before submitting.');return await submit()}finally{syncing.delete(key)}}
 async function recover(u){let keys=[];try{keys=Object.keys(localStorage).filter(k=>k.startsWith(prefix(u)))}catch(e){status('Browser storage unavailable; retry saved attempts after reconnect.')}
 for(const key of keys){if(uid()!==u)break;const p=read(key);if(p?.owner===u&&p.row?.attempt_id&&key===pendingKey(u,p.row.attempt_id)&&Number.isSafeInteger(p.finishedAt))try{await sync(u,p.row,p.finishedAt)}catch(e){}}
 if(uid()===u)history()}

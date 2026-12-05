@@ -58,6 +58,9 @@ assert.equal((await p.evaluate(()=>SkillUpAuth.getProgress('MathsOlympiad'))).le
 await p.evaluate(async()=>{await SkillUpAuth.auth.signOut();await SkillUpAuth.auth.signInWithEmailAndPassword('olympiad-a@example.test','SyntheticPass123!')});
 await p.locator('#quiz').waitFor({state:'visible'});const restored=await p.evaluate(()=>JSON.parse(localStorage.getItem('skillup.olympiad.draft.v1:'+SkillUpAuth.auth.currentUser.uid)));
 assert.equal(restored.id,ownerDraft.id);assert.equal(await p.locator('#quiz input[type=radio]').first().isChecked(),true);
+await p.evaluate(()=>{window.__savedStorageSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(String(k).startsWith('skillup.olympiad.draft.v1:'))throw Error('Synthetic storage failure');return window.__savedStorageSet.call(this,k,v)}});
+await p.locator('#quiz input[type=radio]').nth(1).check();await p.getByText('Browser storage unavailable. Answers cannot be recovered after refresh.',{exact:true}).waitFor();
+await p.evaluate(()=>{Storage.prototype.setItem=window.__savedStorageSet;delete window.__savedStorageSet});
 console.log('PASS Olympiad browser refresh, timer expiry, cross-tab, sync retry, corrections, history, logout, account isolation');
 await ctx.close();
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

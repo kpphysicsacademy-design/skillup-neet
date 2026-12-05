@@ -139,7 +139,7 @@ test('every Zoology catalog concept resolves to an executable dedicated MCQ bank
 
 test('answerIndex supports numeric, option-text and letter-coded answer keys',()=>{
  const start=quiz.indexOf('function answerIndex(item){');
- const end=quiz.indexOf('\n function render()',start);
+ const end=quiz.indexOf('\nfunction resolveBankArray(',start);
  assert.ok(start>=0&&end>start);
  const context={};vm.createContext(context);
  vm.runInContext(quiz.slice(start,end)+';this.answerIndex=answerIndex;',context);
@@ -148,6 +148,9 @@ test('answerIndex supports numeric, option-text and letter-coded answer keys',()
  assert.equal(context.answerIndex({o:['red','blue'],a:'B'}),1);
  assert.equal(context.answerIndex({o:['red','blue'],a:'A'}),0);
  assert.equal(context.answerIndex({o:['red','blue'],a:'D'}),-1);
+ assert.equal(context.answerIndex({o:['red','blue'],a:' BLUE '}),1);
+ assert.equal(context.answerIndex({o:['red','blue'],a:0.5}),-1);
+ assert.equal(context.answerIndex({o:['red','blue'],a:2}),-1);
 });
 
 test('Quick Learn routes duplicate titles and special Zoology banks correctly',()=>{
@@ -269,3 +272,10 @@ test('pending result recovery is scoped to account and concept',()=>{
 test('quiz ownership cannot transfer after account switch or logout and relogin',()=>{const start=quiz.indexOf('function bindQuizOwner('),end=quiz.indexOf('function startZoologyQuiz',start);const c={};vm.runInNewContext(quiz.slice(start,end),c);let notify;const auth={currentUser:{uid:'A'},onAuthStateChanged(fn){notify=fn;}};const owner=c.bindQuizOwner(auth);assert.equal(owner.owner(),'A');auth.currentUser={uid:'B'};notify(auth.currentUser);assert.equal(owner.owner(),null);auth.currentUser={uid:'A'};notify(auth.currentUser);assert.equal(owner.owner(),null);const fresh=c.bindQuizOwner(auth);auth.currentUser=null;notify(null);auth.currentUser={uid:'A'};notify(auth.currentUser);assert.equal(fresh.owner(),null);});
 
 test('legacy pending result is retained but not written without completion time',async()=>{const start=quiz.indexOf('function showProgressSync('),end=quiz.indexOf('async function recoverProgress',start);let writes=0,removed=0;const result={owner:'A',score:2,total:3,pct:67};const raw=JSON.stringify(result);const c={window:{SkillUpAuth:{auth:{}}},pendingKey:()=> 'key',bindQuizOwner:()=>({owner:()=> 'A'}),sessionStorage:{getItem:()=>raw,removeItem:()=>removed++},document:{createElement:()=>({setAttribute(){}})},persistZoologyProgress:async()=>{writes++;return true;}};vm.runInNewContext(quiz.slice(start,end),c);let nodes; c.showProgressSync({replaceChildren(...items){nodes=items;}},result,false);await nodes[1].onclick();assert.equal(writes,0);assert.equal(removed,0);assert.match(nodes[0].textContent,/Legacy result/);});
+
+ test('mistake practice bypasses full-result persistence and learning links retain the quiz tab',()=>{
+ assert.match(quiz,/if\(sync&&!practiceOnly\)/);
+ assert.match(quiz,/practiceOnly=onlyWrong/);
+ assert.match(quiz,/id="quickLearn" target="_blank" rel="noopener"/);
+ assert.match(quiz,/id="cheatSheet" target="_blank" rel="noopener"/);
+ });

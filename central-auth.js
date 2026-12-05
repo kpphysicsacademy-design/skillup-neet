@@ -79,6 +79,14 @@
       const epoch=sessionEpoch;
       const valid=()=>auth.currentUser?.uid===user.uid&&guard.owner===user.uid&&epoch===sessionEpoch;
       if(!valid()||!Number.isSafeInteger(guard.finishedAt))throw new Error('Invalid progress session');
+      // Unique daily attempts use a deterministic document ID and a single owner-scoped write.
+      // Existing rules deny reads of missing TestCentre documents; do not change production rules.
+      if(progress.subject==='TestCentre' && progress.traceability_version===1 && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(progress.attempt_id||'') && /^(NEET|JEE)$/.test(progress.exam||'') && /^\d{4}-\d{2}-\d{2}$/.test(progress.test_date||'') && progress.topic===progress.exam+'-'+progress.test_date+'-'+progress.attempt_id){
+        if(!valid())throw new Error('Account changed during attempt write');
+        await ref.set(Object.assign({},row,{quiz_finished_at:guard.finishedAt}),{merge:true});
+        if(!valid())throw new Error('Account changed during attempt write');
+        return row;
+      }
       await db.runTransaction(async tx=>{
         const snap=await tx.get(ref);
         if(!valid())throw new Error('Account changed during progress write');

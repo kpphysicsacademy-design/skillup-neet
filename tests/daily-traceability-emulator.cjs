@@ -1,0 +1,18 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const {initializeTestEnvironment,assertFails,assertSucceeds}=require('@firebase/rules-unit-testing');
+const {doc,getDoc,setDoc,runTransaction,collection,query,where,getDocs}=require('firebase/firestore');
+(async()=>{const env=await initializeTestEnvironment({projectId:'demo-skillup-daily',firestore:{rules:fs.readFileSync('firestore.rules','utf8')}});
+try{const a=env.authenticatedContext('student-a').firestore(),b=env.authenticatedContext('student-b').firestore();
+const topic='NEET-2026-12-05-12345678-1234-4123-8123-123456789abc',path='skillup_progress/student-a_TestCentre_'+topic,ref=doc(a,path);
+const row={user_id:'student-a',subject:'TestCentre',topic,completed:true,score:180,responses:Array.from({length:60},(_,i)=>({question_id:'q'+i,outcome:i<45?'correct':'skipped'}))};
+await assertFails(runTransaction(a,async tx=>{await tx.get(ref);tx.set(ref,row)}));
+await assertSucceeds(setDoc(ref,row,{merge:true}));await assertSucceeds(setDoc(ref,row,{merge:true}));
+const second=topic.slice(0,-1)+'d';await assertSucceeds(setDoc(doc(a,'skillup_progress/student-a_TestCentre_'+second),{...row,topic:second,score:200}));
+const correction=topic+'-mistake-0',cp='skillup_progress/student-a_TestCentreCorrection_'+correction;
+await assertSucceeds(setDoc(doc(a,cp),{user_id:'student-a',subject:'TestCentreCorrection',topic:correction,completed:true},{merge:true}));
+const restored=env.authenticatedContext('student-a').firestore();const results=await getDocs(query(collection(restored,'skillup_progress'),where('user_id','==','student-a')));
+assert.equal(results.size,3);assert.equal((await getDoc(doc(restored,path))).data().score,180);assert.equal((await getDoc(doc(restored,path))).data().responses.length,60);assert.equal((await getDoc(doc(restored,cp))).data().completed,true);
+await assertFails(getDoc(doc(b,path)));await assertFails(getDoc(doc(b,cp)));await assertFails(setDoc(doc(b,path),{user_id:'student-b',score:999},{merge:true}));await assertFails(setDoc(doc(b,cp),{user_id:'student-b'},{merge:true}));
+assert.equal((await getDocs(query(collection(b,'skillup_progress'),where('user_id','==','student-b')))).size,0);
+console.log('PASS first write, retry identity, separate attempts, correction retrieval and account isolation');
+}finally{await env.cleanup()}})().catch(e=>{console.error(e);process.exitCode=1});

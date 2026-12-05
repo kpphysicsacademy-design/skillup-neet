@@ -37,6 +37,15 @@ assert.doesNotMatch(page,/requireAuth/,'Daily practice must remain available wit
  assert.equal(saved.test_type,'daily_starter_practice');assert.equal(saved.score,180);assert.equal(saved.total_questions,60);
  assert.equal(saved.correct_answers,45);assert.equal(saved.incorrect_answers,0);assert.equal(saved.skipped_answers,15);assert.equal(saved.percentage,75);
  assert.equal(saved.subject_breakdown.Physics.correct,12);assert.equal(saved.subject_breakdown.Physics.wrong,0);assert.equal(saved.subject_breakdown.Physics.skip,3);
+ const attempt={attempt_id:'12345678-1234-4123-8123-123456789abc',test_date:'2026-12-04',started_at:'2026-12-04T18:29:00Z',bank_sha256:'a'.repeat(64),test_seed:20791,traceability_version:1};
+ const responses=Array.from({length:60},(_,i)=>({question_id:'q'+i,selected:i<45?'A':null,correct:'A',outcome:i<45?'correct':'skipped'}));
+ const result={owner:'student',finishedAt:Date.parse('2026-12-04T18:31:00Z'),exam:'NEET',score:180,total:60,correct:45,wrong:0,skip:15,percentage:75,stats:{},mistakes:[],attempt,responses};
+ assert.equal(await c.saveDailyPracticeProgress(result),true);
+ assert.equal(saved.topic,'NEET-2026-12-04-'+attempt.attempt_id);
+ assert.equal(saved.responses.length,60);assert.equal(saved.bank_sha256,attempt.bank_sha256);
+ assert.equal(saved.responses.filter(q=>q.outcome==='correct').length,45);
+ const firstTopic=saved.topic;await c.saveDailyPracticeProgress(result);assert.equal(saved.topic,firstTopic);
+ await c.saveDailyPracticeProgress({...result,attempt:{...attempt,attempt_id:'12345678-1234-4123-8123-123456789abd'}});assert.notEqual(saved.topic,firstTopic);
  const noAuth={window:{},Date};vm.createContext(noAuth);vm.runInContext(js.slice(start,end),noAuth);
  assert.equal(await noAuth.saveDailyPracticeProgress({exam:'JEE'}),false,'anonymous practice must not write account data');
  console.log('Account-scoped daily practice progress passed');

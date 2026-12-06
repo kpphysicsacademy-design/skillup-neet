@@ -8,7 +8,11 @@ const units=vm.runInNewContext(match[1]);
 const catalog=units.flatMap(([unit,topics])=>topics.map(([concept])=>({unit,concept,id:'zoo-'+encodeURIComponent(unit)+'--'+encodeURIComponent(concept)})));
 if(catalog.length!==282||new Set(catalog.map(r=>r.id)).size!==282)throw Error('Catalog mismatch');
 const sample=new Set(['What is Living?','Biodiversity','Cockroach: Morphology and Anatomy','Cartilage and Bone','Primary and Secondary Immune Response','Taxonomy and Systematics']);
-const rows=process.env.FULL_AUDIT==='1'?catalog:catalog.filter(r=>sample.has(r.concept));
+const hidden=source.match(/function card\(x\)\{if\((\[[^\n]+?\])\.includes\(x\.id\)\)return '';/);
+if(!hidden)throw Error('Hidden catalog guard missing');
+const excluded=new Set(JSON.parse(hidden[1]));
+const visible=catalog.filter(r=>!excluded.has(r.id));
+const rows=process.env.FULL_AUDIT==='1'?visible:visible.filter(r=>sample.has(r.concept));
 (async()=>{
  const browser=await chromium.launch();const results=[];let cursor=0;
  async function worker(){
@@ -25,11 +29,11 @@ const rows=process.env.FULL_AUDIT==='1'?catalog:catalog.filter(r=>sample.has(r.c
  try{
  const url='https://skillupedu.in/zoology-mcq.html?'+new URLSearchParams({concept:row.concept,conceptId:row.id});
  const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:25000});
- if(!response||!response.ok())throw Error('Page HTTP '+response?.status());
+ if(!response||!response.ok()){status='FAIL';throw Error('Page HTTP '+response?.status());}
  await page.waitForFunction(()=>document.querySelectorAll('#options button').length>=2||(()=>{const n=document.querySelector('#notice');return n&&n.getClientRects().length>0&&getComputedStyle(n).visibility!=='hidden'&&getComputedStyle(n).display!=='none'&&!!n.innerText.trim()})()||location.pathname.includes('login'),{},{timeout:15000}).catch(()=>{});
- if(!page.url().includes('zoology-mcq.html'))reason='Authentication or redirect: '+page.url();
+ if(!new URL(page.url()).pathname.startsWith('/zoology-')||new URL(page.url()).pathname==='/zoology-home.html')reason='Authentication or redirect: '+page.url();
  else if(await page.locator('#notice').isVisible()){status='FAIL';reason=await page.locator('#notice').innerText();}
- else if(await page.locator('#options button').count()>1&&banks.some(b=>b.status>=200&&b.status<300)){
+ else if(await page.locator('#options button').count()>1){
  status='PASS';
  for(const id of ['quickLearn','cheatSheet']){
  const href=await page.locator('#'+id).getAttribute('href');

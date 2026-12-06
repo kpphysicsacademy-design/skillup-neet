@@ -90,6 +90,18 @@ const assert=require('node:assert/strict');
  }
  await ctx.unroute(cockroachBank);
  console.log('PASS Cockroach blocked-bank fallback',width);
+ for(const [concept,file] of [['Diploblastic and Triploblastic Organisation','diploblastic-and-triploblastic-organisation-question-bank.js'],['Coelom and Body Cavity','coelom-and-body-cavity-question-bank.js']]){
+ const pattern='**/question-banks/'+file+'*';
+ await ctx.route(pattern,r=>r.abort());
+ const id='zoo-'+encodeURIComponent('Diversity in Living World')+'--'+encodeURIComponent(concept);
+ await page.goto(origin+'/zoology-mcq.html?'+new URLSearchParams({concept,conceptId:id}));
+ await page.locator('.option').first().waitFor();
+ assert.equal(await page.locator('#counter').textContent(),'Question 1 of 30');
+ assert.equal(await page.locator('#notice').isVisible(),false);
+ for(const link of ['quickLearn','cheatSheet'])assert.equal(new URL(await page.locator('#'+link).getAttribute('href'),page.url()).searchParams.get('conceptId'),id);
+ await ctx.unroute(pattern);
+ console.log('PASS blocked-bank fallback',concept,width);
+ }
  console.log('PASS Zoology viewport and learning navigation',width);
  await ctx.close();
  }

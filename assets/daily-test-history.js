@@ -15,6 +15,15 @@ function render(){
  const week=document.createElement('div');week.style.cssText='display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px';
  for(let i=6;i>=0;i--){const key=day(now-i*86400000),cell=document.createElement('span'),done=active.has(key);cell.textContent=key.slice(8)+(done?' ✓':' –');cell.setAttribute('aria-label',key+(done?' completed':' no saved activity'));cell.style.cssText='text-align:center;padding:8px 0;border-radius:8px;font-size:11px;background:'+(done?'#dcfce7':'#fff');week.append(cell)}
  root.append(week);const link=document.createElement('a');link.href='daily-progress.html?view=analysis';link.textContent='Review previous attempts';link.style.cssText='display:inline-flex;align-items:center;min-height:44px;color:#174caa';root.append(link);
+ const label=document.createElement('label');label.textContent='Review saved test date';label.style.cssText='display:block;margin-top:8px;font-size:13px;font-weight:650';
+ const picker=document.createElement('select');picker.setAttribute('aria-label','Review saved test date');picker.style.cssText='display:block;width:100%;min-height:44px;margin-top:4px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:#171717';
+ const dates=[...new Set(selected.map(testDay).filter(d=>d&&d<=today))].sort().reverse();
+ const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=dates.length?'Choose a saved date':'No saved dates';picker.append(placeholder);
+ for(const d of dates){const option=document.createElement('option');option.value=d;option.textContent=d;picker.append(option)}
+ picker.disabled=!dates.length;label.append(picker);root.append(label);
+ const results=document.createElement('div');root.append(results);
+ picker.addEventListener('change',()=>{results.replaceChildren();if(api.auth.currentUser?.uid!==owner||!picker.value)return;for(const r of selected.filter(r=>testDay(r)===picker.value)){const p=document.createElement('p');const c=Number(r.correct_answers)||0,w=Number(r.incorrect_answers)||0,k=Number(r.skipped_answers)||0;p.textContent='Marks: '+(Number.isFinite(r.score)?r.score:4*c-w)+' / '+(4*(Number(r.total_questions)||c+w+k))+' · '+c+' correct · '+w+' incorrect · '+k+' skipped';results.append(p)}});
+
 }
 if(!api?.auth){status.textContent='Activity unavailable';return}
 document.querySelectorAll('input[name=exam]').forEach(e=>e.addEventListener('change',render));

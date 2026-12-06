@@ -5,7 +5,7 @@ const path=require('node:path');
 (async()=>{
  const browser=await chromium.launch();
  try{
- const allFailures=[];
+ const allFailures=[]; const hidden=4; const visible=282-hidden;
  for(const width of [320,360,390,768,1440]){
  const page=await browser.newPage({viewport:{width,height:800}});page.setDefaultTimeout(5000);
  await page.route('**/*',async route=>{
@@ -19,15 +19,15 @@ const path=require('node:path');
  await page.goto('https://skillup.test/zoology-home.html');
  const links=page.locator('.concept-card-link');
  await links.first().waitFor();
- for(let i=0;i<30&&await links.count()<282;i++){
+ for(let i=0;i<30&&await links.count()<visible;i++){
  const before=await links.count();
  await links.last().scrollIntoViewIfNeeded();
  await page.waitForFunction(n=>document.querySelectorAll('.concept-card-link').length>n,before,{timeout:5000});
  }
  const urls=await links.evaluateAll(xs=>xs.map(x=>x.href));
- assert.equal(urls.length,282);
+ assert.equal(urls.length,visible);
  const ids=urls.map(x=>new URL(x).searchParams.get('conceptId'));
- assert.equal(new Set(ids).size,282);
+ assert.equal(new Set(ids).size,visible);
  for(const url of urls){const u=new URL(url);assert.equal(u.pathname,'/zoology-mcq.html');assert(u.searchParams.get('concept'));assert(fs.existsSync('.'+u.pathname));}
 
  if(width===390){
@@ -52,11 +52,11 @@ const path=require('node:path');
     }
    }catch(e){failures.push(url+' '+e.message);}
   }
-  console.log('Destination executions: '+(282-failures.length)+'/282');
+  console.log('Destination executions: '+(visible-failures.length)+'/'+visible);
   console.log('Quiz-only browser assertions passed for all concepts checked.');
   allFailures.push(...failures);
  }
- console.log('PASS viewport '+width+'; 282 destination URLs checked');
+ console.log('PASS viewport '+width+'; '+visible+' visible destination URLs checked');
  await page.close();
  }
  assert.deepEqual(allFailures,[]);

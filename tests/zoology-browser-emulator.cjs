@@ -28,7 +28,8 @@ const assert=require('node:assert/strict');
  await answer(1);
  const before=await page.locator('#question').textContent();
  for(const id of ['quickLearn','cheatSheet']){
- const [popup]=await Promise.all([page.waitForEvent('popup'),page.locator('#'+id).click()]);
+ assert.equal(await page.locator('#'+id).getAttribute('target'),'_blank');
+ const [popup]=await Promise.all([ctx.waitForEvent('page'),page.locator('#'+id).click()]);
  await popup.waitForLoadState('domcontentloaded');
  assert.equal(new URL(popup.url()).searchParams.get('concept'),'What is Living?');
  await popup.close();

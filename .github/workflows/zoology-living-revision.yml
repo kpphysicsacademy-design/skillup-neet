@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'zoology-topic-cheat-sheet.html'
+      - 'zoology-animal-tissues-cheat-sheet.html'
       - '.github/workflows/zoology-living-revision.yml'
 permissions:
   contents: read
@@ -45,6 +46,19 @@ jobs:
                 }
                 assert.equal(await page.locator('.redundant-revision-nav').isVisible(),false);
                 console.log('PASS viewport',width);
+                const tissueId='zoo-Structural%20Organisation%20in%20Animals--Animal%20Tissues';
+                await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+new URLSearchParams({concept:'Animal Tissues',conceptId:tissueId}));
+                await page.waitForURL('**/zoology-animal-tissues-cheat-sheet.html?*');
+                assert.equal(await page.locator('h1').textContent(),'Animal Tissues');
+                assert.equal(await page.locator('main section').count(),5);
+                assert.equal(await page.locator('main svg:visible').count(),4);
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'tissue overflow '+width);
+                for(const link of await page.locator('.actions a').all()){
+                  const url=new URL(await link.getAttribute('href'),page.url());
+                  assert.equal(url.searchParams.get('conceptId'),tissueId);
+                  assert.ok((await page.request.get(url.href)).ok());
+                }
+                console.log('PASS Animal Tissues viewport',width);
                 await page.close();
               }
             }finally{await browser.close();}

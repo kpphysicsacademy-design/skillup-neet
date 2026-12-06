@@ -90,11 +90,28 @@ const assert=require('node:assert/strict');
  }
  await ctx.unroute(cockroachBank);
  console.log('PASS Cockroach blocked-bank fallback',width);
- for(const concept of ['Diploblastic and Triploblastic Organisation','Coelom and Body Cavity']){
+ for(const [concept,filename] of [["Diploblastic and Triploblastic Organisation","zoology-diploblastic-and-triploblastic-organisation.html"],["Coelom and Body Cavity","zoology-coelom-and-body-cavity.html"]]){
  const id='zoo-'+encodeURIComponent('Diversity in Living World')+'--'+encodeURIComponent(concept);
+ const pattern='**/question-banks/**';
+ await ctx.route(pattern,r=>r.abort());
  await page.goto(origin+'/zoology-mcq.html?'+new URLSearchParams({concept,conceptId:id}));
- await page.waitForURL('**/zoology-home.html');
- console.log('PASS retired concept redirect',concept,width);
+ await page.waitForURL('**/'+filename+'?*');
+ await page.locator('.option').first().waitFor();
+ assert.equal(await page.locator('#counter').textContent(),'Question 1 of 30');
+ assert.equal(await page.locator('#notice').isVisible(),false);
+ for(const link of ['quickLearn','cheatSheet'])assert.equal(new URL(await page.locator('#'+link).getAttribute('href'),page.url()).searchParams.get('conceptId'),id);
+ if(width===390){
+ const owner=await page.evaluate(()=>SkillUpAuth.auth.currentUser.uid);
+ const readDedicated=()=>page.evaluate(async id=>{const a=SkillUpAuth;const q=await a.db.collection('skillup_progress').where('user_id','==',a.auth.currentUser.uid).get({source:'server'});return q.docs.map(d=>({id:d.id,...d.data()})).find(d=>d.subject==='Zoology'&&d.concept_id===id);},id);
+ assert.equal(await readDedicated(),undefined);
+ for(let i=0;i<30;i++)await answer(0);
+ await page.getByText('Progress saved to your account.',{exact:true}).waitFor({timeout:30000});
+ const saved=await readDedicated();assert.ok(saved);assert.equal(saved.user_id,owner);assert.equal(saved.concept_id,id);assert.equal(saved.total_questions,30);assert.equal(saved.xp,saved.score*10);
+ await page.reload();await page.locator('.option').first().waitFor();assert.deepEqual(await readDedicated(),saved);
+ console.log('PASS dedicated authenticated completion and persistence',concept,width);
+ }
+ await ctx.unroute(pattern);
+ console.log('PASS dedicated inline quiz',concept,width);
  }
  console.log('PASS Zoology viewport and learning navigation',width);
  await ctx.close();

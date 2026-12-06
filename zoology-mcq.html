@@ -297,7 +297,7 @@ main .hero[aria-label="Quiz progress"]::after {
 <div id="explain" class="feedback" aria-live="polite"></div>
 <div class="actions"><button id="next" class="btn check" disabled>Check answer</button></div>
 </section>
-<section id="notice" class="status" style="display:none"><h2>Quiz not available yet</h2><p id="noticeText" class="muted"></p><a href="zoology-home.html">← Back to Zoology Path</a></section>
+<section id="notice" class="status" style="display:none"><h2>Quiz not available yet</h2><p id="noticeText" class="muted"></p><button type="button" id="retryBank">Retry loading</button><a href="zoology-home.html">← Back to Zoology Path</a></section>
 <section id="result" class="finish" style="display:none">
 <div class="trophy">🏆</div><h2>Quiz complete!</h2><div id="final" class="score">0 / 0</div><p id="message" class="muted"></p>
 <div id="wrongReview" class="review"></div>
@@ -321,16 +321,16 @@ document.getElementById('pathNavLink').href='zoology-home.html?resumeId='+encode
 const key=requested.toLowerCase().replace(/&/g,' and ').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
 const quiz=document.getElementById('quiz'),notice=document.getElementById('notice'),noticeText=document.getElementById('noticeText');
 document.title=requested+' | Zoology Quiz | SkillUp';
-function showNotice(message){quiz.style.display='none';notice.style.display='block';noticeText.textContent=message;}
+function showNotice(message){quiz.style.display='none';notice.style.display='block';noticeText.textContent=message;document.getElementById('counter').textContent='Question bank unavailable';}
 function slug(v){return String(v).toLowerCase().replace(/&/g,' and ').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}
 function candidates(v){
  const s=slug(v);
  if(s==='enzymes')return ['zoology-enzymes-question-bank.js'];
  if(s==='biodiversity'){
   const unit=String(conceptId||'');
-  if(unit.includes(encodeURIComponent('Ecology and Environment')))return ['biodiversity-patterns-question-bank.js','biodiversity-question-bank.js'];
-  if(unit.includes(encodeURIComponent('Diversity in Living World')))return ['biodiversity-question-bank.js','biodiversity-patterns-question-bank.js'];
-  return ['biodiversity-question-bank.js','biodiversity-patterns-question-bank.js'];
+  if(unit.includes(encodeURIComponent('Ecology and Environment')))return ['biodiversity-patterns-question-bank.js'];
+  if(unit.includes(encodeURIComponent('Diversity in Living World')))return ['biodiversity-question-bank.js'];
+  return ['biodiversity-question-bank.js'];
  }
  if(s==='taxonomy-and-systematics')return ['taxonomy-and-systematics-question-bank.js'];
  if(s==='darwins-natural-selection')return ['darwin-natural-selection-question-bank.js'];
@@ -389,7 +389,7 @@ function loadBank(file){return new Promise((resolve,reject)=>{
  const tryNext=()=>{
   if(attempt>=paths.length){reject(lastError||new Error('Question bank unavailable: '+file));return;}
   const script=document.createElement('script');
-  script.src=paths[attempt++]+'?v=20261126-zoology-bank-loader-recovery-2';
+  script.src=paths[attempt++]+'?v=20261206-zoology-bank-isolation-3';
   script.async=true;
   script.onload=()=>{
    const found=resolveBankArray(file,window);
@@ -519,6 +519,7 @@ async function load(){
  if(bank){try{if(window.SkillUpAuth?.getSession)await window.SkillUpAuth.getSession();startZoologyQuiz(bank,requested);return;}catch(error){console.error('Zoology quiz initialization failed',error);showNotice('The quiz could not start. Please reload or return to the Zoology Path.');return;}}
  showNotice('The question bank could not be loaded. Please refresh once. If the issue continues, return to the Zoology Path and report this topic.');
 }
+document.getElementById('retryBank').addEventListener('click',()=>location.reload());
 window.addEventListener('DOMContentLoaded',()=>load().catch(error=>{console.error('Zoology loading failed',error);showNotice('The quiz could not load. Please reload or return to the Zoology Path.');}),{once:true});
 window.SkillUpZoologyQuizUI=startZoologyQuiz;
 })();

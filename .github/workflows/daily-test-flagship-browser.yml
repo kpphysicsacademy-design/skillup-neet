@@ -1,0 +1,45 @@
+name: Daily Test flagship browser qualification
+on:
+  pull_request:
+    paths:
+      - 'take-a-test.html'
+      - '.github/workflows/daily-test-flagship-browser.yml'
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 > /tmp/daily-server.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch();
+            try{
+              for(const width of [320,360,390,768,1440]){
+                const page=await browser.newPage({viewport:{width,height:900}});
+                await page.route('https://**/*',route=>route.abort());
+                await page.goto('http://localhost:8765/take-a-test.html');
+                assert(await page.locator('#challengeDate').innerText());
+                assert.equal(await page.locator('#duration').innerText(),'120 min');
+                await page.locator('input[value=JEE]').check();
+                assert.equal(await page.locator('#duration').innerText(),'90 min');
+                for(const href of ['daily-progress.html?view=analysis','daily-progress.html?view=mistakes','daily-progress.html?view=progress','maths-olympiad.html']){
+                  assert.equal(await page.locator('a[href="'+href+'"]').count(),1);
+                }
+                assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Horizontal overflow at '+width);
+                await page.evaluate(()=>{document.querySelector('#examPanel').hidden=false});
+                assert.equal(await page.locator('.daily-hero').isVisible(),false);
+                assert.equal(await page.locator('.daily-journey').isVisible(),false);
+                console.log('PASS viewport '+width);
+                await page.close();
+              }
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS

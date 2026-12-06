@@ -216,7 +216,7 @@
   document.addEventListener('click', event => {
     const link = event.target && event.target.closest ? event.target.closest('a[target="_blank"]') : null;
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (link.hasAttribute('download')) return;
+    if (link.hasAttribute('download') || link.closest('nav.learning-links[aria-label="Learning resources"]')) return;
     try {
       const destination = new URL(link.href, location.href);
       if (destination.origin !== location.origin) return;

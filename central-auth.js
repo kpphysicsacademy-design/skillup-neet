@@ -87,6 +87,13 @@
         if(!valid())throw new Error('Account changed during attempt write');
         return row;
       }
+      // Existing rules deny a transaction read of a missing Zoology document.
+      // Seed only the owner field; merging cannot overwrite existing quiz results.
+      if(progress.subject==='Zoology'){
+        if(!valid())throw new Error('Account changed before progress initialization');
+        await ref.set({user_id:user.uid},{merge:true});
+        if(!valid())throw new Error('Account changed during progress initialization');
+      }
       await db.runTransaction(async tx=>{
         const snap=await tx.get(ref);
         if(!valid())throw new Error('Account changed during progress write');

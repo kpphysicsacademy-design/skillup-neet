@@ -238,7 +238,7 @@ test('MCQ bank loader retries a relative URL after the root-relative request fai
  assert.ok(loader.includes("new URL('question-banks/'+file,document.baseURI)"));
  assert.ok(loader.includes('script.onerror=()=>{lastError=new Error'));
  assert.ok(loader.includes('tryNext();'));
- assert.ok(loader.includes('20261126-zoology-bank-loader-recovery-2'));
+ assert.ok(loader.includes('20261206-zoology-bank-isolation-3'));
 });
 
 test('retry uses same owner and absolute XP, rejects account switch',async()=>{

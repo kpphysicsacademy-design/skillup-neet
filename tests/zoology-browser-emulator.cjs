@@ -58,7 +58,7 @@ const assert=require('node:assert/strict');
  assert.ok(denied,'cross-account read must be denied');
  assert.equal(await read(),undefined);
  }
- for(const [unit,file,global] of [['Diversity in Living World','biodiversity-question-bank.js','skillUpBiodiversityQuestions'],['Ecology and Environment','biodiversity-patterns-question-bank.js','skillUpBiodiversityPatternsQuestions']]){
+ for(const [unit,file,global] of [['Ecology and Environment','biodiversity-patterns-question-bank.js','skillUpBiodiversityPatternsQuestions']]){
  const id='zoo-'+encodeURIComponent(unit)+'--Biodiversity';
  const url=origin+'/zoology-mcq.html?'+new URLSearchParams({concept:'Biodiversity',conceptId:id});
  const requested=[];
@@ -72,6 +72,24 @@ const assert=require('node:assert/strict');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  page.off('request',listener);
  }
+ const retiredId='zoo-'+encodeURIComponent('Diversity in Living World')+'--Biodiversity';
+ await page.goto(origin+'/zoology-mcq.html?'+new URLSearchParams({concept:'Biodiversity',conceptId:retiredId}));
+ await page.waitForURL('**/zoology-home.html');
+ console.log('PASS retired Biodiversity redirect',width);
+ const cockroachBank='**/question-banks/cockroach-morphology-and-anatomy-question-bank.js*';
+ await ctx.route(cockroachBank,r=>r.abort());
+ const cockroachConcept='Cockroach: Morphology and Anatomy';
+ const cockroachId='zoo-'+encodeURIComponent('Structural Organisation in Animals')+'--'+encodeURIComponent(cockroachConcept);
+ await page.goto(origin+'/zoology-mcq.html?'+new URLSearchParams({concept:cockroachConcept,conceptId:cockroachId}));
+ await page.locator('.option').first().waitFor();
+ assert.equal(await page.locator('#counter').textContent(),'Question 1 of 30');
+ assert.equal(await page.locator('#notice').isVisible(),false);
+ for(const id of ['quickLearn','cheatSheet']){
+ const href=await page.locator('#'+id).getAttribute('href');
+ assert.equal(new URL(href,page.url()).searchParams.get('conceptId'),cockroachId);
+ }
+ await ctx.unroute(cockroachBank);
+ console.log('PASS Cockroach blocked-bank fallback',width);
  console.log('PASS Zoology viewport and learning navigation',width);
  await ctx.close();
  }

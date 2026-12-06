@@ -33,8 +33,9 @@ function loaderContext(conceptId=''){const c={conceptId,encodeURIComponent};vm.c
 test('duplicate Biodiversity routes select the correct independent bank',()=>{
  const ecology=ctx.a.find(x=>x.c==='Biodiversity'&&x.n==='Ecology and Environment');
  assert.ok(ecology);
- assert.equal(loaderContext(ecology.id).candidates('Biodiversity')[0],'biodiversity-patterns-question-bank.js');
- assert.equal(loaderContext().candidates('Biodiversity')[0],'biodiversity-question-bank.js');
+ assert.equal(JSON.stringify(loaderContext(ecology.id).candidates('Biodiversity')),JSON.stringify(['biodiversity-patterns-question-bank.js']));
+ assert.equal(JSON.stringify(loaderContext().candidates('Biodiversity')),JSON.stringify(['biodiversity-question-bank.js']));
+ assert.equal(JSON.stringify(loaderContext('zoo-Diversity%20in%20Living%20World--Biodiversity').candidates('Biodiversity')),JSON.stringify(['biodiversity-question-bank.js']));
 });
 test('taxonomy and Darwin aliases point to real canonical files',()=>{
  assert.equal(loaderContext().candidates('Taxonomy and Systematics')[0],'taxonomy-and-systematics-question-bank.js');

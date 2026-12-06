@@ -10,7 +10,7 @@ if(rows.length!==282||new Set(rows.map(r=>r.id)).size!==282)throw Error('Catalog
 (async()=>{
  const browser=await chromium.launch();const results=[];let cursor=0;
  async function worker(){
- const context=await browser.newContext({viewport:{width:390,height:844}});
+ const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
  // No writes to production services, including authentication.
  await context.route('**/*',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
  const page=await context.newPage();
@@ -24,10 +24,10 @@ if(rows.length!==282||new Set(rows.map(r=>r.id)).size!==282)throw Error('Catalog
  const url='https://skillupedu.in/zoology-mcq.html?'+new URLSearchParams({concept:row.concept,conceptId:row.id});
  const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:25000});
  if(!response||!response.ok())throw Error('Page HTTP '+response?.status());
- await page.waitForFunction(()=>document.querySelector('.option')||document.querySelector('#notice')?.getClientRects().length||location.pathname.includes('login'),{},{timeout:15000}).catch(()=>{});
+ await page.waitForFunction(()=>document.querySelector('#options button')||document.querySelector('#notice')?.getClientRects().length||location.pathname.includes('login'),{},{timeout:15000}).catch(()=>{});
  if(!page.url().includes('zoology-mcq.html'))reason='Authentication or redirect: '+page.url();
  else if(await page.locator('#notice').isVisible()){status='FAIL';reason=await page.locator('#notice').innerText();}
- else if(await page.locator('.option').count()>1&&banks.some(b=>b.status>=200&&b.status<300)){
+ else if(await page.locator('#options button').count()>1&&banks.some(b=>b.status>=200&&b.status<300)){
  status='PASS';
  for(const id of ['quickLearn','cheatSheet']){
  const href=await page.locator('#'+id).getAttribute('href');
@@ -43,6 +43,7 @@ if(rows.length!==282||new Set(rows.map(r=>r.id)).size!==282)throw Error('Catalog
  await context.close();
  }
  try{await Promise.all(Array.from({length:3},worker));}finally{await browser.close();}
+ for(const row of results.filter(r=>r.status!=='PASS'))console.log(JSON.stringify({unit:row.unit,concept:row.concept,status:row.status,reason:row.reason,banks:row.banks,errors:row.errors}));
  console.log(JSON.stringify(results.reduce((a,r)=>(a[r.status]=(a[r.status]||0)+1,a),{})));
  if(results.length!==282||results.some(r=>r.status!=='PASS'))process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -58,6 +58,20 @@ const assert=require('node:assert/strict');
  assert.ok(denied,'cross-account read must be denied');
  assert.equal(await read(),undefined);
  }
+ for(const [unit,file,global] of [['Diversity in Living World','biodiversity-question-bank.js','skillUpBiodiversityQuestions'],['Ecology and Environment','biodiversity-patterns-question-bank.js','skillUpBiodiversityPatternsQuestions']]){
+ const id='zoo-'+encodeURIComponent(unit)+'--Biodiversity';
+ const url=origin+'/zoology-mcq.html?'+new URLSearchParams({concept:'Biodiversity',conceptId:id});
+ const requested=[];
+ const listener=req=>{if(req.url().includes('/question-banks/'))requested.push(new URL(req.url()).pathname);};
+ page.on('request',listener);
+ await page.goto(url);
+ await page.locator('.option').first().waitFor();
+ assert.equal(await page.locator('#counter').textContent(),'Question 1 of 30');
+ assert.equal(await page.evaluate(g=>window[g].length,global),30);
+ assert.ok(requested.length&&requested.every(p=>p.endsWith('/'+file)));
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ page.off('request',listener);
+ }
  console.log('PASS Zoology viewport and learning navigation',width);
  await ctx.close();
  }

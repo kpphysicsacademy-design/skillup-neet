@@ -5,7 +5,7 @@ const path=require('node:path');
 (async()=>{
  const browser=await chromium.launch();
  try{
- const allFailures=[]; const hidden=4; const visible=282-hidden;
+ const allFailures=[]; const hidden=6; const visible=282-hidden;
  for(const width of [320,360,390,768,1440]){
  const page=await browser.newPage({viewport:{width,height:800}});page.setDefaultTimeout(5000);
  await page.route('**/*',async route=>{

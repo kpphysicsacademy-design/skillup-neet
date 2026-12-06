@@ -1,0 +1,52 @@
+name: Zoology Living revision browser qualification
+on:
+  pull_request:
+    paths:
+      - 'zoology-topic-cheat-sheet.html'
+      - '.github/workflows/zoology-living-revision.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/revision-server.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch();
+            try {
+              for(const width of [320,360,390,768,1440]){
+                const page=await browser.newPage({viewport:{width,height:900}});
+                await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+                const id='zoo-Diversity%20in%20Living%20World--What%20is%20Living%3F';
+                const query=new URLSearchParams({concept:'What is Living?',conceptId:id});
+                await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+query);
+                assert.equal(await page.locator('#livingSheet .living-card:visible').count(),5);
+                assert.equal(await page.locator('#livingDistinctions tbody tr:visible').count(),5);
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+width);
+                for(const [selector,path] of [['#quickLearnLink','/zoology-quicklearn.html'],['#startQuiz','/zoology-mcq.html']]){
+                  const link=page.locator(selector);
+                  assert.ok(await link.isVisible());
+                  const url=new URL(await link.getAttribute('href'),page.url());
+                  assert.equal(url.pathname,path);
+                  assert.equal(url.searchParams.get('conceptId'),id);
+                  assert.equal(url.searchParams.get('concept'),'What is Living?');
+                  assert.ok((await page.request.get(url.href)).ok());
+                }
+                assert.equal(await page.locator('.redundant-revision-nav').isVisible(),false);
+                console.log('PASS viewport',width);
+                await page.close();
+              }
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS

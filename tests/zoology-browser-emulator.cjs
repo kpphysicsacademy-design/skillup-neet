@@ -72,6 +72,19 @@ const assert=require('node:assert/strict');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  page.off('request',listener);
  }
+ const blockedBank='**/question-banks/biodiversity-question-bank.js*';
+ await ctx.route(blockedBank,r=>r.abort());
+ const fallbackId='zoo-'+encodeURIComponent('Diversity in Living World')+'--Biodiversity';
+ await page.goto(origin+'/zoology-mcq.html?'+new URLSearchParams({concept:'Biodiversity',conceptId:fallbackId}));
+ await page.locator('.option').first().waitFor();
+ assert.equal(await page.locator('#counter').textContent(),'Question 1 of 30');
+ assert.equal(await page.locator('#notice').isVisible(),false);
+ for(const id of ['quickLearn','cheatSheet']){
+ const href=await page.locator('#'+id).getAttribute('href');
+ assert.equal(new URL(href,page.url()).searchParams.get('conceptId'),fallbackId);
+ }
+ await ctx.unroute(blockedBank);
+ console.log('PASS Biodiversity blocked-bank fallback',width);
  console.log('PASS Zoology viewport and learning navigation',width);
  await ctx.close();
  }

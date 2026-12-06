@@ -513,9 +513,24 @@ function startZoologyQuiz(source,conceptName){
  next.onclick=()=>{if(!checked){checkAnswer();return;}if(i<questions.length-1){i++;render();window.scrollTo({top:0,behavior:'smooth'});}else finish();};
  document.getElementById('restart').onclick=()=>reset(false);document.getElementById('retryWrong').onclick=()=>reset(true);render();
 }
+// Dedicated Biodiversity loading path: exact bank only, fresh script request on retry.
+async function loadBiodiversityBank(){
+ const file=candidates(requested)[0];
+ const expected=BANK_GLOBALS[file];
+ if(!expected)throw new Error('Unknown Biodiversity bank');
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  const url=new URL('question-banks/'+file,location.href);
+  url.searchParams.set('v','20261206-biodiversity-rebuild-1');
+  script.src=url.href;
+  script.onload=()=>{const bank=resolveBankArray(file,window);if(bank&&bank.length===30)resolve(bank);else reject(new Error('Invalid Biodiversity bank'));};
+  script.onerror=()=>reject(new Error('Biodiversity bank request failed'));
+  document.head.appendChild(script);
+ });
+}
 async function load(){
  if(!requested){showNotice('No concept was supplied. Return to the Zoology Path and select a concept.');return;}
- const files=candidates(requested);let bank=null;for(const file of files){try{bank=await loadBank(file);if(bank)break;}catch(e){}}
+ const files=candidates(requested);let bank=null;for(const file of files){try{bank=slug(requested)==='biodiversity'?await loadBiodiversityBank():await loadBank(file);if(bank)break;}catch(e){}}
  if(bank){try{if(window.SkillUpAuth?.getSession)await window.SkillUpAuth.getSession();startZoologyQuiz(bank,requested);return;}catch(error){console.error('Zoology quiz initialization failed',error);showNotice('The quiz could not start. Please reload or return to the Zoology Path.');return;}}
  showNotice('The question bank could not be loaded. Please refresh once. If the issue continues, return to the Zoology Path and report this topic.');
 }

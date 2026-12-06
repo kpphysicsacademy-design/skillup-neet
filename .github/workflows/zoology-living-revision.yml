@@ -4,6 +4,7 @@ on:
     paths:
       - 'zoology-topic-cheat-sheet.html'
       - 'zoology-animal-tissues-cheat-sheet.html'
+      - 'zoology-epithelial-tissue-cheat-sheet.html'
       - '.github/workflows/zoology-living-revision.yml'
 permissions:
   contents: read
@@ -59,6 +60,19 @@ jobs:
                   assert.ok((await page.request.get(url.href)).ok());
                 }
                 console.log('PASS Animal Tissues viewport',width);
+                const epithelialId='zoo-Structural%20Organisation%20in%20Animals--Epithelial%20Tissue';
+                await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+new URLSearchParams({concept:'Epithelial Tissue',conceptId:epithelialId}));
+                await page.waitForURL('**/zoology-epithelial-tissue-cheat-sheet.html?*');
+                assert.equal(await page.locator('h1').textContent(),'Epithelial Tissue');
+                assert.equal(await page.locator('main section').count(),8);
+                assert.equal(await page.locator('main svg:visible').count(),5);
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+                for(const link of await page.locator('.actions a').all()){
+                  const url=new URL(await link.getAttribute('href'),page.url());
+                  assert.equal(url.searchParams.get('conceptId'),epithelialId);
+                  assert.ok((await page.request.get(url.href)).ok());
+                }
+                console.log('PASS Epithelial Tissue viewport',width);
                 await page.close();
               }
             }finally{await browser.close();}

@@ -5,10 +5,17 @@ on:
       - tests/zoology-production-audit.cjs
       - .github/workflows/zoology-production-audit.yml
   workflow_dispatch:
+    inputs:
+      full_audit:
+        description: Run all 282 concepts after sample qualification
+        type: boolean
+        default: false
 jobs:
   audit:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    # Production observations are independent of candidate regression acceptance.
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,6 +24,8 @@ jobs:
       - run: npm install --no-save playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node tests/zoology-production-audit.cjs
+        env:
+          FULL_AUDIT: ${{ inputs.full_audit && '1' || '0' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,0 +1,42 @@
+{
+  "deploy": false,
+  "project": "REPLACE_WITH_ISOLATED_STAGING_PROJECT",
+  "scheduler": {
+    "timezone": "Asia/Kolkata",
+    "authentication": "OIDC dedicated service account",
+    "jobs": [
+      {
+        "action": "expire",
+        "schedule": "* * * * *"
+      },
+      {
+        "action": "refresh",
+        "schedule": "*/15 * * * *",
+        "examIds": "derive current IST date for NEET and JEE; skip closed papers"
+      },
+      {
+        "action": "finalize",
+        "schedule": "*/5 0-2 * * *",
+        "examIds": "previous IST date; retry until all sessions finalized"
+      },
+      {
+        "action": "cleanup",
+        "schedule": "30 3 * * *",
+        "examIds": "enumerate retained exams"
+      }
+    ]
+  },
+  "rateLimit": {
+    "requestsPerAccountPerMinute": 120,
+    "ttlCollection": "rankedRateLimits",
+    "ttlField": "expiresAt"
+  },
+  "gates": [
+    "Configure scheduler dispatcher to derive exam IDs",
+    "Verify real App Check and IAM",
+    "Configure TTL",
+    "Verify composite indexes",
+    "Qualify final snapshot transaction size",
+    "No production deployment"
+  ]
+}

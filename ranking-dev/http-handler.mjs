@@ -1,0 +1,3 @@
+import {dispatch} from './dispatcher.mjs';
+const bearer=req=>{const h=req.get('Authorization')||'';return h.startsWith('Bearer ')?h.slice(7):''};
+export function endpoint(kind,api,db){return async(req,res)=>{res.set('Cache-Control','no-store');if(req.method!=='POST')return res.status(405).json({error:'Method not allowed'});try{const {action,data}=req.body||{};const service=api();const result=kind==='student'?await service.student(bearer(req),req.get('X-Firebase-AppCheck'),action,data):await (data?.examId?service.scheduler(bearer(req),action,data):dispatch(db(),service,bearer(req),action));return res.json({result})}catch{return res.status(403).json({error:'Request rejected'})}}}

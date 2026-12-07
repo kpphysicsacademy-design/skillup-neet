@@ -1,0 +1,26 @@
+name: Daily leaderboard browser qualification
+on:
+  pull_request:
+    paths:
+      - 'daily-ranked-exam.html'
+      - 'assets/daily-ranked-exam.js'
+      - 'tests/daily-ranked-exam.spec.cjs'
+      - 'daily-leaderboard.html'
+      - 'assets/daily-leaderboard.*'
+      - 'tests/daily-leaderboard.spec.cjs'
+      - '.github/workflows/daily-leaderboard.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save @playwright/test@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 &
+          npx playwright test tests/daily-leaderboard.spec.cjs tests/daily-ranked-exam.spec.cjs --workers=1

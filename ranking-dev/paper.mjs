@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
-const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
+const hash=x=>createHash('sha256').update(JSON.stringify(canonical(x))).digest('hex');
 const configs={NEET:{minutes:120,subjects:['Physics','Chemistry','Botany','Zoology'],mcq:15,numeric:0},JEE:{minutes:90,subjects:['Physics','Chemistry','Mathematics'],mcq:16,numeric:4}};
 export function istDate(ms){if(!Number.isFinite(ms))throw Error('Invalid time');return new Date(ms+19800000).toISOString().slice(0,10)}
 export function generate({date,exam,version,bank}){

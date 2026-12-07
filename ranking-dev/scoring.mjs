@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
-const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
+const hash=x=>createHash('sha256').update(JSON.stringify(canonical(x))).digest('hex');
 export function score(paper,keys,answers){
  if(keys.id!==paper.id||keys.keys.length!==paper.questions.length||new Set(keys.keys.map(k=>k.id)).size!==paper.questions.length)throw Error('Invalid keys');
  const map=new Map(keys.keys.map(k=>[k.id,k.answer]));let correct=0,wrong=0,skipped=0;

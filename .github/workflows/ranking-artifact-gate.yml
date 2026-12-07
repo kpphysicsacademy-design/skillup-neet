@@ -1,0 +1,20 @@
+name: Ranking artifact exclusion
+on:
+  pull_request:
+    paths:
+      - 'ranking-dev/**'
+      - '.github/scripts/check-ranking-artifact.py'
+      - '.github/workflows/deploy.yml'
+      - '.github/workflows/ranking-artifact-gate.yml'
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 .github/scripts/check-ranking-artifact.py --test
+          mkdir -p "$RUNNER_TEMP/skillup-public"
+          rsync -a --exclude='.git' --exclude='.github' --exclude='ranking-dev' --exclude='ranking-private' --exclude='private-keys' --exclude='node_modules' ./ "$RUNNER_TEMP/skillup-public/"
+          python3 .github/scripts/check-ranking-artifact.py "$RUNNER_TEMP/skillup-public"

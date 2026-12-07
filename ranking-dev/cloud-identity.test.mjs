@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {verifyCloudIdentity} from './cloud-identity.mjs';
+const policy={approved:true,expectedId:'synthetic-stage',expectedNumber:'123456789',productionId:'synthetic-prod',productionNumber:'987654321',iamVerified:true,securityVerified:true};
+const data={state:'ACTIVE',projectId:'synthetic-stage',name:'projects/123456789'};
+const auth=(response=data)=>({getClient:async()=>({request:async opts=>{assert.equal(opts.method,'GET');assert.equal(opts.url,'https://cloudresourcemanager.googleapis.com/v3/projects/synthetic-stage');return {data:response}}})});
+test('verified identity',async()=>assert.deepEqual(await verifyCloudIdentity(policy,auth()),{projectId:'synthetic-stage',projectNumber:'123456789'}));
+test('API and authentication failures',async()=>{await assert.rejects(verifyCloudIdentity(policy,{getClient:async()=>{throw Error('auth')}}));await assert.rejects(verifyCloudIdentity(policy,{getClient:async()=>({request:async()=>{throw Error('API')}})}));});
+test('invalid cloud metadata',async()=>{for(const response of [null,{}, {...data,state:'DELETE_REQUESTED'},{...data,projectId:'other-stage'},{...data,name:'projects/111111111'},{...data,name:'invalid'}])await assert.rejects(verifyCloudIdentity(policy,auth(response)));});
+test('production and missing evidence',async()=>{for(const patch of [{productionId:policy.expectedId},{productionNumber:policy.expectedNumber},{approved:false},{iamVerified:undefined},{securityVerified:false}])await assert.rejects(verifyCloudIdentity({...policy,...patch},auth()));});

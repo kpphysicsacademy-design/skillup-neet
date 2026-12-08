@@ -24,6 +24,10 @@ def canonical(page: str) -> str:
     return match.group(1) if match else ""
 
 def main() -> None:
+    daily = (ROOT / "daily-progress.html").read_text(encoding="utf-8")
+    assert re.search(r"<head\b[^>]*>.*?<title>[^<]+</title>.*?</head>", daily, re.I | re.S)
+    fixture = (ROOT / "tests/maths-auth-test-fixture.html").read_text(encoding="utf-8")
+    assert meta_content(fixture, "viewport") == "width=device-width,initial-scale=1"
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary)
         (root / "index.html").write_text(
@@ -81,7 +85,15 @@ def main() -> None:
             encoding="utf-8",
         )
 
+        staging_fixture = '<html><body>Staging only</body></html>'
+        for directory in ("staging-hosting", "staging-server", "tests"):
+            (root / directory).mkdir()
+            (root / directory / "index.html").write_text(staging_fixture, encoding="utf-8")
+
         subprocess.run([sys.executable, str(SCRIPT), str(root)], check=True)
+        for directory in ("staging-hosting", "staging-server", "tests"):
+            assert (root / directory / "index.html").read_text(encoding="utf-8") == staging_fixture
+            assert directory not in (root / "site-map.html").read_text(encoding="utf-8")
 
         index = (root / "index.html").read_text(encoding="utf-8")
         quiz = (root / "physics-unit-conversion-quiz.html").read_text(encoding="utf-8")

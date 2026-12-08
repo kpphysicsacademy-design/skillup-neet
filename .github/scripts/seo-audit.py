@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BASE_URL = "https://skillupedu.in"
 SITEMAP = ROOT / "sitemap.xml"
 ROBOTS = ROOT / "robots.txt"
-EXCLUDED_DIRS = {".git", ".github", "node_modules", "vendor"}
+EXCLUDED_DIRS = {".git", ".github", "node_modules", "vendor", "staging-server", "staging-hosting", "tests"}
 EXCLUDED_FILES = {
     "404.html", "admin.html", "login.html", "register.html",
     "profile.html", "progress.html", "central-login.html",

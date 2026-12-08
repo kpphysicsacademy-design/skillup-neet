@@ -1,0 +1,2 @@
+# Staging security checkpoint
+PR 590 client login/logout and App Check acquisition reused. PR 591 initial gateway CI passed (47988242460); initial header and Class 12 runs pending at checkpoint. Synthetic RSA tests verify real signatures but are not Firebase Admin SDK integration tests. Live Firebase-issued token verification, dependency lockfile and latest CI remain pending. No billing upgrade, production rules or student data changes. This is a local checkpoint, not the external Master Progress Tracker.

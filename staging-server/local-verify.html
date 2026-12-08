@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Local staging verification</title></head><body><main><h1>Local staging verification</h1><p>Use only a dedicated staging account. Results contain status codes only.</p><form id="form"><label>Staging public site key <input id="key" required></label><label>Test email <input id="email" type="email" required></label><label>Password <input id="password" type="password" required></label><button id="run" disabled>Verify tokens</button></form><pre id="result" role="status">Loading SDK…</pre></main><script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {initializeAuth,inMemoryPersistence,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {initializeAppCheck,ReCaptchaEnterpriseProvider,getToken} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app-check.js';
+const config={apiKey:"AIzaSyBoXmjHz-4sQ5gXwJiR4cFD4bVvXmt3CIo",authDomain:"skillup-ranking-staging.firebaseapp.com",projectId:"skillup-ranking-staging",storageBucket:"skillup-ranking-staging.firebasestorage.app",messagingSenderId:"415976465560",appId:"1:415976465560:web:51fea06ef0c8f32ea15ced"};
+const el=id=>document.getElementById(id);
+if(location.origin!=='http://localhost:8787'||globalThis.FIREBASE_APPCHECK_DEBUG_TOKEN)throw Error('Unexpected origin or debug mode');
+const app=initializeApp(config);
+const auth=initializeAuth(app,{persistence:inMemoryPersistence});
+let check;
+const mutate=t=>{const p=t.split('.');if(p.length!==3)throw Error('Invalid token shape');p[2]=(p[2][0]==='A'?'B':'A')+p[2].slice(1);return p.join('.')};
+async function verify(id,ac){const headers={};if(id)headers.Authorization='Bearer '+id;if(ac)headers['X-Firebase-AppCheck']=ac;return (await fetch('/verify',{method:'POST',headers,cache:'no-store',credentials:'omit',redirect:'error'})).status;}
+el('run').disabled=false;el('result').textContent='Ready';
+el('form').onsubmit=async e=>{e.preventDefault();el('run').disabled=true;el('result').textContent='Running…';try{
+if(!check){check=initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(el('key').value.trim()),isTokenAutoRefreshEnabled:false});el('key').disabled=true;}
+const ac=(await getToken(check,true)).token;
+const user=(await signInWithEmailAndPassword(auth,el('email').value.trim(),el('password').value)).user;
+el('password').value='';
+const id=await user.getIdToken(true);
+const cases=[['Valid',id,ac,200],['Missing ID',null,ac,401],['Missing App Check',id,null,401],['Tampered ID',mutate(id),ac,401],['Tampered App Check',id,mutate(ac),401],['Swapped',ac,id,401]];
+const lines=[];for(const [name,i,a,expected] of cases){const status=await verify(i,a);lines.push(name+': '+status+' '+(status===expected?'PASS':'FAIL'));}el('result').textContent=lines.join('\n');
+}catch{el('result').textContent='Verification could not complete. Check staging account and localhost provider configuration.';}finally{el('password').value='';await signOut(auth).catch(()=>{});el('run').disabled=false;}};
+</script></body></html>

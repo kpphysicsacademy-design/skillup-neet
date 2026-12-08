@@ -4,7 +4,8 @@ for(const width of [320,360,390,768,1440])test('achievements '+width,async({page
  await page.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!=='http://127.0.0.1:8765')return r.abort();if(u.pathname==='/central-auth.js')return r.fulfill({contentType:'application/javascript',body:`
  const now=Date.now(),day=86400000;
  const row=(exam,i,t)=>({exam,topic:exam+'-'+i,completed:true,test_date:'2020-01-0'+(i+1),quiz_finished_at:t,correct_answers:20,incorrect_answers:5,total_questions:60});
- const rows=[...Array.from({length:7},(_,i)=>row('NEET',i,now)),...Array.from({length:7},(_,i)=>row('JEE',i,now-i*day))];
+ const extra=(i,c,w)=>({...row('COLOUR',i,now),correct_answers:c,incorrect_answers:w});
+ const rows=[extra(0,3,1),extra(1,1,3),extra(2,0,1),extra(3,0,0),...Array.from({length:7},(_,i)=>row('NEET',i,now)),...Array.from({length:7},(_,i)=>row('JEE',i,now-i*day))];
  const auth={currentUser:null,onAuthStateChanged(fn){window.emitUser=(uid,stale=false)=>{const user=uid?{uid}:null;if(!stale)auth.currentUser=user;fn(user);};window.emitUser('a');}};
  window.SkillUpAuth={auth,getProgress:async()=>{const uid=auth.currentUser.uid;await new Promise(r=>setTimeout(r,30));return uid==='a'?rows:[];},saveProgress(){throw Error('Unexpected write');}};
  `});return r.continue();});
@@ -20,9 +21,21 @@ for(const width of [320,360,390,768,1440])test('achievements '+width,async({page
  await expect(history).toHaveJSProperty('open',false);
  await history.locator('summary').click();await expect(history).toHaveJSProperty('open',true);
  await expect(history.getByRole('heading',{name:'Daily performance history'})).toBeVisible();
+ const table=history.getByRole('table',{name:'Exam History'});
+ await expect(table.getByRole('columnheader')).toHaveText(['Date','Exam','Marks','Accuracy']);
+ await expect(table.locator('tbody tr')).toHaveCount(7);
+ await expect(table.locator('tbody tr.good')).toHaveCount(7);
+ await expect(table.locator('tbody tr').first().locator('td')).toHaveText(['01 Jan 2020','NEET','75/240','80%']);
+ expect(await table.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBeTruthy();
  await history.locator('summary').click();
  await picker.selectOption('JEE');await expect(page.locator('.achievement.earned')).toHaveCount(6);await expect(page.locator('.next-goal')).toHaveText('All six achievements earned!');
  await expect(page.getByLabel('Week warrior progress')).toHaveJSProperty('value',7);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+ await picker.selectOption('COLOUR');
+ await history.locator('summary').click();
+ for(const [cls,colour,value] of [['good','rgb(232, 247, 233)','75%'],['practice','rgb(255, 241, 214)','25%'],['low','rgb(254, 226, 226)','0%'],['unattempted','rgb(241, 245, 249)','—']]){
+ const row=table.locator('tbody tr.'+cls);await expect(row).toHaveCount(1);await expect(row).toHaveCSS('background-color',colour);await expect(row.locator('td').last()).toHaveText(value);
+ }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
  await page.evaluate(()=>{window.emitUser('a');window.emitUser('b');window.emitUser('a',true);});
  await expect(cards).toHaveCount(6);await expect(page.locator('.achievement.earned')).toHaveCount(0);

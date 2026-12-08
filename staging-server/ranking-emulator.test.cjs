@@ -1,0 +1,45 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const {initializeApp,deleteApp}=require('firebase-admin/app');
+const {getFirestore}=require('firebase-admin/firestore');
+const {PROJECT,APP}=require('./gateway.cjs');
+const {submit,rank,score,periods}=require('./ranking.cjs');
+test('sparse inputs and competition ties',()=>{
+ assert.throws(()=>score([0],Array(1)));
+ assert.throws(()=>score(Array(1),[0]));
+ assert.deepEqual(rank([{alias:'B',points:2},{alias:'A',points:2},{alias:'C',points:1}]).map(x=>[x.alias,x.rank]),[['A',1],['B',1],['C',3]]);
+});
+test('emulator transactions and rules', {skip:process.env.RANKING_EMULATOR_TEST!=='1'},async()=>{
+ assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:8089');
+ const project='demo-skillup-ranking', app=initializeApp({projectId:project},'ranking-test'),db=getFirestore(app);
+ const authBase='http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake';
+ async function account(){
+ const r=await fetch(authBase,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
+ assert.equal(r.status,200);return r.json();
+ }
+ try{
+ const a=await account(),b=await account();
+ const assessmentId='synthetic-'+Date.now();
+ await db.collection('ranking_assessments').doc(assessmentId).set({active:true,key:[0,1,2]});
+ const auth={verifyIdToken:async token=>{const user=[a,b].find(x=>x.idToken===token);if(!user)throw Error('Invalid token');return {uid:user.localId,aud:PROJECT,iss:'https://securetoken.google.com/'+PROJECT};}};
+ const appCheck={verifyToken:async token=>{if(token!=='synthetic-app')throw Error('Invalid app');return {appId:APP};}};
+ const send=(user,answers=[0,1,2])=>submit({db,auth,appCheck,idToken:user.idToken,appToken:'synthetic-app',assessmentId,answers});
+ const results=await Promise.all(Array.from({length:4},()=>send(a)));
+ assert.equal(results.filter(x=>!x.duplicate).length,1);
+ await send(b,[0,0,0]);
+ for(const k of periods(new Date())){
+ const rows=await db.collection('ranking_periods').doc(k).collection('entries').get();
+ assert.deepEqual(rank(rows.docs.map(d=>d.data())).map(x=>x.points),[3,1]);
+ }
+ const receipts=await db.collection('ranking_submissions').get();
+ assert.equal(receipts.size,2);
+ const own=receipts.docs.find(d=>d.data().uid===a.localId);
+ const base='http://127.0.0.1:8089/v1/projects/'+project+'/databases/(default)/documents/';
+ const req=(path,token,method='GET',body)=>fetch(base+path,{method,headers:{...(token?{Authorization:'Bearer '+token}:{}),'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
+ assert.equal((await req(own.ref.path,a.idToken)).status,200);
+ assert.equal((await req(own.ref.path,b.idToken)).status,403);
+ assert.equal((await req(own.ref.path)).status,403);
+ assert.equal((await req(own.ref.path,a.idToken,'PATCH',{fields:{points:{integerValue:'999'}}})).status,403);
+ assert.equal((await req('ranking_assessments/'+assessmentId,a.idToken)).status,403);
+ await assert.rejects(send({idToken:'bad'}));
+ }finally{await deleteApp(app);}
+});

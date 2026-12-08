@@ -24,6 +24,10 @@ def canonical(page: str) -> str:
     return match.group(1) if match else ""
 
 def main() -> None:
+    daily = (ROOT / "daily-progress.html").read_text(encoding="utf-8")
+    assert re.search(r"<head\b[^>]*>.*?<title>[^<]+</title>.*?</head>", daily, re.I | re.S)
+    fixture = (ROOT / "tests/maths-auth-test-fixture.html").read_text(encoding="utf-8")
+    assert meta_content(fixture, "viewport") == "width=device-width,initial-scale=1"
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary)
         (root / "index.html").write_text(

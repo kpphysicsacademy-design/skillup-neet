@@ -1,5 +1,6 @@
 import importlib.util
 import tempfile
+import re
 import unittest
 from pathlib import Path
 
@@ -25,6 +26,22 @@ class Isolation(unittest.TestCase):
             self.assertTrue((src / "tests/maths-auth-test-fixture.html").exists())
             with self.assertRaises(ValueError):
                 module.prepare(src, dst)
+    def test_publication_scope(self):
+        root = Path(__file__).resolve().parents[1]
+        for name in ("seo-enrich.py", "generate-sitemap.py", "seo-audit.py"):
+            spec = importlib.util.spec_from_file_location("scope_" + name, root / ".github/scripts" / name)
+            script = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(script)
+            self.assertIn("tests", script.EXCLUDED_DIRS)
+        # Fail closed on literal production references to the removed test directory.
+        pattern = re.compile(r"""(?:['"\x60(=]|^)(?:https://skillupedu\.in/|/|(?:\.\.?/)*)(?:tests/)""", re.M)
+        for p in root.rglob("*"):
+            if not p.is_file() or p.suffix.lower() not in {".html", ".js", ".css", ".mjs"}:
+                continue
+            if any(part in module.EXCLUDED or part.startswith(".") or part == "node_modules" for part in p.relative_to(root).parts[:-1]):
+                continue
+            self.assertIsNone(pattern.search(p.read_text(encoding="utf-8", errors="replace")), str(p.relative_to(root)))
+
     def test_symlink_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

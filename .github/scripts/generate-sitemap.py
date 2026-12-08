@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[2]
 BASE_URL = "https://skillupedu.in"
 OUTPUT = ROOT / "sitemap.xml"
-EXCLUDED_DIRS = {".git", ".github", "node_modules", "vendor"}
+EXCLUDED_DIRS = {".git", ".github", "node_modules", "vendor", "staging-server", "staging-hosting"}
 EXCLUDED_FILES = {
     "404.html",
     "admin.html",

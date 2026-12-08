@@ -16,5 +16,12 @@ jobs:
           node-version: '22'
       - run: npm install --prefix staging-server --ignore-scripts --no-audit --no-fund
       - run: npm test --prefix staging-server
-      - run: node -e "require('./staging-server/node_modules/firebase-admin/app'); require('./staging-server/node_modules/firebase-admin/auth'); require('./staging-server/node_modules/firebase-admin/app-check')"
+      - run: cd staging-server && node -e "require('firebase-admin/app'); require('firebase-admin/auth'); require('firebase-admin/app-check')"
       - run: node --check staging-server/server.cjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: staging-dependency-lock
+          path: staging-server/package-lock.json
+          if-no-files-found: error

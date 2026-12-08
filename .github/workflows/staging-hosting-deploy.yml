@@ -30,7 +30,7 @@ jobs:
           test "$ACCOUNT" = github-staging-deployer@skillup-ranking-staging.iam.gserviceaccount.com
           test "$PROVIDER" = projects/415976465560/locations/global/workloadIdentityPools/github-staging/providers/github-actions
           node -e 'const c=require("./firebase.staging.json"); if(Object.keys(c).join()!=="hosting" || c.hosting.site!=="skillup-ranking-staging" || c.hosting.public!=="staging-hosting") process.exit(1)'
-          test "$(find staging-hosting -type f | wc -l)" -eq 1
+          test "$(find staging-hosting -type f | sort)" = "$(printf '%s\n' staging-hosting/index.html staging-hosting/leaderboard.html)"
           test -f staging-hosting/index.html
       - uses: google-github-actions/auth@v3
         id: auth

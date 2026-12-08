@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Staging leaderboard</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#171717;font:16px system-ui,sans-serif}main{max-width:640px;margin:auto;padding:16px}h1{font-size:26px;margin:12px 0}p{color:#555}button,select{font:inherit;min-height:44px;border:1px solid #cbd5e1;border-radius:10px;background:white;color:#171717;padding:8px}button:focus-visible,select:focus-visible{outline:3px solid #2563eb;outline-offset:2px}.periods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}button[aria-pressed=true]{background:#e4edff;border-color:#5279b9;font-weight:700}.summary{background:#f1f5f9;border-radius:14px;padding:16px;margin:16px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.summary strong{display:block;font-size:26px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{text-align:left;padding:12px 6px;border-bottom:1px solid #e5e7eb;overflow-wrap:anywhere}th:first-child{width:18%}th:last-child{width:25%}td:last-child,th:last-child{text-align:right}tr[data-own=true]{background:#edf4ff}label{display:block;margin:12px 0 6px}select{width:100%}.notice{background:#fff4d6;padding:10px;border-radius:8px;color:#634900}a{color:#174ea6}
+</style></head><body><main><a href="./">Staging diagnostics</a><h1>Leaderboard</h1><p class="notice">Synthetic demonstration only. No real student records or Firebase writes.</p><label for="account">Demo account</label><select id="account"><option value="">Signed out</option><option value="A">Student A</option><option value="C">Student C</option></select><p>Ranking periods · IST · Weekly reset Monday</p><div class="periods" role="group" aria-label="Ranking period"><button aria-pressed="true" data-period="Daily">Daily</button><button aria-pressed="false" data-period="Weekly">Weekly</button><button aria-pressed="false" data-period="Monthly">Monthly</button></div><section aria-label="Personal performance" class="summary" id="summary" aria-live="polite"><div>Your rank<strong id="rank">—</strong></div><div>Points<strong id="points">—</strong></div></section><p id="status" role="status"></p><table aria-label="Synthetic leaderboard"><thead><tr><th scope="col">Rank</th><th scope="col">Student</th><th scope="col">Points</th></tr></thead><tbody id="rows"></tbody></table><p>Equal points receive equal ranks.</p></main><script>
+'use strict';
+const fixtures=Object.freeze({Daily:[100,100,90,80,70],Weekly:[680,650,650,590,540],Monthly:[2800,2650,2500,2500,2100]});
+let period='Daily';
+const account=document.querySelector('#account'), rows=document.querySelector('#rows'), rank=document.querySelector('#rank'), points=document.querySelector('#points'), status=document.querySelector('#status');
+function render(){
+ rows.replaceChildren();rank.textContent='—';points.textContent='—';
+ const owner=account.value;
+ if(!['A','C'].includes(owner)){status.textContent='Select a demo account to view rankings.';return;}
+ const entries=fixtures[period].map((points,i)=>({alias:String.fromCharCode(65+i),points})).sort((a,b)=>b.points-a.points||(a.alias<b.alias?-1:a.alias>b.alias?1:0));
+ let place=0;
+ entries.forEach((entry,i)=>{if(!i||entry.points!==entries[i-1].points)place=i+1;const own=entry.alias===owner;const tr=document.createElement('tr');tr.dataset.own=String(own);for(const value of [place,own?'You (Student '+entry.alias+')':'Student '+entry.alias,entry.points.toLocaleString('en-IN')]){const td=document.createElement('td');td.textContent=value;tr.append(td);}rows.append(tr);if(own){rank.textContent='#'+place;points.textContent=entry.points.toLocaleString('en-IN');}});
+ status.textContent=period+' synthetic rankings';
+}
+account.addEventListener('change',render);
+document.querySelectorAll('[data-period]').forEach(button=>button.addEventListener('click',()=>{period=button.dataset.period;document.querySelectorAll('[data-period]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));render();}));
+render();
+</script></body></html>

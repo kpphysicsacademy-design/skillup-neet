@@ -69,7 +69,7 @@ for(const scenario of ['logout race','stale callback','runtime expiry','App Chec
  await page.click('#out');await login('second@example.com');await expect(page.locator('#rows tr')).toHaveCount(5);
  const before=await page.locator('#summary').innerText();
  await page.evaluate(async u=>{await window.emitToken(u);await window.emitToken(null)},old);
- await expect(page.locator('#rows tr')).toHaveCount(5);await expect(page.locator('#summary')).toHaveText(before);
+ await expect(page.locator('#rows tr')).toHaveCount(5);await expect(page.locator('#summary')).toHaveText(before,{useInnerText:true});
  await page.click('#out');
  }
  await expect(page.locator('#rows tr')).toHaveCount(0);await expect(page.locator('#rank')).toHaveText('—');await expect(page.locator('#points')).toHaveText('—');

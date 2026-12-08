@@ -3,6 +3,11 @@ on:
   pull_request:
     paths:
       - 'staging-server/**'
+      - 'staging-hosting/**'
+      - 'firebase.staging.json'
+      - '.github/workflows/deploy.yml'
+      - '.github/scripts/prepare-production-pages.py'
+      - 'tests/test_production_pages_isolation.py'
       - '.github/workflows/staging-server-security.yml'
 permissions:
   contents: read
@@ -14,6 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: python3 tests/test_production_pages_isolation.py
+      - run: python3 .github/scripts/prepare-production-pages.py . /tmp/skillup-production-pages
       - run: npm ci --prefix staging-server --ignore-scripts --no-audit --no-fund
       - run: npm test --prefix staging-server
       - run: cd staging-server && node -e "require('firebase-admin/app'); require('firebase-admin/auth'); require('firebase-admin/app-check')"

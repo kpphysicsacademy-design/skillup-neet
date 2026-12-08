@@ -7,7 +7,7 @@ test('sparse inputs and competition ties',()=>{
  assert.throws(()=>score(Array(1),[0]));
  assert.deepEqual(rank([{alias:'B',points:2},{alias:'A',points:2},{alias:'C',points:1}]).map(x=>[x.alias,x.rank]),[['A',1],['B',1],['C',3]]);
 });
-test('emulator transactions and rules', {skip:process.env.RANKING_EMULATOR_TEST!=='1'},async()=>{
+test('emulator transactions and rules', {skip:process.env.RANKING_EMULATOR_TEST!=='1'},async(t)=>{
  assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:8089');
  const project='demo-skillup-ranking', app=initializeApp({projectId:project},'ranking-test'),db=emulatorDatabase(app);
  const authBase='http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake';
@@ -49,5 +49,29 @@ test('emulator transactions and rules', {skip:process.env.RANKING_EMULATOR_TEST!
  assert.equal((await req(own.ref.path,a.idToken,'PATCH',{fields:{points:{integerValue:'999'}}})).status,403);
  assert.equal((await req('ranking_assessments/'+assessmentId,a.idToken)).status,403);
  await assert.rejects(send({idToken:'bad'}));
+ // Freeze only the zero-argument Date constructor during sequential emulator submissions.
+ const RealDate=Date;
+ const dates=['2026-05-31T18:29:59Z','2026-05-31T18:30:00Z'];
+ const ids=['synthetic-rollover-before','synthetic-rollover-after'];
+ for(const id of ids)await db.collection('ranking_assessments').doc(id).set({active:true,key:[0]});
+ const sendAt=async(iso,id)=>{
+ const fixed=new RealDate(iso).getTime();
+ global.Date=class extends RealDate {constructor(...args){super(...(args.length?args:[fixed]));}};
+ try{return await submit({db,auth,appCheck,idToken:a.idToken,appToken:'synthetic-app',assessmentId:id,answers:[0]});}
+ finally{global.Date=RealDate;}
+ };
+ assert.equal((await sendAt(dates[0],ids[0])).duplicate,false);
+ assert.equal((await sendAt(dates[1],ids[1])).duplicate,false);
+ assert.equal((await sendAt(dates[1],ids[0])).duplicate,true);
+ for(const iso of dates){
+ for(const k of periods(new RealDate(iso))){
+ const rows=await db.collection('ranking_periods').doc(k).collection('entries').get();
+ assert.equal(rows.size,1);
+ assert.equal(rows.docs[0].data().points,1);
+ }
+ }
+ const rollover=(await db.collection('ranking_submissions').get()).docs.filter(d=>ids.includes(d.data().assessmentId));
+ assert.equal(rollover.length,2);
+ for(const d of rollover)assert.deepEqual(d.data().periods,periods(new RealDate(dates[ids.indexOf(d.data().assessmentId)])));
  }finally{await deleteApp(app);}
 });

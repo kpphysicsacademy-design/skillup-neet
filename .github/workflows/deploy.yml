@@ -88,10 +88,15 @@ jobs:
           name: expected-release
           path: release-version.json
 
+      - name: Prepare isolated production artifact
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/prepare-production-pages.py . /tmp/skillup-production-pages
+
       - name: Upload static site
         uses: actions/upload-pages-artifact@v4
         with:
-          path: .
+          path: /tmp/skillup-production-pages
 
       - name: Upload SEO audit report
         if: always()

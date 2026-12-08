@@ -1,0 +1,23 @@
+name: Staging leaderboard qualification
+on:
+  pull_request:
+    paths:
+      - 'staging-hosting/**'
+      - 'tests/staging-leaderboard.spec.cjs'
+      - '.github/workflows/staging-leaderboard.yml'
+      - '.github/workflows/staging-hosting-deploy.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false @playwright/test@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/staging-leaderboard.spec.cjs --workers=1
+      - run: python3 .github/scripts/prepare-production-pages.py . /tmp/skillup-production-pages
+      - run: test ! -e /tmp/skillup-production-pages/staging-hosting && test ! -e /tmp/skillup-production-pages/staging-server

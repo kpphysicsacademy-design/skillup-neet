@@ -25,6 +25,13 @@ jobs:
       - run: npm test --prefix staging-server
       - run: cd staging-server && node -e "require('firebase-admin/app'); require('firebase-admin/auth'); require('firebase-admin/app-check')"
       - run: node --check staging-server/server.cjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Ranking emulator qualification
+        working-directory: staging-server
+        run: npx --yes firebase-tools@14.12.0 emulators:exec --project demo-skillup-ranking --config firebase.ranking-emulator.json --only auth,firestore 'RANKING_EMULATOR_TEST=1 node --test ranking-emulator.test.cjs'
 
       - uses: actions/upload-artifact@v4
         if: always()

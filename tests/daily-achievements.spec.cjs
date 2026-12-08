@@ -14,7 +14,14 @@ for(const width of [320,360,390,768,1440])test('achievements '+width,async({page
  await expect(page.locator('.achievement.earned')).toHaveCount(3);
  await expect(page.getByLabel('Consistent learner progress')).toHaveJSProperty('value',1);
  await expect(page.getByLabel('On a roll progress')).toHaveJSProperty('value',1);
- await picker.selectOption('JEE');await expect(page.locator('.achievement.earned')).toHaveCount(6);
+ await expect(page.locator('.next-goal')).toContainText('Next:');
+ expect(await page.locator('.achievement-grid').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length)).toBe(3);
+ const history=page.locator('details').filter({has:page.getByText('Practice history',{exact:true})});
+ await expect(history).toHaveJSProperty('open',false);
+ await history.locator('summary').click();await expect(history).toHaveJSProperty('open',true);
+ await expect(history.getByRole('heading',{name:'Daily performance history'})).toBeVisible();
+ await history.locator('summary').click();
+ await picker.selectOption('JEE');await expect(page.locator('.achievement.earned')).toHaveCount(6);await expect(page.locator('.next-goal')).toHaveText('All six achievements earned!');
  await expect(page.getByLabel('Week warrior progress')).toHaveJSProperty('value',7);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
  await page.evaluate(()=>{window.emitUser('a');window.emitUser('b');window.emitUser('a',true);});

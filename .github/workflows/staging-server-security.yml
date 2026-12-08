@@ -14,5 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test staging-server/gateway.test.cjs
+      - run: npm install --prefix staging-server --ignore-scripts --no-audit --no-fund
+      - run: npm test --prefix staging-server
+      - run: node -e "require('./staging-server/node_modules/firebase-admin/app'); require('./staging-server/node_modules/firebase-admin/auth'); require('./staging-server/node_modules/firebase-admin/app-check')"
       - run: node --check staging-server/server.cjs

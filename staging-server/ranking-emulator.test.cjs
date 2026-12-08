@@ -23,18 +23,26 @@ test('emulator transactions and rules', {skip:process.env.RANKING_EMULATOR_TEST!
  const auth={verifyIdToken:async token=>{const user=[a,b].find(x=>x.idToken===token);if(!user)throw Error('Invalid token');return {uid:user.localId,aud:PROJECT,iss:'https://securetoken.google.com/'+PROJECT};}};
  const appCheck={verifyToken:async token=>{if(token!=='synthetic-app')throw Error('Invalid app');return {appId:APP};}};
  const send=(user,answers=[0,1,2])=>submit({db,auth,appCheck,idToken:user.idToken,appToken:'synthetic-app',assessmentId,answers});
+ const before=periods(new Date());
  const results=await Promise.all(Array.from({length:4},()=>send(a)));
  assert.equal(results.filter(x=>!x.duplicate).length,1);
  await send(b,[0,0,0]);
- for(const k of periods(new Date())){
+ assert.deepEqual(periods(new Date()),before,'Test crossed period boundary; rerun');
+ for(const k of before){
  const rows=await db.collection('ranking_periods').doc(k).collection('entries').get();
  assert.deepEqual(rank(rows.docs.map(d=>d.data())).map(x=>x.points),[3,1]);
  }
  const receipts=await db.collection('ranking_submissions').get();
  assert.equal(receipts.size,2);
+ const entry=(await db.collection('ranking_periods').doc(before[0]).collection('entries').get()).docs[0];
  const own=receipts.docs.find(d=>d.data().uid===a.localId);
  const base='http://127.0.0.1:8089/v1/projects/'+project+'/databases/(default)/documents/';
  const req=(path,token,method='GET',body)=>fetch(base+path,{method,headers:{...(token?{Authorization:'Bearer '+token}:{}),'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
+ assert.equal((await req(entry.ref.path,a.idToken)).status,200);
+ assert.equal((await req(entry.ref.path,b.idToken)).status,200);
+ assert.equal((await req(entry.ref.path)).status,403);
+ assert.equal((await req(entry.ref.path,a.idToken,'PATCH',{fields:{points:{integerValue:'999'}}})).status,403);
+ assert.equal((await req(entry.ref.path,b.idToken,'DELETE')).status,403);
  assert.equal((await req(own.ref.path,a.idToken)).status,200);
  assert.equal((await req(own.ref.path,b.idToken)).status,403);
  assert.equal((await req(own.ref.path)).status,403);

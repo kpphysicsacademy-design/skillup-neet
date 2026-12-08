@@ -81,7 +81,15 @@ def main() -> None:
             encoding="utf-8",
         )
 
+        staging_fixture = '<html><body>Staging only</body></html>'
+        for directory in ("staging-hosting", "staging-server"):
+            (root / directory).mkdir()
+            (root / directory / "index.html").write_text(staging_fixture, encoding="utf-8")
+
         subprocess.run([sys.executable, str(SCRIPT), str(root)], check=True)
+        for directory in ("staging-hosting", "staging-server"):
+            assert (root / directory / "index.html").read_text(encoding="utf-8") == staging_fixture
+            assert directory not in (root / "site-map.html").read_text(encoding="utf-8")
 
         index = (root / "index.html").read_text(encoding="utf-8")
         quiz = (root / "physics-unit-conversion-quiz.html").read_text(encoding="utf-8")

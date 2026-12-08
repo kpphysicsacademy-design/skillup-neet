@@ -1,0 +1,26 @@
+const {test,expect}=require('@playwright/test');
+const {pathToFileURL}=require('node:url');
+const {resolve}=require('node:path');
+for(const width of [320,360,390,768,1440])test('leaderboard '+width,async({page})=>{
+ await page.setViewportSize({width,height:800});
+ await page.goto(pathToFileURL(resolve('staging-hosting/leaderboard.html')).href);
+ await expect(page.locator('#rows tr')).toHaveCount(0);
+ await page.selectOption('#account','A');
+ await expect(page.locator('#rank')).toHaveText('#1');
+ await expect(page.locator('#points')).toHaveText('100');
+ await expect(page.locator('#rows tr').nth(1).locator('td').first()).toHaveText('1');
+ await page.getByRole('button',{name:'Weekly'}).click();
+ await expect(page.locator('#points')).toHaveText('680');
+ await page.selectOption('#account','C');
+ await expect(page.locator('#rank')).toHaveText('#2');
+ await expect(page.locator('#points')).toHaveText('650');
+ await page.getByRole('button',{name:'Monthly'}).focus();
+ await page.keyboard.press('Enter');
+ await expect(page.locator('#rank')).toHaveText('#3');
+ await expect(page.locator('#points')).toHaveText('2,500');
+ await expect(page.locator('tr[data-own=true]')).toHaveCount(1);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.selectOption('#account','');
+ await expect(page.locator('#rows tr')).toHaveCount(0);
+ await expect(page.locator('#points')).toHaveText('—');
+});

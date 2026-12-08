@@ -16,7 +16,7 @@ import re
 import sys
 
 BASE_URL = "https://skillupedu.in"
-EXCLUDED_DIRS = {".git", ".github", "node_modules", "vendor"}
+EXCLUDED_DIRS = {".git", ".github", "node_modules", "vendor", "staging-server", "staging-hosting"}
 EXCLUDED_FILES = {
     "404.html", "admin.html", "login.html", "register.html",
     "profile.html", "progress.html", "central-login.html",

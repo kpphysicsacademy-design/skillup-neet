@@ -2,7 +2,7 @@ import shutil
 import sys
 from pathlib import Path
 
-EXCLUDED = {"staging-server", "staging-hosting", "firebase.staging.json", ".git", ".github"}
+EXCLUDED = {"staging-server", "staging-hosting", "firebase.staging.json", ".git", ".github", "tests"}
 
 def prepare(source, target):
     source, target = Path(source).resolve(), Path(target).resolve()

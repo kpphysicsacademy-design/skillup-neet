@@ -16,8 +16,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify clean production artifact before browser dependencies
+        run: |
+          python3 .github/scripts/prepare-production-pages.py . /tmp/skillup-production-pages
+          for entry in staging-hosting staging-server node_modules test-results playwright-report; do
+            test ! -e "/tmp/skillup-production-pages/$entry" || exit 1
+          done
       - run: npm install --no-save --package-lock=false @playwright/test@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test tests/staging-leaderboard.spec.cjs --workers=1
-      - run: python3 .github/scripts/prepare-production-pages.py . /tmp/skillup-production-pages
-      - run: test ! -e /tmp/skillup-production-pages/staging-hosting && test ! -e /tmp/skillup-production-pages/staging-server

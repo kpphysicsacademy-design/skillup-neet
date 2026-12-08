@@ -7,10 +7,11 @@ import {initializeAuth,inMemoryPersistence,signInWithEmailAndPassword,signOut,ge
 import {initializeAppCheck,ReCaptchaEnterpriseProvider,getToken} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app-check.js';
 const config={apiKey:"AIzaSyBoXmjHz-4sQ5gXwJiR4cFD4bVvXmt3CIo",authDomain:"skillup-ranking-staging.firebaseapp.com",projectId:"skillup-ranking-staging",appId:"1:415976465560:web:51fea06ef0c8f32ea15ced"};
 const el=id=>document.getElementById(id);
-let owner='',epoch=0,expiry=0,timer,auth,check,busy=false;
+let owner='',epoch=0,expiry=0,timer,auth,check,busy=false,loggingOut=false;
 function clear(){epoch++;owner='';expiry=0;clearTimeout(timer);render();}
 function controls(){el('sign').disabled=!auth||busy||!!auth.currentUser;el('out').disabled=!auth||busy||!auth.currentUser;}
 async function bind(user){
+ if(loggingOut)return;
  clear();const version=epoch;
  if(!user){el('authStatus').textContent='Signed out.';controls();return;}
  try{
@@ -21,8 +22,8 @@ async function bind(user){
  if(!a.token||t.claims.aud!==config.projectId||t.claims.iss!=='https://securetoken.google.com/'+config.projectId||t.claims.sub!==user.uid||!Number.isFinite(end)||end<=Date.now())throw Error('Invalid session');
  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(user.uid));
  if(version!==epoch||auth.currentUser?.uid!==user.uid)return;
- owner=new Uint8Array(digest)[0]%2?'A':'C';expiry=end;
- timer=setTimeout(()=>{clear();el('authStatus').textContent='Session expired. Sign out and sign in again.';},Math.max(0,end-Date.now()));
+ owner=new Uint8Array(digest)[0]%2?'A':'C';expiry=Math.min(end,Date.now()+60000);
+ timer=setTimeout(()=>{clear();el('authStatus').textContent='Session validation expired. Rechecking…';if(!loggingOut&&auth.currentUser)void bind(auth.currentUser);},Math.max(0,expiry-Date.now()));
  el('authStatus').textContent='Staging account verified by client SDK. Synthetic fixture assigned.';render();
  }catch{if(version===epoch){clear();el('authStatus').textContent='Session verification failed. Sign out and retry.';}}
  finally{controls();}
@@ -43,12 +44,12 @@ function render(){
 if(location.protocol==='https:'&&['skillup-ranking-staging.web.app','skillup-ranking-staging.firebaseapp.com'].includes(location.hostname)&&!globalThis.FIREBASE_APPCHECK_DEBUG_TOKEN){
  auth=initializeAuth(initializeApp(config,'staging-leaderboard'),{persistence:inMemoryPersistence});
  onIdTokenChanged(auth,bind,()=>{clear();el('authStatus').textContent='Authentication unavailable.';});
- el('login').onsubmit=async e=>{e.preventDefault();if(busy||auth.currentUser)return;busy=true;clear();controls();try{
+ el('login').onsubmit=async e=>{e.preventDefault();if(busy||auth.currentUser)return;loggingOut=false;busy=true;clear();controls();try{
  if(!check){const key=el('key').value.trim();if(!key)throw Error('Missing site key');check=initializeAppCheck(auth.app,{provider:new ReCaptchaEnterpriseProvider(key),isTokenAutoRefreshEnabled:true});el('key').disabled=true;}
  if(!(await getToken(check,true)).token)throw Error('App Check failed');
  await signInWithEmailAndPassword(auth,el('email').value.trim(),el('password').value);
  }catch{clear();el('authStatus').textContent='Sign-in failed. Check staging credentials and site key.';}finally{el('password').value='';busy=false;controls();}};
- el('out').onclick=async()=>{if(busy)return;busy=true;clear();controls();try{await signOut(auth);}catch{el('authStatus').textContent='Sign-out failed; retry.';}finally{busy=false;controls();}};
+ el('out').onclick=async()=>{if(busy)return;busy=true;loggingOut=true;clear();controls();try{await signOut(auth);el('authStatus').textContent='Signed out.';}catch{el('authStatus').textContent='Sign-out failed; retry.';}finally{clear();busy=false;controls();}};
  controls();
 }else el('authStatus').textContent='Blocked: unexpected origin or debug mode.';
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});

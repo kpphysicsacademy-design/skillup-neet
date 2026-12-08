@@ -8,11 +8,11 @@ function periods(now){
  return ['daily-'+day,'weekly-'+d.toISOString().slice(0,10),'monthly-'+day.slice(0,7)];
 }
 function score(key,answers){
- if(!Array.isArray(key)||!key.length||key.length>100||!Array.isArray(answers)||answers.length!==key.length||!key.every(x=>Number.isInteger(x)&&x>=0&&x<=3)||!answers.every(x=>Number.isInteger(x)&&x>=0&&x<=3))throw Error('Invalid answers');
+ if(!Array.isArray(key)||!key.length||key.length>100||!Array.isArray(answers)||answers.length!==key.length||!Array.from(key).every(x=>Number.isInteger(x)&&x>=0&&x<=3)||!Array.from(answers).every(x=>Number.isInteger(x)&&x>=0&&x<=3))throw Error('Invalid answers');
  return key.reduce((s,x,i)=>s+(x===answers[i]?1:0),0);
 }
 async function submit({db,auth,appCheck,idToken,appToken,assessmentId,answers}){
- if(!process.env.FIRESTORE_EMULATOR_HOST||db.projectId!=='demo-skillup-ranking')throw Error('Emulator only');
+ if(process.env.FIRESTORE_EMULATOR_HOST!=='127.0.0.1:8089'||db.projectId!=='demo-skillup-ranking')throw Error('Emulator only');
  const id=await auth.verifyIdToken(idToken), app=await appCheck.verifyToken(appToken);
  if(id.aud!==PROJECT||id.iss!=='https://securetoken.google.com/'+PROJECT||typeof id.uid!=='string'||!id.uid||app.appId!==APP)throw Error('Unauthorized');
  if(typeof assessmentId!=='string'||!/^synthetic-[a-z0-9-]{1,80}$/.test(assessmentId))throw Error('Invalid assessment');
@@ -31,4 +31,9 @@ async function submit({db,auth,appCheck,idToken,appToken,assessmentId,answers}){
  return {duplicate:false,points};
  });
 }
-module.exports={periods,score,submit};
+function rank(rows){
+ const sorted=rows.map(r=>({...r})).sort((a,b)=>b.points-a.points||(a.alias<b.alias?-1:a.alias>b.alias?1:0));
+ let place=0;
+ return sorted.map((r,i)=>{if(!i||r.points!==sorted[i-1].points)place=i+1;return {...r,rank:place};});
+}
+module.exports={periods,score,submit,rank};

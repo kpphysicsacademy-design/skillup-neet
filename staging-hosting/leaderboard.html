@@ -11,7 +11,7 @@ let owner='',epoch=0,expiry=0,timer,auth,check,busy=false,loggingOut=false;
 function clear(){epoch++;owner='';expiry=0;clearTimeout(timer);render();}
 function controls(){el('sign').disabled=!auth||busy||!!auth.currentUser;el('out').disabled=!auth||busy||!auth.currentUser;}
 async function bind(user){
- if(loggingOut)return;
+ if(loggingOut||(user?.uid??null)!==(auth.currentUser?.uid??null))return;
  clear();const version=epoch;
  if(!user){el('authStatus').textContent='Signed out.';controls();return;}
  try{

@@ -1,5 +1,16 @@
 const {createHash}=require('node:crypto');
 const {PROJECT,APP}=require('./gateway.cjs');
+const {getFirestore}=require('firebase-admin/firestore');
+const allowedDatabases=new WeakSet();
+function emulatorDatabase(app){
+ if(process.env.FIRESTORE_EMULATOR_HOST!=='127.0.0.1:8089'||app.options.projectId!=='demo-skillup-ranking')throw Error('Emulator only');
+ const db=getFirestore(app);
+ if(!allowedDatabases.has(db)){
+ db.settings({host:'127.0.0.1:8089',ssl:false});
+ allowedDatabases.add(db);
+ }
+ return db;
+}
 const hash=s=>createHash('sha256').update(s).digest('hex');
 function periods(now){
  if(!(now instanceof Date)||!Number.isFinite(now.getTime()))throw Error('Invalid time');
@@ -12,7 +23,7 @@ function score(key,answers){
  return key.reduce((s,x,i)=>s+(x===answers[i]?1:0),0);
 }
 async function submit({db,auth,appCheck,idToken,appToken,assessmentId,answers}){
- if(process.env.FIRESTORE_EMULATOR_HOST!=='127.0.0.1:8089'||db.projectId!=='demo-skillup-ranking')throw Error('Emulator only');
+ if(process.env.FIRESTORE_EMULATOR_HOST!=='127.0.0.1:8089'||!allowedDatabases.has(db)||db.projectId!=='demo-skillup-ranking')throw Error('Emulator only');
  const id=await auth.verifyIdToken(idToken), app=await appCheck.verifyToken(appToken);
  if(id.aud!==PROJECT||id.iss!=='https://securetoken.google.com/'+PROJECT||typeof id.uid!=='string'||!id.uid||app.appId!==APP)throw Error('Unauthorized');
  if(typeof assessmentId!=='string'||!/^synthetic-[a-z0-9-]{1,80}$/.test(assessmentId))throw Error('Invalid assessment');
@@ -36,4 +47,4 @@ function rank(rows){
  let place=0;
  return sorted.map((r,i)=>{if(!i||r.points!==sorted[i-1].points)place=i+1;return {...r,rank:place};});
 }
-module.exports={periods,score,submit,rank};
+module.exports={periods,score,submit,rank,emulatorDatabase};

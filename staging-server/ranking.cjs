@@ -22,13 +22,13 @@ function score(key,answers){
  if(!Array.isArray(key)||!key.length||key.length>100||!Array.isArray(answers)||answers.length!==key.length||!Array.from(key).every(x=>Number.isInteger(x)&&x>=0&&x<=3)||!Array.from(answers).every(x=>Number.isInteger(x)&&x>=0&&x<=3))throw Error('Invalid answers');
  return key.reduce((s,x,i)=>s+(x===answers[i]?1:0),0);
 }
-async function submit({db,auth,appCheck,idToken,appToken,assessmentId,answers}){
+async function submit({db,auth,appCheck,idToken,appToken,assessmentId,answers}, clock=()=>new Date()){
  if(process.env.FIRESTORE_EMULATOR_HOST!=='127.0.0.1:8089'||!allowedDatabases.has(db)||db.projectId!=='demo-skillup-ranking')throw Error('Emulator only');
  const id=await auth.verifyIdToken(idToken), app=await appCheck.verifyToken(appToken);
  if(id.aud!==PROJECT||id.iss!=='https://securetoken.google.com/'+PROJECT||typeof id.uid!=='string'||!id.uid||app.appId!==APP)throw Error('Unauthorized');
  if(typeof assessmentId!=='string'||!/^synthetic-[a-z0-9-]{1,80}$/.test(assessmentId))throw Error('Invalid assessment');
  const uid=hash(id.uid), receipt=db.collection('ranking_submissions').doc(hash(JSON.stringify([id.uid,assessmentId])));
- const now=new Date(), keys=periods(now);
+ const now=clock(), keys=periods(now);
  return db.runTransaction(async tx=>{
  const prior=await tx.get(receipt);
  if(prior.exists)return {duplicate:true,points:prior.data().points};

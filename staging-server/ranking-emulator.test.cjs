@@ -1,8 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {initializeApp,deleteApp}=require('firebase-admin/app');
-const {getFirestore}=require('firebase-admin/firestore');
 const {PROJECT,APP}=require('./gateway.cjs');
-const {submit,rank,score,periods}=require('./ranking.cjs');
+const {submit,rank,score,periods,emulatorDatabase}=require('./ranking.cjs');
 test('sparse inputs and competition ties',()=>{
  assert.throws(()=>score([0],Array(1)));
  assert.throws(()=>score(Array(1),[0]));
@@ -10,13 +9,14 @@ test('sparse inputs and competition ties',()=>{
 });
 test('emulator transactions and rules', {skip:process.env.RANKING_EMULATOR_TEST!=='1'},async()=>{
  assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:8089');
- const project='demo-skillup-ranking', app=initializeApp({projectId:project},'ranking-test'),db=getFirestore(app);
+ const project='demo-skillup-ranking', app=initializeApp({projectId:project},'ranking-test'),db=emulatorDatabase(app);
  const authBase='http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake';
  async function account(){
  const r=await fetch(authBase,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
  assert.equal(r.status,200);return r.json();
  }
  try{
+ await assert.rejects(submit({db:{projectId:project}}),/Emulator only/);
  const a=await account(),b=await account();
  const assessmentId='synthetic-'+Date.now();
  await db.collection('ranking_assessments').doc(assessmentId).set({active:true,key:[0,1,2]});

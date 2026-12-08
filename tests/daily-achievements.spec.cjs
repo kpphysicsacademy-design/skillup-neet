@@ -20,6 +20,12 @@ for(const width of [320,360,390,768,1440])test('achievements '+width,async({page
  await expect(history).toHaveJSProperty('open',false);
  await history.locator('summary').click();await expect(history).toHaveJSProperty('open',true);
  await expect(history.getByRole('heading',{name:'Daily performance history'})).toBeVisible();
+ const table=history.getByRole('table',{name:'Exam History'});
+ await expect(table.getByRole('columnheader')).toHaveText(['Date','Exam','Marks','Accuracy']);
+ await expect(table.locator('tbody tr')).toHaveCount(7);
+ await expect(table.locator('tbody tr.good')).toHaveCount(7);
+ await expect(table.locator('tbody tr').first().locator('td')).toHaveText(['01 Jan 2020','NEET','75/240','80%']);
+ expect(await table.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBeTruthy();
  await history.locator('summary').click();
  await picker.selectOption('JEE');await expect(page.locator('.achievement.earned')).toHaveCount(6);await expect(page.locator('.next-goal')).toHaveText('All six achievements earned!');
  await expect(page.getByLabel('Week warrior progress')).toHaveJSProperty('value',7);

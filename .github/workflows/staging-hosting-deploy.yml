@@ -1,0 +1,55 @@
+name: Staging Hosting deployment
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: staging-hosting-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate isolated staging configuration
+        env:
+          PROJECT: ${{ vars.GCP_PROJECT_ID }}
+          ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+        run: |
+          set -euo pipefail
+          test "$PROJECT" = skillup-ranking-staging
+          test "$ACCOUNT" = github-staging-deployer@skillup-ranking-staging.iam.gserviceaccount.com
+          test "$PROVIDER" = projects/415976465560/locations/global/workloadIdentityPools/github-staging/providers/github-actions
+          node -e 'const c=require("./firebase.staging.json"); if(Object.keys(c).join()!=="hosting" || c.hosting.site!=="skillup-ranking-staging" || c.hosting.public!=="staging-hosting") process.exit(1)'
+          test "$(find staging-hosting -type f | wc -l)" -eq 1
+          test -f staging-hosting/index.html
+      - uses: google-github-actions/auth@v3
+        id: auth
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+      - name: Verify staging Hosting API before deployment
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --output /dev/null -H "Authorization: Bearer $ACCESS_TOKEN" https://firebasehosting.googleapis.com/v1beta1/projects/skillup-ranking-staging/sites/skillup-ranking-staging
+      - name: Deploy only staging Hosting
+        run: npx --yes firebase-tools@14.22.0 deploy --only hosting --project skillup-ranking-staging --config firebase.staging.json --non-interactive
+      - name: Verify live diagnostics
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 5 --retry-delay 5 https://skillup-ranking-staging.web.app/ -o /tmp/staging.html
+          grep -F 'SkillUp staging diagnostics' /tmp/staging.html
+          grep -F 'Project: skillup-ranking-staging' /tmp/staging.html

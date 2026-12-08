@@ -1,21 +1,58 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Staging leaderboard</title><style>
-*{box-sizing:border-box}body{margin:0;background:#fff;color:#171717;font:16px system-ui,sans-serif}main{max-width:640px;margin:auto;padding:16px}h1{font-size:26px;margin:12px 0}p{color:#555}button,select{font:inherit;min-height:44px;border:1px solid #cbd5e1;border-radius:10px;background:white;color:#171717;padding:8px}button:focus-visible,select:focus-visible{outline:3px solid #2563eb;outline-offset:2px}.periods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}button[aria-pressed=true]{background:#e4edff;border-color:#5279b9;font-weight:700}.summary{background:#f1f5f9;border-radius:14px;padding:16px;margin:16px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.summary strong{display:block;font-size:26px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{text-align:left;padding:12px 6px;border-bottom:1px solid #e5e7eb;overflow-wrap:anywhere}th:first-child{width:18%}th:last-child{width:25%}td:last-child,th:last-child{text-align:right}tr[data-own=true]{background:#edf4ff}label{display:block;margin:12px 0 6px}select{width:100%}.notice{background:#fff4d6;padding:10px;border-radius:8px;color:#634900}a{color:#174ea6}
-</style></head><body><main><a href="./">Staging diagnostics</a><h1>Leaderboard</h1><p class="notice">Synthetic demonstration only. No real student records or Firebase writes.</p><label for="account">Demo account</label><select id="account"><option value="">Signed out</option><option value="A">Student A</option><option value="C">Student C</option></select><p>Ranking periods · IST · Weekly reset Monday</p><div class="periods" role="group" aria-label="Ranking period"><button aria-pressed="true" data-period="Daily">Daily</button><button aria-pressed="false" data-period="Weekly">Weekly</button><button aria-pressed="false" data-period="Monthly">Monthly</button></div><section aria-label="Personal performance" class="summary" id="summary" aria-live="polite"><div>Your rank<strong id="rank">—</strong></div><div>Points<strong id="points">—</strong></div></section><p id="status" role="status"></p><table aria-label="Synthetic leaderboard"><thead><tr><th scope="col">Rank</th><th scope="col">Student</th><th scope="col">Points</th></tr></thead><tbody id="rows"></tbody></table><p>Equal points receive equal ranks.</p></main><script>
-'use strict';
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Staging leaderboard</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#171717;font:16px system-ui,sans-serif}main{max-width:640px;margin:auto;padding:16px}h1{font-size:26px;margin:12px 0}p{color:#555}button,select,input{font:inherit;min-height:44px;border:1px solid #cbd5e1;border-radius:10px;background:white;color:#171717;padding:8px}button:focus-visible,select:focus-visible{outline:3px solid #2563eb;outline-offset:2px}.periods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}button[aria-pressed=true]{background:#e4edff;border-color:#5279b9;font-weight:700}.summary{background:#f1f5f9;border-radius:14px;padding:16px;margin:16px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.summary strong{display:block;font-size:26px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{text-align:left;padding:12px 6px;border-bottom:1px solid #e5e7eb;overflow-wrap:anywhere}th:first-child{width:18%}th:last-child{width:25%}td:last-child,th:last-child{text-align:right}tr[data-own=true]{background:#edf4ff}label{display:block;margin:12px 0 6px}select,input{width:100%}.notice{background:#fff4d6;padding:10px;border-radius:8px;color:#634900}a{color:#174ea6}
+</style></head><body><main><a href="./">Staging diagnostics</a><h1>Leaderboard</h1><p class="notice">Synthetic demonstration only. No real student records or Firebase writes.</p><p>Dedicated staging test accounts only. Rankings remain synthetic.</p><label for="key">Staging App Check site key</label><input id="key" autocomplete="off"><form id="login"><label for="email">Test email</label><input id="email" type="email" required autocomplete="off"><label for="password">Test password</label><input id="password" type="password" required autocomplete="off"><button id="sign" disabled>Sign in</button></form><button id="out" disabled>Sign out</button><p id="authStatus" role="status">Checking staging origin…</p><p>Ranking periods · IST · Weekly reset Monday</p><div class="periods" role="group" aria-label="Ranking period"><button aria-pressed="true" data-period="Daily">Daily</button><button aria-pressed="false" data-period="Weekly">Weekly</button><button aria-pressed="false" data-period="Monthly">Monthly</button></div><section aria-label="Personal performance" class="summary" id="summary" aria-live="polite"><div>Your rank<strong id="rank">—</strong></div><div>Points<strong id="points">—</strong></div></section><p id="status" role="status"></p><table aria-label="Synthetic leaderboard"><thead><tr><th scope="col">Rank</th><th scope="col">Student</th><th scope="col">Points</th></tr></thead><tbody id="rows"></tbody></table><p>Equal points receive equal ranks.</p></main><script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {initializeAuth,inMemoryPersistence,signInWithEmailAndPassword,signOut,getIdTokenResult,onIdTokenChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {initializeAppCheck,ReCaptchaEnterpriseProvider,getToken} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app-check.js';
+const config={apiKey:"AIzaSyBoXmjHz-4sQ5gXwJiR4cFD4bVvXmt3CIo",authDomain:"skillup-ranking-staging.firebaseapp.com",projectId:"skillup-ranking-staging",appId:"1:415976465560:web:51fea06ef0c8f32ea15ced"};
+const el=id=>document.getElementById(id);
+let owner='',epoch=0,expiry=0,timer,auth,check,busy=false,loggingOut=false;
+function clear(){epoch++;owner='';expiry=0;clearTimeout(timer);render();}
+function controls(){el('sign').disabled=!auth||busy||!!auth.currentUser;el('out').disabled=!auth||busy||!auth.currentUser;}
+async function bind(user){
+ if(loggingOut||(user?.uid??null)!==(auth.currentUser?.uid??null))return;
+ clear();const version=epoch;
+ if(!user){el('authStatus').textContent='Signed out.';controls();return;}
+ try{
+ if(!check)throw Error('App Check required');
+ const [t,a]=await Promise.all([getIdTokenResult(user),getToken(check,false)]);
+ if(version!==epoch||auth.currentUser?.uid!==user.uid)return;
+ const end=Date.parse(t.expirationTime);
+ if(!a.token||t.claims.aud!==config.projectId||t.claims.iss!=='https://securetoken.google.com/'+config.projectId||t.claims.sub!==user.uid||!Number.isFinite(end)||end<=Date.now())throw Error('Invalid session');
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(user.uid));
+ if(version!==epoch||auth.currentUser?.uid!==user.uid)return;
+ owner=new Uint8Array(digest)[0]%2?'A':'C';expiry=Math.min(end,Date.now()+60000);
+ timer=setTimeout(()=>{clear();el('authStatus').textContent='Session validation expired. Rechecking…';if(!loggingOut&&auth.currentUser)void bind(auth.currentUser);},Math.max(0,expiry-Date.now()));
+ el('authStatus').textContent='Staging account verified by client SDK. Synthetic fixture assigned.';render();
+ }catch{if(version===epoch){clear();el('authStatus').textContent='Session verification failed. Sign out and retry.';}}
+ finally{controls();}
+}
+
 const fixtures=Object.freeze({Daily:[100,100,90,80,70],Weekly:[680,650,650,590,540],Monthly:[2800,2650,2500,2500,2100]});
 let period='Daily';
-const account=document.querySelector('#account'), rows=document.querySelector('#rows'), rank=document.querySelector('#rank'), points=document.querySelector('#points'), status=document.querySelector('#status');
+const rows=document.querySelector('#rows'), rank=document.querySelector('#rank'), points=document.querySelector('#points'), status=document.querySelector('#status');
 function render(){
  rows.replaceChildren();rank.textContent='—';points.textContent='—';
- const owner=account.value;
- if(!['A','C'].includes(owner)){status.textContent='Select a demo account to view rankings.';return;}
+ if(Date.now()>=expiry)owner='';
+ if(!['A','C'].includes(owner)){status.textContent='Sign in to a staging test account to view synthetic rankings.';return;}
  const entries=fixtures[period].map((points,i)=>({alias:String.fromCharCode(65+i),points})).sort((a,b)=>b.points-a.points||(a.alias<b.alias?-1:a.alias>b.alias?1:0));
  let place=0;
  entries.forEach((entry,i)=>{if(!i||entry.points!==entries[i-1].points)place=i+1;const own=entry.alias===owner;const tr=document.createElement('tr');tr.dataset.own=String(own);for(const value of [place,own?'You (Student '+entry.alias+')':'Student '+entry.alias,entry.points.toLocaleString('en-IN')]){const td=document.createElement('td');td.textContent=value;tr.append(td);}rows.append(tr);if(own){rank.textContent='#'+place;points.textContent=entry.points.toLocaleString('en-IN');}});
  status.textContent=period+' synthetic rankings';
 }
-account.addEventListener('change',render);
+if(location.protocol==='https:'&&['skillup-ranking-staging.web.app','skillup-ranking-staging.firebaseapp.com'].includes(location.hostname)&&!globalThis.FIREBASE_APPCHECK_DEBUG_TOKEN){
+ auth=initializeAuth(initializeApp(config,'staging-leaderboard'),{persistence:inMemoryPersistence});
+ onIdTokenChanged(auth,bind,()=>{clear();el('authStatus').textContent='Authentication unavailable.';});
+ el('login').onsubmit=async e=>{e.preventDefault();if(busy||auth.currentUser)return;loggingOut=false;busy=true;clear();controls();try{
+ if(!check){const key=el('key').value.trim();if(!key)throw Error('Missing site key');check=initializeAppCheck(auth.app,{provider:new ReCaptchaEnterpriseProvider(key),isTokenAutoRefreshEnabled:true});el('key').disabled=true;}
+ if(!(await getToken(check,true)).token)throw Error('App Check failed');
+ await signInWithEmailAndPassword(auth,el('email').value.trim(),el('password').value);
+ }catch{clear();el('authStatus').textContent='Sign-in failed. Check staging credentials and site key.';}finally{el('password').value='';busy=false;controls();}};
+ el('out').onclick=async()=>{if(busy)return;busy=true;loggingOut=true;clear();controls();try{await signOut(auth);el('authStatus').textContent='Signed out.';}catch{el('authStatus').textContent='Sign-out failed; retry.';}finally{clear();busy=false;controls();}};
+ controls();
+}else el('authStatus').textContent='Blocked: unexpected origin or debug mode.';
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
 document.querySelectorAll('[data-period]').forEach(button=>button.addEventListener('click',()=>{period=button.dataset.period;document.querySelectorAll('[data-period]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));render();}));
 render();
 </script></body></html>

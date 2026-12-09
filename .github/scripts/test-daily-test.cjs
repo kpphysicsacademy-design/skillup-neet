@@ -55,3 +55,22 @@ assert.doesNotMatch(page,/requireAuth/,'Daily practice must remain available wit
 
 
 const curriculum=JSON.parse(fs.readFileSync('data/daily-practice-curriculum-v1.json'));const picker=vm.runInNewContext(js.slice(js.indexOf('const shuffle='),js.indexOf('function draw(){'))+';({randomPick,questionKey})');const {randomPick,questionKey}=picker;for(const [subject,rows] of Object.entries(curriculum.bank)){for(const q of rows){assert.equal(q.options.length,4);assert.equal(new Set(q.options).size,4);assert.ok(Number.isInteger(q.answer)&&q.answer>=0&&q.answer<4);assert.ok(q.source_sha&&q.chapter)}const a=randomPick(rows,123,15),b=randomPick(rows,456,15,a.map(q=>questionKey(q.q)));assert.equal(new Set(a.map(q=>q.q)).size,15);assert.equal(a.filter(q=>b.some(p=>p.q===q.q)).length,0);assert.equal(JSON.stringify(a),JSON.stringify(randomPick(rows,123,15)));}console.log('Curriculum random selection regression passed');
+
+const scoring=vm.runInNewContext(js.slice(js.indexOf('function evaluateDailyAnswer'),js.indexOf('function finish(){'))+';({evaluateDailyAnswer,calculateDailyResult})');
+let scenarios=0;
+for(const exam of ['NEET','JEE']){
+ const subjects=exam==='NEET'?['Physics','Chemistry','Botany','Zoology']:['Physics','Chemistry','Mathematics'];
+ const paper=subjects.flatMap(subject=>Array.from({length:exam==='NEET'?15:20},(_,i)=>({subject,text:subject+i,...(exam==='JEE'&&i>=16?{key:2}:{key:'A',options:['A','B','C','D']})})));
+ for(let c=0;c<=60;c++)for(let w=0;w<=60-c;w++){
+ const answers=paper.map((q,i)=>i<c?q.key:i<c+w?(q.options?'B':'3'):null);
+ const result=scoring.calculateDailyResult(paper,answers,exam);
+ assert.equal(result.correct,c);assert.equal(result.wrong,w);assert.equal(result.skip,60-c-w);assert.equal(result.score,4*c-w);
+ assert.equal(Object.values(result.stats).reduce((n,s)=>n+4*s.correct-s.wrong,0),result.score);
+ assert.equal(result.outcomes.filter(x=>x==='correct').length,c);assert.equal(result.outcomes.filter(x=>x==='incorrect').length,w);scenarios++;
+ }
+ assert.throws(()=>scoring.calculateDailyResult(paper.slice(1),Array(60).fill(null),exam));
+ assert.throws(()=>scoring.calculateDailyResult(paper,Array(59).fill(null),exam));
+ assert.throws(()=>scoring.calculateDailyResult([{...paper[0],options:['A','A','C','D']},...paper.slice(1)],Array(60).fill(null),exam));
+}
+for(const [input,expected] of [['2','correct'],['2.0','correct'],['2e0','correct'],['  ','skipped'],['0x2','incorrect'],['Infinity','incorrect'],['NaN','incorrect'],['2x','incorrect'],['3','incorrect'],[null,'skipped']])assert.equal(scoring.evaluateDailyAnswer({key:2},input),expected);
+assert.equal(scenarios,3782);console.log('PASS '+scenarios+' scoring combinations and numerical/invalid-paper checks');

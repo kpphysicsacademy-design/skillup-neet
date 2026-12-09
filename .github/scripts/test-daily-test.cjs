@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');const fs=require('node:fs');const vm=
 const requiredBanks={Physics:16,Chemistry:16,Botany:15,Zoology:15,Mathematics:16};
 for(const [subject,count] of Object.entries(requiredBanks)){
  assert.ok(Array.isArray(bank.bank[subject]),'Missing question bank: '+subject);
- assert.ok(bank.bank[subject].length>=count,subject+' needs at least '+count+' MCQs');
+ assert.ok(bank.bank[subject].length>=2*count,subject+' needs at least '+count+' MCQs');
  for(const [i,row] of bank.bank[subject].entries()){
   assert.ok(Array.isArray(row)&&row.length===5,subject+' MCQ '+(i+1)+' must contain a prompt and four options');
   assert.ok(row.every(value=>typeof value==='string'&&value.trim()),subject+' MCQ '+(i+1)+' contains empty/non-text content');
@@ -12,7 +12,7 @@ for(const [subject,count] of Object.entries(requiredBanks)){
 for(const subject of ['Physics','Chemistry','Mathematics']){
  const rows=bank.numerical&&bank.numerical[subject];
  assert.ok(Array.isArray(rows), 'Missing JEE numerical bank: '+subject);
- assert.equal(rows.length,4,subject+' must supply four numerical practice questions for the current 60-question starter test');
+ assert.ok(rows.length>=8,subject+' must supply four numerical practice questions for the current 60-question starter test');
  for(const [i,row] of rows.entries()){
   assert.ok(Array.isArray(row)&&row.length===2&&typeof row[0]==='string'&&row[0].trim()&&Number.isFinite(Number(row[1])),subject+' numerical question '+(i+1)+' is invalid');
  }
@@ -52,3 +52,5 @@ assert.doesNotMatch(page,/requireAuth/,'Daily practice must remain available wit
 })().catch(e=>{console.error(e);process.exitCode=1});
 
 // Account-progress assertions are executed by the single daily-practice-regression workflow.
+
+const rotationSource=js.slice(js.indexOf('const shuffle='),js.indexOf('function draw(){'));const rotation=vm.runInNewContext(rotationSource+';dailyPick');for(const [exam,subjects,count] of [['NEET',['Physics','Chemistry','Botany','Zoology'],15],['JEE',['Physics','Chemistry','Mathematics'],16]])for(const subject of subjects){for(const [rows,n] of [[bank.bank[subject],count],...(exam==='JEE'?[[bank.numerical[subject],4]]:[])])for(let day=20790;day<20820;day++){const a=rotation(rows,day,n),b=rotation(rows,day+1,n);assert.equal(a.length,n);assert.equal(new Set(a.map(q=>q[0])).size,n);assert.equal(a.filter(q=>b.some(p=>p[0]===q[0])).length,0);assert.equal(JSON.stringify(a),JSON.stringify(rotation(rows,day,n)));}}console.log('30 consecutive IST day rotations verified');

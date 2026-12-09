@@ -80,7 +80,7 @@ assert.equal(scenarios,3782);console.log('PASS '+scenarios+' scoring combination
  let fail=false;
  const context={localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>{if(fail)throw Error('storage unavailable');store.set(k,v)}},pendingKey:(u,i)=>'pending:'+u+':'+i,clearDraft:(u,i)=>cleared.push([u,i]),syncResult:async r=>{writes.push(r);return false}};
  vm.createContext(context);
- vm.runInContext(js.slice(js.indexOf('async function queueResult('),js.indexOf('function retryPending')),context);
+ vm.runInContext(js.slice(js.indexOf('async function queueResult('),js.indexOf('function updateRecoveryStatus')),context);
  const first={owner:'studentA',attempt:{attempt_id:'one'},score:100};
  await context.queueResult(first);
  await context.queueResult({...first,score:200});

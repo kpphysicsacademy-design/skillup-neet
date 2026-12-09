@@ -95,3 +95,18 @@ assert.equal(scenarios,3782);console.log('PASS '+scenarios+' scoring combination
  assert.equal(cleared.length,before);assert.equal(writes.length,3);
  console.log('PASS submission first-result preservation, completed guard, owner separation, identity mismatch and storage failure');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+(async()=>{
+ const data=new Map(),messages=[],attempts=[];
+ const key=(u,i)=>'skillup.daily.pending.v1:'+u+':'+i;
+ const auth={currentUser:{uid:'A'}};
+ data.set(key('A','one'),JSON.stringify({owner:'A',attempt:{attempt_id:'one'}}));
+ data.set(key('B','two'),JSON.stringify({owner:'B',attempt:{attempt_id:'two'}}));
+ data.set(key('A','bad'),'{');
+ const ctx={window:{SkillUpAuth:{auth}},localStorage:{get length(){return data.size},key:i=>[...data.keys()][i],getItem:k=>data.get(k)},pendingKey:key,queueResult:async r=>{attempts.push(r.owner);return true},updateRecoveryStatus:(u,m)=>messages.push([u,m])};
+ vm.createContext(ctx);vm.runInContext(js.slice(js.indexOf('async function retryPending(uid)'),js.indexOf('function restoreDraft')),ctx);
+ await ctx.retryPending('A');assert.deepEqual(attempts,['A']);assert.match(messages[0][1],/could not/);
+ await ctx.retryPending('B');assert.equal(attempts.length,1);
+ data.delete(key('A','bad'));await ctx.retryPending('A');assert.match(messages[1][1],/saved/);
+ console.log('PASS recovery owner isolation, malformed pending record and saved status');
+})().catch(e=>{console.error(e);process.exitCode=1});

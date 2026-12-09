@@ -74,3 +74,24 @@ for(const exam of ['NEET','JEE']){
 }
 for(const [input,expected] of [['2','correct'],['2.0','correct'],['2e0','correct'],['  ','skipped'],['0x2','incorrect'],['Infinity','incorrect'],['NaN','incorrect'],['2x','incorrect'],['3','incorrect'],[null,'skipped']])assert.equal(scoring.evaluateDailyAnswer({key:2},input),expected);
 assert.equal(scenarios,3782);console.log('PASS '+scenarios+' scoring combinations and numerical/invalid-paper checks');
+
+(async()=>{
+ const store=new Map(),writes=[],cleared=[];
+ let fail=false;
+ const context={localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>{if(fail)throw Error('storage unavailable');store.set(k,v)}},pendingKey:(u,i)=>'pending:'+u+':'+i,clearDraft:(u,i)=>cleared.push([u,i]),syncResult:async r=>{writes.push(r);return false}};
+ vm.createContext(context);
+ vm.runInContext(js.slice(js.indexOf('async function queueResult('),js.indexOf('function retryPending')),context);
+ const first={owner:'studentA',attempt:{attempt_id:'one'},score:100};
+ await context.queueResult(first);
+ await context.queueResult({...first,score:200});
+ assert.equal(writes[1].score,100);
+ store.set('skillup.daily.done.v1:studentA:one','1');
+ assert.equal(await context.queueResult(first),true);assert.equal(writes.length,2);
+ await context.queueResult({...first,owner:'studentB',score:80});assert.equal(writes[2].owner,'studentB');
+ store.set('pending:studentA:two',JSON.stringify({...first,owner:'studentB',attempt:{attempt_id:'two'}}));
+ await assert.rejects(context.queueResult({...first,attempt:{attempt_id:'two'}}),/identity mismatch/);
+ fail=true;const before=cleared.length;
+ await assert.rejects(context.queueResult({...first,attempt:{attempt_id:'three'}}),/storage unavailable/);
+ assert.equal(cleared.length,before);assert.equal(writes.length,3);
+ console.log('PASS submission first-result preservation, completed guard, owner separation, identity mismatch and storage failure');
+})().catch(e=>{console.error(e);process.exitCode=1});

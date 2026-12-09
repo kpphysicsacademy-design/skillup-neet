@@ -34,7 +34,21 @@ jobs:
                   assert.equal(await page.locator('a[href="'+href+'"]').count(),1);
                 }
                 assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Horizontal overflow at '+width);
-                await page.evaluate(()=>{document.querySelector('#examPanel').hidden=false});
+                await page.getByRole('button',{name:'Start JEE Test',exact:true}).click();
+                await page.locator('#position').waitFor({state:'visible'});
+                assert.match(await page.locator('#position').innerText(),/Question 1 of 60/);
+                const first=await page.locator('#question h2').innerText();
+                await page.locator('#question input[type=radio]').first().check();
+                await page.locator('#next').click();
+                await page.locator('#prev').click();
+                assert.equal(await page.locator('#question h2').innerText(),first);
+                assert.equal(await page.locator('#question input:checked').count(),1);
+                page.on('dialog',d=>d.accept());
+                await page.locator('#submit').click();
+                await page.getByRole('button',{name:'Return to Test Centre'}).click();
+                await page.getByRole('button',{name:'Start JEE Test',exact:true}).click();
+                await page.locator('#position').waitFor({state:'visible'});
+                assert.notEqual(await page.locator('#question h2').innerText(),first);
                 assert.equal(await page.locator('.daily-hero').isVisible(),false);
                 assert.equal(await page.locator('.daily-journey').isVisible(),false);
                 console.log('PASS viewport '+width);

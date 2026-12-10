@@ -1,0 +1,60 @@
+name: Physics homepage browser qualification
+on:
+  pull_request:
+    paths:
+      - physics-home-fast.html
+      - physics-400-concepts-base.js
+      - .github/workflows/physics-home-browser.yml
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --prefix /tmp/physics-qa playwright
+      - run: /tmp/physics-qa/node_modules/.bin/playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 > /tmp/physics-http.log 2>&1 &
+          cat > /tmp/physics-qa/check.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch();
+            try {
+              for(const width of [320,360,390,768,1440]){
+                const page=await browser.newPage({viewport:{width,height:850}});
+                await page.route('https://**/*',r=>r.abort());
+                await page.route('**/central-auth.js',r=>r.fulfill({contentType:'application/javascript',body:'window.SkillUpAuth={requireAuth:async()=>true};'}));
+                await page.goto('http://127.0.0.1:8765/physics-home-fast.html?v=12');
+                await page.locator('.chapter a').first().waitFor();
+                const expected=await page.evaluate(()=>window.SKILLUP_PHYSICS_400.flatMap(u=>u[2]));
+                assert.equal(expected.length,400);
+                for(let i=0;i<25;i++){
+                  if(await page.locator('.chapter a').count()===400)break;
+                  await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+                  await page.waitForTimeout(150);
+                }
+                const links=await page.locator('.chapter a').evaluateAll(es=>es.map(e=>({path:new URL(e.href).pathname,concept:new URL(e.href).searchParams.get('concept')})));
+                assert.deepEqual(links.map(x=>x.concept),expected);
+                assert(links.every(x=>x.path==='/physics-path-concept-3.html'));
+                assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+                assert.equal(await page.locator('.chapter a').first().evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');
+                await page.locator('#q').fill('Physical quantities');
+                await page.locator('#searchBtn').click();
+                assert.equal(await page.locator('.chapter a').count(),1);
+                await page.locator('#q').fill('zzzz-no-match');
+                await page.locator('#q').press('Enter');
+                assert.equal(await page.locator('.chapter a').count(),0);
+                assert(await page.locator('#empty').isVisible());
+                await page.locator('#q').fill('');
+                await page.locator('#searchBtn').click();
+                assert(await page.locator('.chapter a').count()>0);
+                console.log(width+'px: 400 curriculum links, layout and search passed');
+                await page.close();
+              }
+            } finally {await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node /tmp/physics-qa/check.cjs

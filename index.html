@@ -135,7 +135,7 @@ body,.top,.wrap{background:#fff!important;color:#111}.top,.subject,.journey,.hom
 </div>
 </div></header>
 <main class="wrap">
-<section class="learning-home" aria-labelledby="welcomeName"><h1 id="welcomeName">Your daily learning</h1><div class="learning-metrics" aria-live="polite"><div>XP<strong id="home-xp">—</strong></div><div>Streak<strong id="home-streak">—</strong></div><div>Daily goal<strong id="home-goal">—</strong></div></div><section class="resume-card"><h2>Continue Learning</h2><p id="home-resume-status">Choose a subject to begin learning.</p><a id="home-resume" href="#subjects">Explore subjects</a></section></section>
+<section class="learning-home" aria-labelledby="welcomeName"><h1 id="welcomeName">Your daily learning</h1><div class="learning-metrics" aria-live="polite"><div>XP<strong id="home-xp">—</strong></div><div>Streak<strong id="home-streak">—</strong></div><div>Daily progress<strong id="home-goal">—</strong></div></div><section class="resume-card"><h2>Continue Learning</h2><p id="home-resume-status">Choose a subject to begin learning.</p><a id="home-resume" href="#subjects">Explore subjects</a></section></section>
 <div class="section-heading" id="subjects"><h2 class="label" id="subjects-heading">CHOOSE YOUR SUBJECT</h2></div>
 <section class="grid" aria-labelledby="subjects-heading">
 <a class="subject physics" href="physics-home.html"><span class="icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></span><span><span class="name">Physics</span></span><span class="arrow">›</span></a>
@@ -172,10 +172,38 @@ document.addEventListener('DOMContentLoaded',async function(){
   document.getElementById('welcomeName').textContent='Your daily learning';
   for(const id of ['home-xp','home-streak','home-goal'])document.getElementById(id).textContent='—';
   document.getElementById('home-resume-status').textContent=user?'Saved learning progress unavailable. Choose a subject.':'Choose a subject to begin learning.';
+  document.getElementById('home-resume').href='#subjects';
+  document.getElementById('home-resume').textContent='Explore subjects';
   if(!user)return;
   const session={user};
   document.documentElement.dataset.authenticated="true";
   try{const u=session.user;const p=await window.SkillUpAuth.getProfile(u.uid);const name=String((p&& (p.display_name||p.name))||u.displayName||'').trim();if(current()&&name)document.getElementById('welcomeName').textContent='WELCOME, '+name.toUpperCase();}catch(e){}
+  try{
+    if(!current()||typeof auth.getProgress!=='function')return;
+    const routes={Physics:'physics-home.html',Chemistry:'chemistry-home.html',Botany:'botany-home.html',Zoology:'zoology-home.html',Mathematics:'maths-home.html'};
+    const groups=await Promise.all(Object.keys(routes).map(subject=>auth.getProgress(subject)));
+    if(!current())return;
+    const rows=groups.flat().filter(row=>row.user_id===user.uid&&Object.hasOwn(routes,row.subject)&&row.completed===true&&typeof row.topic==='string'&&row.topic.trim());
+    const latest=new Map();
+    for(const row of rows){
+      const key=JSON.stringify([row.subject,row.topic]);
+      const time=Date.parse(row.updated_at);
+      if(!Number.isFinite(time))continue;
+      if(!latest.has(key)||Date.parse(latest.get(key).updated_at)<time)latest.set(key,row);
+    }
+    const saved=[...latest.values()].sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at));
+    if(saved.length){
+      const row=saved[0];
+      document.getElementById('home-resume-status').textContent='Last completed: '+row.subject+' — '+row.topic;
+      document.getElementById('home-resume').href=routes[row.subject];
+      document.getElementById('home-resume').textContent='Continue '+row.subject;
+      const today=new Date(Date.now()+19800000).toISOString().slice(0,10);
+      const count=saved.filter(r=>new Date(Date.parse(r.updated_at)+19800000).toISOString().slice(0,10)===today).length;
+      document.getElementById('home-goal').textContent=count+' saved today';
+    }else document.getElementById('home-resume-status').textContent='No saved concept completions found. Choose a subject.';
+    // Lifetime XP and streak require complete event history; latest concept snapshots cannot establish them.
+  }catch(e){}
+
   });
 },{once:true});
 </script>

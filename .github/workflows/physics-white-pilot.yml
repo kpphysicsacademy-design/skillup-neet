@@ -37,7 +37,7 @@ jobs:
                 const page=await browser.newPage({viewport:{width,height:900}});
                 for(const suffix of ['', '-simulator','-practice']){
                   await page.goto('http://127.0.0.1:8765/physics-physical-quantities'+suffix+'.html',{waitUntil:'domcontentloaded'});
-                  const nav=page.locator('nav[aria-label="Physical Quantities pages"]');
+                  const nav=page.locator(suffix==='-simulator'?'nav.tabs':'nav[aria-label="Physical Quantities pages"]');
                   await nav.waitFor();
                   const links=nav.locator('a:visible');
                   assert.equal(await links.count(),2);

@@ -551,21 +551,6 @@ summary{cursor:pointer;font-weight:800}ul{columns:2;column-gap:28px;padding-left
     return target
 
 
-def add_site_map_link(root: Path) -> None:
-    index = root / "index.html"
-    if not index.exists():
-        return
-    content = index.read_text(encoding="utf-8", errors="replace")
-    if 'href="/site-map.html"' in content or "href='site-map.html'" in content:
-        return
-    link = '<p class="skillup-site-map-link"><a href="/site-map.html">Browse all SkillUp topics</a></p>\n'
-    match = re.search(r"</body\s*>", content, re.I)
-    if match:
-        content = content[:match.start()] + link + content[match.start():]
-    else:
-        content += "\n" + link
-    index.write_text(content, encoding="utf-8")
-
 
 def main() -> int:
     root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[2]
@@ -583,7 +568,6 @@ def main() -> int:
         if path.name != "site-map.html" and is_public_canonical_page(path, root)
     ]
     sitemap_page = generate_html_sitemap(root, public_pages)
-    add_site_map_link(root)
     normalize_page(sitemap_page, root)
 
     print(f"SEO enrichment complete: normalized {len(public_pages)} public pages and generated site-map.html.")

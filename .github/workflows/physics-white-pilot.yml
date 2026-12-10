@@ -35,10 +35,13 @@ jobs:
             try{
               for(const width of [320,360,390,768,1440]){
                 const page=await browser.newPage({viewport:{width,height:900}});
+                // Layout-only qualification: isolate authentication from navigation.
+                await page.route('**/central-auth.js',route=>route.fulfill({contentType:'application/javascript',body:'window.SkillUpAuth={requireAuth:async()=>({user:{uid:"layout-test"}})};'}));
                 for(const suffix of ['', '-simulator','-practice']){
                   await page.goto('http://127.0.0.1:8765/physics-physical-quantities'+suffix+'.html',{waitUntil:'domcontentloaded'});
                   const nav=page.locator(suffix==='-simulator'?'nav.tabs':'nav[aria-label="Physical Quantities pages"]');
                   await nav.waitFor();
+                  assert.ok(new URL(page.url()).pathname.endsWith('physics-physical-quantities'+suffix+'.html'),'Unexpected navigation: '+page.url());
                   const links=nav.locator('a:visible');
                   assert.equal(await links.count(),2);
                   const boxes=await links.evaluateAll(a=>a.map(x=>x.getBoundingClientRect().width));

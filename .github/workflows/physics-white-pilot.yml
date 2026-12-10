@@ -1,0 +1,57 @@
+name: Physical Quantities white pilot
+on:
+  pull_request:
+    paths:
+      - 'physics-physical-quantities*'
+      - '.github/workflows/physics-white-pilot.yml'
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/physics-server.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          const fs=require('node:fs');
+          const cp=require('node:child_process');
+          const file='physics-physical-quantities-practice.html';
+          const bank=s=>s.match(/const bank=\[[\s\S]*?\n\];/)[0];
+          const original=cp.execFileSync('git',['show','f6391ff4077c51cd9400ce45a4fad67820c619dd:'+file],{encoding:'utf8'});
+          assert.equal(bank(fs.readFileSync(file,'utf8')),bank(original));
+          assert.equal(Function(bank(original)+';return bank.length')(),30);
+          (async()=>{
+            const browser=await chromium.launch();
+            try{
+              for(const width of [320,360,390,768,1440]){
+                const page=await browser.newPage({viewport:{width,height:900}});
+                for(const suffix of ['', '-simulator','-practice']){
+                  await page.goto('http://127.0.0.1:8765/physics-physical-quantities'+suffix+'.html',{waitUntil:'domcontentloaded'});
+                  const nav=page.locator('nav[aria-label="Physical Quantities pages"]');
+                  await nav.waitFor();
+                  const links=nav.locator('a:visible');
+                  assert.equal(await links.count(),2);
+                  const boxes=await links.evaluateAll(a=>a.map(x=>x.getBoundingClientRect().width));
+                  assert.ok(Math.abs(boxes[0]-boxes[1])<=1);
+                  assert.equal(await links.locator('svg').count(),2);
+                  assert.equal(await page.locator('body').evaluate(x=>getComputedStyle(x).backgroundColor),'rgb(255, 255, 255)');
+                  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+                  if(suffix==='-simulator'){
+                    await page.locator('#quantityValue').fill('2');
+                    assert.equal(await page.locator('#siValue').innerText(),'2 m');
+                    await page.locator('#quantityValue').fill('0');
+                    assert.equal(await page.locator('#siValue').innerText(),'0 m');
+                  }
+                  console.log('PASS',width,suffix||'learn');
+                }
+                await page.close();
+              }
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS

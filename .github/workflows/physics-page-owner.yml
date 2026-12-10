@@ -1,0 +1,32 @@
+name: Physics page owner isolation
+on: [pull_request]
+jobs:
+  owner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node <<'JS'
+          const assert=require('node:assert/strict');
+          const {mount}=require('./physics-page-completion.js');
+          const legacy='skillup-physics-physical-quantities-pages-v1';
+          const map=new Map([[legacy,'{"learn":true,"sim":true,"practice":true}']]);
+          const storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};
+          function session(uid,kind){
+            let cb,reloads=0;
+            const auth={currentUser:uid?{uid}:null,onAuthStateChanged:f=>{cb=f}};
+            const element={};
+            const api=mount({concept:'physical-quantities',kind,auth,storage,element,reload:()=>reloads++});
+            cb(auth.currentUser);
+            return {element,api,switchTo(uid){auth.currentUser=uid?{uid}:null;cb(auth.currentUser)},reloads:()=>reloads};
+          }
+          const a=session('A','learn');assert.match(a.element.textContent,/1\/3/);
+          const b=session('B','sim');assert.match(b.element.textContent,/0\/3/);
+          b.api.complete();assert.match(b.element.textContent,/1\/3/);
+          assert.match(session('A','sim').element.textContent,/1\/3/);
+          b.switchTo('A');b.api.complete();assert.equal(b.reloads(),1);
+          assert.match(session('A','sim').element.textContent,/1\/3/);
+          const guest=session(null,'learn');guest.api.complete();assert.match(guest.element.textContent,/Sign in/);
+          assert.equal(map.get(legacy),'{"learn":true,"sim":true,"practice":true}');
+          console.log('Owner isolation and legacy preservation passed');
+          JS

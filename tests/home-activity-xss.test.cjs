@@ -21,12 +21,12 @@ test('homepage external scripts defer in dependency order and personalization wa
 test('homepage branding reflects both exams without claiming full syllabus coverage',()=>{
  assert.ok(html.includes('<title>SkillUp | NEET &amp; JEE Main Practice</title>'));
  assert.ok(html.includes('NEET UG and JEE Main daily starter tests'));
- assert.ok(html.includes('YOUR NEET &amp; JEE LEARNING JOURNEY'));
- for(const [name,desc] of [['Physics','NEET &amp; JEE'],['Chemistry','NEET &amp; JEE'],['Mathematics','JEE'],['Botany','Plant Biology • NCERT • NEET'],['Zoology','Animal Biology • NCERT • NEET']])assert.ok(html.includes('<span class="name">'+name+'</span><span class="desc">'+desc));
+ assert.ok(html.includes('Your daily learning'));
+ for(const name of ['Physics','Chemistry','Mathematics','Botany','Zoology'])assert.ok(html.includes('<span class="name">'+name+'</span>'));
  const centre=fs.readFileSync(require('node:path').join(__dirname,'../take-a-test.html'),'utf8');
  assert.ok(centre.includes('not a full-length official NEET or JEE mock examination'));
  const bank=JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'../data/daily-test-starter.json'),'utf8'));
- for(const s of ['Physics','Chemistry','Mathematics']){assert.ok(bank.bank[s].length>=16);assert.equal(bank.numerical[s].length,4);}
+ for(const s of ['Physics','Chemistry','Mathematics']){assert.ok(bank.bank[s].length>=16);assert.ok(bank.numerical[s].length>=4);for(const row of bank.numerical[s]){assert.ok(Array.isArray(row)&&row.length===2&&typeof row[0]==='string'&&row[0].trim()&&Number.isFinite(Number(row[1])));}}
  for(const s of ['Physics','Chemistry','Botany','Zoology'])assert.ok(bank.bank[s].length>=15);
 });
 
@@ -48,8 +48,8 @@ test('homepage navigation disclosure supports keyboard and focus exit',()=>{
  assert.ok(!html.includes('role="menuitem"'));
 });
 
-test('hero actions point to existing public learning destinations',()=>{const hero=html.match(/<div class="hero-actions">([\s\S]*?)<\/div>/);assert.ok(hero);assert.ok(hero[1].includes('href="#subjects">Explore subjects'));assert.ok(hero[1].includes('href="take-a-test.html">Start daily practice'));assert.ok(html.includes('id="subjects"'));assert.ok(fs.existsSync(require('node:path').join(__dirname,'../take-a-test.html')));});
+test('learning actions preserve public destinations',()=>{assert.ok(html.includes('id="home-resume" href="#subjects"'));assert.ok(html.includes('href="take-a-test.html"'));assert.ok(html.includes('id="subjects"'));assert.ok(!html.includes('<section class="hero">'));assert.ok(fs.existsSync(require('node:path').join(__dirname,'../take-a-test.html')));});
 
-test('homepage has a single h1 and named subject section',()=>{assert.equal((html.match(/<h1\b/g)||[]).length,1);for(const id of ['subjects-heading']){assert.ok(new RegExp('<h2[^>]*id="'+id+'"').test(html));assert.ok(new RegExp('<section[^>]*aria-labelledby="'+id+'"').test(html));}assert.equal((html.match(/<h2\b/g)||[]).length,2);});
+test('homepage has a single h1 and named subject section',()=>{assert.equal((html.match(/<h1\b/g)||[]).length,1);for(const id of ['subjects-heading']){assert.ok(new RegExp('<h2[^>]*id="'+id+'"').test(html));assert.ok(new RegExp('<section[^>]*aria-labelledby="'+id+'"').test(html));}assert.equal((html.match(/<h2\b/g)||[]).length,3);});
 
-test('homepage clears prior account greeting and ignores delayed profile response',async()=>{let observer,ready,resolve;const pending=new Promise(r=>resolve=r);const nodes={welcomeName:{textContent:'OLD'}};const auth={currentUser:{uid:'A'},onAuthStateChanged(fn){observer=fn;}};const document={documentElement:{dataset:{}},getElementById:id=>nodes[id],addEventListener(k,fn){ready=fn;}};const start=html.indexOf("document.addEventListener('DOMContentLoaded',async function(){"),end=html.indexOf('</script>',start);vm.runInNewContext(html.slice(start,end),{document,window:{SkillUpAuth:{auth,getProfile:()=>pending}},console});await ready();const old=observer(auth.currentUser);auth.currentUser=null;await observer(null);resolve({name:'OLD'});await old;assert.equal(nodes.welcomeName.textContent,'🎓 YOUR NEET & JEE LEARNING JOURNEY');assert.equal(document.documentElement.dataset.authenticated,undefined);});
+test('homepage clears prior account greeting and ignores delayed profile response',async()=>{let observer,ready,resolve;const pending=new Promise(r=>resolve=r);const nodes=Object.fromEntries(['welcomeName','home-xp','home-streak','home-goal','home-resume-status','home-resume'].map(id=>[id,{textContent:'OLD'}]));const auth={currentUser:{uid:'A'},onAuthStateChanged(fn){observer=fn;}};const document={documentElement:{dataset:{}},getElementById:id=>nodes[id],addEventListener(k,fn){ready=fn;}};const start=html.indexOf("document.addEventListener('DOMContentLoaded',async function(){"),end=html.indexOf('</script>',start);vm.runInNewContext(html.slice(start,end),{document,window:{SkillUpAuth:{auth,getProfile:()=>pending}},console});await ready();const old=observer(auth.currentUser);auth.currentUser=null;await observer(null);resolve({name:'OLD'});await old;assert.equal(nodes.welcomeName.textContent,'Your daily learning');for(const id of ['home-xp','home-streak','home-goal'])assert.equal(nodes[id].textContent,'—');assert.equal(document.documentElement.dataset.authenticated,undefined);});

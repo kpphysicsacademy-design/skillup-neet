@@ -269,7 +269,7 @@ function finish(save=true){
  function reset(onlyWrong){questions=onlyWrong?bank.map((x,i)=>({x,i})).filter(({x})=>wrong.some(w=>w.q===x[0])).map(({x,i})=>({id:i+1,q:x[0],o:x[1],a:x[2],e:x[3]})):bank.map((x,i)=>({id:i+1,q:x[0],o:x[1],a:x[2],e:x[3]}));index=0;score=0;streak=0;wrong=[];locked=false;completed=false;persist();updateScore();$('quiz').hidden=false;$('finishSlot').replaceChildren();render();window.scrollTo({top:0,behavior:'smooth'});}
  retryWrong.addEventListener('click',()=>reset(true));retryAll.addEventListener('click',()=>reset(false));
 }
-$('continue').addEventListener('click',()=>{if(!locked)return;index++;if(index<questions.length){persist();render();window.scrollTo({top:0,behavior:'smooth'});}else finish();});
+$('continue').addEventListener('click',()=>{if(!locked)return;index++;if(index<questions.length){render();persist();window.scrollTo({top:0,behavior:'smooth'});}else finish();});
 try{if(bank.length!==30)throw new Error('Expected 30 questions');}catch(err){$('question').textContent='This quiz could not load. Please refresh the page.';$('options').replaceChildren();console.error(err);}
 })();
 </script>

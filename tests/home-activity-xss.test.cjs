@@ -26,7 +26,7 @@ test('homepage branding reflects both exams without claiming full syllabus cover
  const centre=fs.readFileSync(require('node:path').join(__dirname,'../take-a-test.html'),'utf8');
  assert.ok(centre.includes('not a full-length official NEET or JEE mock examination'));
  const bank=JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'../data/daily-test-starter.json'),'utf8'));
- for(const s of ['Physics','Chemistry','Mathematics']){assert.ok(bank.bank[s].length>=16);assert.equal(bank.numerical[s].length,4);}
+ for(const s of ['Physics','Chemistry','Mathematics']){assert.ok(bank.bank[s].length>=16);assert.ok(bank.numerical[s].length>=4);for(const row of bank.numerical[s]){assert.ok(Array.isArray(row)&&row.length===2&&typeof row[0]==='string'&&row[0].trim()&&Number.isFinite(Number(row[1])));}}
  for(const s of ['Physics','Chemistry','Botany','Zoology'])assert.ok(bank.bank[s].length>=15);
 });
 

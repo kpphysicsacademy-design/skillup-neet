@@ -105,7 +105,7 @@ def main() -> None:
         assert canonical(redirect) == "https://skillupedu.in/physics-unit-conversion-quiz.html"
         assert 70 <= len(meta_content(index, "description")) <= 160
         assert 70 <= len(meta_content(quiz, "description")) <= 160
-        assert 'href="/site-map.html"' in index
+        assert 'href="/site-map.html"' not in index
         assert 'href="/physics-unit-conversion-quiz.html"' in site_map
         assert "Very long diagram description" not in site_map
         assert "private.html" not in site_map
@@ -133,7 +133,8 @@ def main() -> None:
         index_again = (root / "index.html").read_text(encoding="utf-8")
         assert index_again.count('rel="canonical"') == 1
         assert index_again.count('name="description"') == 1
-        assert index_again.count('href="/site-map.html"') == 1
+        assert index_again.count('href="/site-map.html"') == 0
+        assert 'href="/site-map.html"' in (ROOT / "profile.html").read_text(encoding="utf-8")
 
     print("SEO enrichment regression passed")
 

@@ -114,7 +114,7 @@
       .get();
     if(sessionEpoch!==epoch||auth.currentUser?.uid!==user.uid) throw new Error('Account changed during progress read');
     return snap.docs.map(d=>d.data()).filter(function(row){
-      return String(row.subject||'').toLowerCase()===String(subject||'').toLowerCase();
+      return row.user_id===user.uid&&(subject===undefined||String(row.subject||'').toLowerCase()===String(subject||'').toLowerCase());
     });
   }
 

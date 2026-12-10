@@ -12,7 +12,7 @@ PAGES = {
 }
 THEME = ROOT / "physics-physical-quantities-theme.css"
 SW = ROOT / "service-worker.js"
-EXPECTED_THEME = "physics-physical-quantities-theme.css?v=20261125-capa-v2"
+EXPECTED_THEME = "physics-physical-quantities-theme.css?v=20261210-white-v1"
 REQUIRED_LINKS = (
     "physics-physical-quantities.html",
     "physics-physical-quantities-simulator.html",
@@ -77,7 +77,7 @@ if "physics-physical-quantities-theme\.css" not in sw:
     fail("service worker does not fetch the topic stylesheet network-first")
 
 print("PASS: Physical Quantities release gate")
-print("PASS: 3 pages share the v2 stylesheet, topic hero and complete 3-way navigation")
+print("PASS: 3 pages share the white-v1 stylesheet, topic hero and complete 3-way navigation")
 print("PASS: neutral/selected/correct/incorrect answer states are explicit")
 print("PASS: all 30 MCQs, quiz controls and 9 converter families are present")
 print("PASS: service-worker cache version and fresh-theme policy are updated")

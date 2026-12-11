@@ -34,7 +34,7 @@ jobs:
             const browser=await chromium.launch();
             try{
               for(const width of [320,360,390,768,1440]){
-                const page=await browser.newPage({viewport:{width,height:900}});
+                const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
                 // Layout-only qualification: isolate authentication from navigation.
                 await page.route('**/central-auth.js',route=>route.fulfill({contentType:'application/javascript',body:'window.SkillUpAuth={requireAuth:async()=>({user:{uid:"layout-test"}})};'}));
                 for(const suffix of ['', '-simulator','-practice']){
@@ -49,6 +49,16 @@ jobs:
                   assert.equal(await links.locator('svg').count(),2);
                   assert.equal(await page.locator('body').evaluate(x=>getComputedStyle(x).backgroundColor),'rgb(255, 255, 255)');
                   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+                  if(suffix==='-practice'){
+                    assert.equal(await page.locator('.track').evaluate(x=>getComputedStyle(x).height),'8px');
+                    assert.equal(await page.locator('.fill').evaluate(x=>getComputedStyle(x).backgroundColor),'rgb(88, 204, 2)');
+                    assert.equal(await page.locator('#quiz').evaluate(x=>getComputedStyle(x).borderRadius),'16px');
+                    const colors=await page.evaluate(()=>{
+                      const host=document.querySelector('#options'), b=document.createElement('button');host.append(b);
+                      const result=['','selected','correct','wrong'].map(state=>{b.className='option '+state;return getComputedStyle(b).backgroundColor;});b.remove();return result;
+                    });
+                    assert.deepEqual(colors,['rgb(255, 255, 255)','rgb(221, 244, 255)','rgb(232, 251, 220)','rgb(255, 232, 232)']);
+                  }
                   if(suffix==='-simulator'){
                     await page.locator('#quantityValue').fill('2');
                     assert.equal(await page.locator('#siValue').innerText(),'2 m');

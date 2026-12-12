@@ -55,8 +55,9 @@ main{width:min(100% - 24px,620px);margin:auto;padding:12px 8px 28px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
 </style>
+<link rel="stylesheet" href="skillup-white-quiz.css?v=20261129-v1">
 </head>
-<body>
+<body class="skillup-white-quiz">
 <header><div class="nav">
 <a class="back" href="maths-home.html?v=20261106-large-numbers-line-symmetry-layout-v2" aria-label="Back to Maths Path">←</a>
 <div class="brand">SkillUp <span style="color:#58a900">Maths</span></div>
@@ -71,7 +72,7 @@ main{width:min(100% - 24px,620px);margin:auto;padding:12px 8px 28px}
 <a href="maths-large-numbers-simulator.html?v=20261110-large-numbers-simulator-v2" aria-label="Open the interactive Large Numbers simulator" style="display:block;text-align:center;text-decoration:none;background:#eaf7ff;color:#116b96;padding:10px;border-radius:10px;font-weight:800;font-size:13px;border:1px solid #b8deed">📐 Explore &amp; Simulate Large Numbers</a>
 </div>
 
-<div class="progress-row"><span id="progressText">Question 1 of 30</span><span id="percent">0%</span></div>
+<div class="progress-row"><span id="progressText">Question 1 of 30</span><span id="percent">0 / 30</span></div>
 <div class="track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="fill"></div></div>
 </section>
 <section class="quiz" id="quiz">
@@ -103,7 +104,7 @@ const $=id=>document.getElementById(id);
 function render(){
  chosen=null;locked=false;const item=questions[index];
  $('progressText').textContent='Question '+(index+1)+' of '+questions.length;
- $('percent').textContent=Math.round(index/questions.length*100)+'%';
+ $('percent').textContent=index+' / '+questions.length;
  $('fill').style.width=(index/questions.length*100)+'%';
  document.querySelector('[role="progressbar"]').setAttribute('aria-valuenow',String(Math.round(index/questions.length*100)));
  $('qmeta').textContent='QUESTION '+(index+1);
@@ -132,7 +133,7 @@ $('check').addEventListener('click',()=>{
 $('continue').addEventListener('click',()=>{
  if(!locked)return;index++;
  if(index<questions.length){render();window.scrollTo({top:0,behavior:'smooth'});return;}
- $('quiz').style.display='none';$('fill').style.width='100%';$('progressText').textContent='Quiz complete';$('percent').textContent='100%';document.querySelector('[role="progressbar"]').setAttribute('aria-valuenow','100');
+ $('quiz').style.display='none';$('fill').style.width='100%';$('progressText').textContent='Quiz complete';$('percent').textContent=questions.length+' / '+questions.length;document.querySelector('[role="progressbar"]').setAttribute('aria-valuenow','100');
  const pct=Math.round(score/questions.length*100);
  const card=document.createElement('section');card.className='finish';
  card.innerHTML='<div class="trophy">🏆</div><h2>Large Numbers in Daily Life Complete!</h2><div class="score">'+score+' / '+questions.length+'</div><p class="muted">'+pct+'% correct • '+(score*10)+' XP earned</p><div class="review" id="wrongReview"></div><button class="btn" id="retryWrong" style="display:'+(wrongAttempts.length?'inline-block':'none')+'">↻ Retry wrong answers ('+wrongAttempts.length+')</button><br><button class="btn" id="retry">Practice all questions again</button><br><a href="maths-home.html?v=20261106-large-numbers-line-symmetry-layout-v2" style="display:inline-block;margin-top:18px;color:#087eb8;font-weight:850">← Back to Maths Path</a>';

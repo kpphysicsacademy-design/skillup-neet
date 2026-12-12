@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SkillUp Physics Easy Mode: Work quiz">
+<title>Spring Energy · Simulator</title>
+<style>
+:root{--green:#58cc02;--green-dark:#46a302;--blue:#1cb0f6;--ink:#243447;--muted:#64748b;--line:#dce6ef;--bg:#f3f9ff;--red:#ff4b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.nav{max-width:720px;margin:auto;min-height:58px;padding:9px 14px;display:flex;align-items:center;gap:10px}
+.back{display:grid;place-items:center;width:40px;height:40px;border:2px solid var(--line);border-radius:13px;background:#f2f9ff;color:#174a78;text-decoration:none;font-size:20px}
+.brand{font-weight:950;color:#174a78}.brand small{display:block;font-size:9px;letter-spacing:.8px;color:var(--muted)}
+.xp{margin-left:auto;background:#fff4cf;border:1px solid #f4df9a;border-radius:99px;padding:7px 10px;font-weight:900;font-size:13px}
+main{max-width:720px;margin:auto;padding:18px 13px 48px}
+.hero,.quiz,.finish{background:#fff;border:2px solid #e2edf7;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 4px 0 #dce8f3}
+h1{margin:0 0 6px;font-size:clamp(24px,5vw,32px);line-height:1.2;color:#174a78}.muted{color:var(--muted);font-size:13px;line-height:1.45;margin:0}
+.tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.tag{border-radius:99px;background:#eef8ff;color:#23618a;padding:6px 10px;font-size:11px;font-weight:850}
+.progress-row{display:flex;justify-content:space-between;gap:10px;margin:16px 0 7px;font-size:12px;font-weight:900;color:var(--muted)}
+.track{height:11px;border-radius:99px;background:#e2edf7;overflow:hidden}.fill{height:100%;width:0;background:var(--green);border-radius:99px;transition:width .2s}
+.qmeta{font-size:12px;color:var(--muted);font-weight:900;text-transform:uppercase;letter-spacing:.4px}
+.question{font-size:clamp(20px,4.5vw,26px);line-height:1.35;margin:12px 0 18px;font-weight:850}
+.options{display:grid;gap:10px}.option{display:flex;gap:11px;align-items:center;width:100%;min-height:51px;padding:12px;text-align:left;background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:15px;color:var(--ink);font-size:15px;font-weight:750;line-height:1.35;cursor:pointer}
+.letter{flex:0 0 28px;height:28px;border:2px solid var(--line);border-radius:9px;display:grid;place-items:center;font-size:12px;color:#60758a}
+.option:hover:not(:disabled){border-color:var(--blue);background:#f0faff}.option.selected{border-color:var(--blue);background:#e8f7ff}.option.correct{border-color:var(--green);background:#efffe7}.option.wrong{border-color:var(--red);background:#fff0f0}.option:disabled{cursor:default}
+.feedback{display:none;margin-top:14px;padding:13px;border-radius:14px;font-size:14px;line-height:1.5}.feedback.show{display:block}.feedback.good{background:#efffe7;border:2px solid #c8f0b2}.feedback.bad{background:#fff0f0;border:2px solid #ffcaca}
+.actions{display:flex;gap:10px;margin-top:16px}.btn{flex:1;min-height:48px;border:0;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:900;cursor:pointer}.check{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}.continue{display:none;background:var(--blue);color:#fff;box-shadow:0 4px 0 #1596d0}.continue.show{display:block}.btn:disabled{opacity:.45;cursor:not-allowed}
+.finish{text-align:center;padding:26px 18px}.trophy{font-size:58px}.score{font-size:42px;font-weight:950;color:#174a78}.finish h2{margin:6px 0 10px}.finish .btn{margin-top:16px;max-width:260px;background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}
+@media(max-width:480px){main{padding:12px 10px 34px}.hero,.quiz,.finish{padding:15px;border-radius:18px}.option{font-size:14px;padding:11px}.question{font-size:21px}}
+.streak{background:#fff0e8;border:1px solid #ffd4bd;border-radius:99px;padding:7px 10px;font-size:12px;font-weight:900;color:#b94a17;white-space:nowrap}\n.option:focus-visible,.btn:focus-visible,.back:focus-visible{outline:3px solid #1cb0f6;outline-offset:3px}\n.option{min-height:56px;line-height:1.4}\n.feedback{font-weight:650}\n@media(max-width:480px){.nav{gap:7px}.xp,.streak{padding:6px 8px;font-size:11px}.streak{max-width:100px}}\n@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Mobile header refinement: keep branding, XP and streak on one balanced row */
+.nav{display:flex;align-items:center;gap:10px;min-height:72px;padding:10px 14px}
+.back{flex:0 0 42px;width:42px;height:42px}
+.brand{flex:1 1 auto;min-width:0;line-height:1.1;white-space:nowrap;font-size:clamp(16px,4.5vw,20px)}
+.brand small{margin-top:4px;font-size:9px;line-height:1.25;letter-spacing:.7px;white-space:normal}
+.xp,.streak{display:flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;white-space:nowrap;line-height:1.15}
+.xp{margin-left:0;padding:9px 11px;font-size:13px}
+.streak{padding:9px 11px;font-size:12px}
+@media(max-width:480px){
+  .nav{gap:7px;padding:9px 10px;min-height:68px}
+  .back{flex-basis:40px;width:40px;height:40px}
+  .brand{font-size:17px}
+  .brand small{font-size:8px;letter-spacing:.55px}
+  .xp{padding:8px 9px;font-size:12px}
+  .streak{padding:8px 9px;font-size:11px;max-width:none}
+}
+@media(max-width:360px){
+  .nav{gap:5px;padding-inline:7px}
+  .back{flex-basis:36px;width:36px;height:36px}
+  .brand{font-size:15px}
+  .brand small{font-size:7px;letter-spacing:.3px}
+  .xp{padding:7px;font-size:11px}
+  .streak{padding:7px;font-size:10px}
+}
+
+</style>
+<link rel="stylesheet" href="physics-duolingo-quiz.css?v=1">
+<style id="spring-energy-white">html:root,body.spring-energy-white{--bg:#fff;--panel:#fff;--card:#fff;--ink:#111;--line:#ddd;background:#fff!important;color:#111}body.spring-energy-white :is(header,.nav,main,.topic-panel,.hero,.card,.quiz,.finish,.tabs,.back,.tile,.formula,.example,.metric,.equation,.stage){background:#fff!important;box-shadow:none!important}body.spring-energy-white main{width:calc(100% - 24px)!important;max-width:720px;margin:12px auto 32px!important;padding:0;min-width:0}body.spring-energy-white main *{box-sizing:border-box}body.spring-energy-white .law-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;padding:0;border:0;margin:0 0 12px}body.spring-energy-white .law-nav a{display:flex!important;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:46px;padding:8px 4px;background:#fff!important;color:#111;border:1px solid #ccc;border-radius:12px;text-decoration:none;font-size:15px;font-weight:800}body.spring-energy-white .law-nav svg{width:20px;height:20px;flex:none}body.spring-energy-white :is(.hero,.card,.quiz,.finish){border:1px solid #ddd;border-radius:10px;padding:16px;margin-bottom:12px;min-width:0}body.spring-energy-white :is(h1,h2,h3,.question,.brand){color:#111}body.spring-energy-white .law-step{font-size:12px;color:#555;margin:0 0 6px}body.spring-energy-white #quiz #options button.option{background:#fff!important;color:#111!important;border:1px solid #ccc!important;box-shadow:none!important;border-radius:9px;width:100%;min-width:0;min-height:54px;white-space:normal;overflow-wrap:anywhere;font-size:16px}body.spring-energy-white #quiz #options button.option .letter{background:#fff!important;border:1px solid #ddd!important;color:#111!important}body.spring-energy-white #quiz #options button.option.selected{background:#eff6ff!important;border-color:#2563eb!important}body.spring-energy-white #quiz #options button.option.correct{background:#ecfdf5!important;border-color:#15803d!important;color:#14532d!important}body.spring-energy-white #quiz #options button.option.wrong{background:#fef2f2!important;border-color:#dc2626!important;color:#991b1b!important}body.spring-energy-white .btn{border-radius:9px;box-shadow:none;max-width:100%}body.spring-energy-white .check{background:#287c13;color:#fff}body.spring-energy-white .continue{background:#1769aa;color:#fff}body.spring-energy-white main input[type=range]{width:100%;max-width:100%;accent-color:#287c13}body.spring-energy-white :is(.grid,.metrics,.stage,.control,.formula,.equation){min-width:0;max-width:100%;overflow-wrap:anywhere}body.spring-energy-white :is(.tile,.metric,.formula,.equation,.example){border:1px solid #ddd;color:#111}@media(max-width:380px){body.spring-energy-white main{width:calc(100% - 16px)!important}body.spring-energy-white :is(.hero,.card,.quiz){padding:12px}body.spring-energy-white .law-nav a{font-size:14px}}body.spring-energy-white :is(.lesson-card,.sim-card){background:#fff!important;border:1px solid #ddd;border-radius:10px;padding:16px;margin:0 0 12px;box-shadow:none!important;min-width:0}body.spring-energy-white :is(.lesson-tile,.lesson-equation,.lesson-example,.sim-result,.sim-stage){background:#fff!important;color:#111;border:1px solid #ddd;max-width:100%;overflow-wrap:anywhere}body.spring-energy-white :is(.lesson-grid,.sim-results,.sim-controls){min-width:0;max-width:100%}body.spring-energy-white .sim-control input{width:100%}</style><style>.spring-energy-white .lesson-card,.spring-energy-white .sim-card{background:#fff;border:1px solid #ddd;border-radius:16px;padding:16px;margin:12px 0;color:#111}.spring-energy-white .sim-card input{width:100%}.spring-energy-white .sim-card svg{width:100%;height:auto}.spring-energy-white .sim-card label{display:block;margin:12px 0}.spring-energy-white .sim-card button{padding:10px 16px;margin:4px;border:1px solid #ccc;border-radius:10px;background:white;color:#111}</style><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script><style>.spring-energy-white .lesson-card svg,.spring-energy-white .sim-card svg{width:100%;height:auto}.spring-energy-white .lesson-card input{width:100%}.spring-energy-white mjx-container{max-width:100%;overflow-x:auto}</style></head>
+<body class="spring-energy-white">
+<header><div class="nav"><a class="back" href="physics-home-fast.html" aria-label="Back to Physics Path">←</a><div class="brand">SkillUp<small>PHYSICS</small></div></div></header>
+<main><nav class="tabs law-nav" aria-label="Topic pages"><a href="physics-spring-energy.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8m-8 5 2 2 5-5"/></svg>Practice</a><a href="physics-spring-energy-learn.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5h7l2 2 2-2h7v15h-7l-2 2-2H3z"/></svg>Learn</a></nav><p class="law-step">3/3</p><h1>Spring Energy Simulator</h1><article class="sim-card"><p>Ideal frictionless spring–mass system.</p>\[E=\frac12kx^2+\frac12mv^2\]<label>Spring constant (N/m) <output id="kOut"></output><input id="k" type="range" min="10" max="200" step="10" value="100"></label><label>Mass (kg) <output id="mOut"></output><input id="m" type="range" min="1" max="10" value="2"></label><label>Amplitude (m) <output id="aOut"></output><input id="a" type="range" min=".1" max=".5" step=".05" value=".3"></label><svg viewBox="0 0 320 220" role="img" aria-label="Oscillating spring mass with kinetic and potential energy bars"><path d="M20 20V100H300M160 20V100" stroke="#999" fill="none"/><path id="coil" stroke="#111" stroke-width="2" fill="none"/><rect id="block" y="55" width="35" height="40" rx="4" fill="#93c5fd"/><text x="160" y="115" text-anchor="middle" font-size="11">Equilibrium</text><path d="M40 190H280" stroke="#999"/><rect id="ke" x="55" width="50" fill="#93c5fd"/><rect id="pe" x="135" width="50" fill="#86efac"/><rect id="total" x="215" width="50" fill="#d1d5db"/><text x="80" y="208" text-anchor="middle" font-size="11">KE</text><text x="160" y="208" text-anchor="middle" font-size="11">PE</text><text x="240" y="208" text-anchor="middle" font-size="11">Total</text></svg><p id="result" aria-live="polite"></p><button id="play">Play</button> <button id="pause">Pause</button> <button id="reset">Reset</button><script>(()=>{const $=id=>document.getElementById(id);let t=0,run=false,last=null,frame=0;function draw(){const k=+$('k').value,m=+$('m').value,A=+$('a').value,w=Math.sqrt(k/m),x=A*Math.cos(w*t),v=-A*w*Math.sin(w*t),E=k*A*A/2,U=k*x*x/2,K=Math.max(0,E-U),end=160+160*x;for(const id of ['k','m','a'])$(id+'Out').textContent=$(id).value;$('coil').setAttribute('d','M20 75 '+Array.from({length:17},(_,i)=>'L'+(30+(end-30)*i/16)+' '+(i===0||i===16?75:i%2?63:87)).join(' '));$('block').setAttribute('x',end);for(const [id,z] of [['ke',K],['pe',U],['total',E]]){$(id).setAttribute('y',190-65*z/E);$(id).setAttribute('height',65*z/E)}$('result').textContent='x = '+x.toFixed(3)+' m · v = '+v.toFixed(2)+' m/s · KE = '+K.toFixed(2)+' J · PE = '+U.toFixed(2)+' J · Total = '+E.toFixed(2)+' J · Period = '+(2*Math.PI/w).toFixed(2)+' s'}function stop(){run=false;cancelAnimationFrame(frame);last=null}function tick(now){if(!run)return;if(last!==null)t+=Math.min(.1,(now-last)/1000);last=now;draw();frame=requestAnimationFrame(tick)}for(const id of ['k','m','a'])$(id).oninput=()=>{stop();t=0;draw()};$('play').onclick=()=>{if(!run){run=true;frame=requestAnimationFrame(tick)}};$('pause').onclick=stop;$('reset').onclick=()=>{stop();t=0;draw()};draw()})();</script></article></main><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="central-config.js"></script>
+<script src="central-auth.js"></script>
+<script>(async function(){if(window.SkillUpAuth){await window.SkillUpAuth.requireAuth(location.href);}})();</script>
+<script src="/skillup-eye-shield.js?v=20261013-eye-shield-v1"></script>
+<script src="/shared-nav.js?v=20261125-central-design-system-v2"></script>
+<script>
+/* This quiz intentionally has no floating audio controls. */
+(function(){
+  function removeQuizAudio(){
+    document.querySelectorAll('#skillup-tts-panel,[id^="skillup-tts-"],[aria-label="Text to speech controls"]').forEach(function(el){el.remove();});
+  }
+  removeQuizAudio();
+  new MutationObserver(removeQuizAudio).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+</body>
+</html>

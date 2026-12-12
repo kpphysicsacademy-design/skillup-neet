@@ -1,6 +1,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const paths=['maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html','maths-solutions-of-equations-class9-quiz.html','maths-graph-linear-equation-class9-quiz.html','maths-complementary-events-class10-quiz.html','maths-similarity-criteria-class10-quiz.html','maths-inverse-proportion-quiz.html','maths-direct-proportion-quiz.html'];
+const batchPaths=["maths-scientific-notation-quiz.html","maths-laws-of-exponents-quiz.html","maths-profit-loss-and-discount-quiz.html","maths-cylinder-basics-quiz.html","maths-surface-area-volume-class8-quiz.html"];
+const paths=[...batchPaths,'maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html','maths-solutions-of-equations-class9-quiz.html','maths-graph-linear-equation-class9-quiz.html','maths-complementary-events-class10-quiz.html','maths-similarity-criteria-class10-quiz.html','maths-inverse-proportion-quiz.html','maths-direct-proportion-quiz.html'];
 (async()=>{const browser=await chromium.launch();try{
  for(const path of paths)for(const width of [320,360,390,768,1440]){
  const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
@@ -39,7 +40,7 @@ const paths=['maths-large-numbers-quiz.html','maths-comparing-numbers-quiz.html'
  assert.equal(await page.locator('.option').count(),4);
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path+' '+width+' overflow');
  await page.locator('.option').first().click();await page.locator('#check').click();await page.locator('#continue').click();
- if(['maths-inverse-proportion-quiz.html','maths-direct-proportion-quiz.html'].includes(path)){
+ if([...batchPaths,'maths-inverse-proportion-quiz.html','maths-direct-proportion-quiz.html'].includes(path)){
  await page.getByRole('link',{name:'Learn',exact:true}).click();
  await page.getByRole('link',{name:'Simulator',exact:true}).click();
  await page.getByRole('link',{name:'Quiz',exact:true}).click();

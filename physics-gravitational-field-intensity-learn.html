@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Gravitational field">
+<title>Gravitational Field Intensity · Learn</title>
+<style>
+:root{--green:#58cc02;--green-dark:#46a302;--blue:#1cb0f6;--ink:#243447;--muted:#64748b;--line:#dce6ef;--bg:#f3f9ff;--red:#ff4b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.nav{max-width:720px;margin:auto;min-height:58px;padding:9px 14px;display:flex;align-items:center;gap:10px}
+.back{display:grid;place-items:center;width:40px;height:40px;border:2px solid var(--line);border-radius:13px;background:#f2f9ff;color:#174a78;text-decoration:none;font-size:20px}
+.brand{font-weight:950;color:#174a78}.brand small{display:block;font-size:9px;letter-spacing:.8px;color:var(--muted)}
+.xp{margin-left:auto;background:#fff4cf;border:1px solid #f4df9a;border-radius:99px;padding:7px 10px;font-weight:900;font-size:13px}
+main{max-width:720px;margin:auto;padding:18px 13px 48px}
+.hero,.quiz,.finish{background:#fff;border:2px solid #e2edf7;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 4px 0 #dce8f3}
+h1{margin:0 0 6px;font-size:clamp(24px,5vw,32px);line-height:1.2;color:#174a78}.muted{color:var(--muted);font-size:13px;line-height:1.45;margin:0}
+.tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.tag{border-radius:99px;background:#eef8ff;color:#23618a;padding:6px 10px;font-size:11px;font-weight:850}
+.progress-row{display:flex;justify-content:space-between;gap:10px;margin:16px 0 7px;font-size:12px;font-weight:900;color:var(--muted)}
+.track{height:11px;border-radius:99px;background:#e2edf7;overflow:hidden}.fill{height:100%;width:0;background:var(--green);border-radius:99px;transition:width .2s}
+.qmeta{font-size:12px;color:var(--muted);font-weight:900;text-transform:uppercase;letter-spacing:.4px}
+.question{font-size:clamp(20px,4.5vw,26px);line-height:1.35;margin:12px 0 18px;font-weight:850}
+.options{display:grid;gap:10px}.option{display:flex;gap:11px;align-items:center;width:100%;min-height:51px;padding:12px;text-align:left;background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:15px;color:var(--ink);font-size:15px;font-weight:750;line-height:1.35;cursor:pointer}
+.letter{flex:0 0 28px;height:28px;border:2px solid var(--line);border-radius:9px;display:grid;place-items:center;font-size:12px;color:#60758a}
+.option:hover:not(:disabled){border-color:var(--blue);background:#f0faff}.option.selected{border-color:var(--blue);background:#e8f7ff}.option.correct{border-color:var(--green);background:#efffe7}.option.wrong{border-color:var(--red);background:#fff0f0}.option:disabled{cursor:default}
+.feedback{display:none;margin-top:14px;padding:13px;border-radius:14px;font-size:14px;line-height:1.5}.feedback.show{display:block}.feedback.good{background:#efffe7;border:2px solid #c8f0b2}.feedback.bad{background:#fff0f0;border:2px solid #ffcaca}
+.actions{display:flex;gap:10px;margin-top:16px}.btn{flex:1;min-height:48px;border:0;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:900;cursor:pointer}.check{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}.continue{display:none;background:var(--blue);color:#fff;box-shadow:0 4px 0 #1596d0}.continue.show{display:block}.btn:disabled{opacity:.45;cursor:not-allowed}
+.finish{text-align:center;padding:26px 18px}.trophy{font-size:58px}.score{font-size:42px;font-weight:950;color:#174a78}.finish h2{margin:6px 0 10px}.finish .btn{margin-top:16px;max-width:260px;background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}
+@media(max-width:480px){main{padding:12px 10px 34px}.hero,.quiz,.finish{padding:15px;border-radius:18px}.option{font-size:14px;padding:11px}.question{font-size:21px}}
+.streak{background:#fff0e8;border:1px solid #ffd4bd;border-radius:99px;padding:7px 10px;font-size:12px;font-weight:900;color:#b94a17;white-space:nowrap}\n.option:focus-visible,.btn:focus-visible,.back:focus-visible{outline:3px solid #1cb0f6;outline-offset:3px}\n.option{min-height:56px;line-height:1.4}\n.feedback{font-weight:650}\n@media(max-width:480px){.nav{gap:7px}.xp,.streak{padding:6px 8px;font-size:11px}.streak{max-width:100px}}\n@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Mobile header refinement: keep branding, XP and streak on one balanced row */
+.nav{display:flex;align-items:center;gap:10px;min-height:72px;padding:10px 14px}
+.back{flex:0 0 42px;width:42px;height:42px}
+.brand{flex:1 1 auto;min-width:0;line-height:1.1;white-space:nowrap;font-size:clamp(16px,4.5vw,20px)}
+.brand small{margin-top:4px;font-size:9px;line-height:1.25;letter-spacing:.7px;white-space:normal}
+.xp,.streak{display:flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;white-space:nowrap;line-height:1.15}
+.xp{margin-left:0;padding:9px 11px;font-size:13px}
+.streak{padding:9px 11px;font-size:12px}
+@media(max-width:480px){
+  .nav{gap:7px;padding:9px 10px;min-height:68px}
+  .back{flex-basis:40px;width:40px;height:40px}
+  .brand{font-size:17px}
+  .brand small{font-size:8px;letter-spacing:.55px}
+  .xp{padding:8px 9px;font-size:12px}
+  .streak{padding:8px 9px;font-size:11px;max-width:none}
+}
+@media(max-width:360px){
+  .nav{gap:5px;padding-inline:7px}
+  .back{flex-basis:36px;width:36px;height:36px}
+  .brand{font-size:15px}
+  .brand small{font-size:7px;letter-spacing:.3px}
+  .xp{padding:7px;font-size:11px}
+  .streak{padding:7px;font-size:10px}
+}
+
+</style>
+<link rel="stylesheet" href="physics-duolingo-quiz.css?v=1">
+<style id="field-intensity-white">html:root,body.field-intensity-white{--bg:#fff;--panel:#fff;--card:#fff;--ink:#111;--line:#ddd;background:#fff!important;color:#111}body.field-intensity-white :is(header,.nav,main,.topic-panel,.hero,.card,.quiz,.finish,.tabs,.back,.tile,.formula,.example,.metric,.equation,.stage){background:#fff!important;box-shadow:none!important}body.field-intensity-white main{width:calc(100% - 24px)!important;max-width:720px;margin:12px auto 32px!important;padding:0;min-width:0}body.field-intensity-white main *{box-sizing:border-box}body.field-intensity-white .law-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;padding:0;border:0;margin:0 0 12px}body.field-intensity-white .law-nav a{display:flex!important;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:46px;padding:8px 4px;background:#fff!important;color:#111;border:1px solid #ccc;border-radius:12px;text-decoration:none;font-size:15px;font-weight:800}body.field-intensity-white .law-nav svg{width:20px;height:20px;flex:none}body.field-intensity-white :is(.hero,.card,.quiz,.finish){border:1px solid #ddd;border-radius:10px;padding:16px;margin-bottom:12px;min-width:0}body.field-intensity-white :is(h1,h2,h3,.question,.brand){color:#111}body.field-intensity-white .law-step{font-size:12px;color:#555;margin:0 0 6px}body.field-intensity-white #quiz #options button.option{background:#fff!important;color:#111!important;border:1px solid #ccc!important;box-shadow:none!important;border-radius:9px;width:100%;min-width:0;min-height:54px;white-space:normal;overflow-wrap:anywhere;font-size:16px}body.field-intensity-white #quiz #options button.option .letter{background:#fff!important;border:1px solid #ddd!important;color:#111!important}body.field-intensity-white #quiz #options button.option.selected{background:#eff6ff!important;border-color:#2563eb!important}body.field-intensity-white #quiz #options button.option.correct{background:#ecfdf5!important;border-color:#15803d!important;color:#14532d!important}body.field-intensity-white #quiz #options button.option.wrong{background:#fef2f2!important;border-color:#dc2626!important;color:#991b1b!important}body.field-intensity-white .btn{border-radius:9px;box-shadow:none;max-width:100%}body.field-intensity-white .check{background:#287c13;color:#fff}body.field-intensity-white .continue{background:#1769aa;color:#fff}body.field-intensity-white main input[type=range]{width:100%;max-width:100%;accent-color:#287c13}body.field-intensity-white :is(.grid,.metrics,.stage,.control,.formula,.equation){min-width:0;max-width:100%;overflow-wrap:anywhere}body.field-intensity-white :is(.tile,.metric,.formula,.equation,.example){border:1px solid #ddd;color:#111}@media(max-width:380px){body.field-intensity-white main{width:calc(100% - 16px)!important}body.field-intensity-white :is(.hero,.card,.quiz){padding:12px}body.field-intensity-white .law-nav a{font-size:14px}}body.field-intensity-white :is(.lesson-card,.sim-card){background:#fff!important;border:1px solid #ddd;border-radius:10px;padding:16px;margin:0 0 12px;box-shadow:none!important;min-width:0}body.field-intensity-white :is(.lesson-tile,.lesson-equation,.lesson-example,.sim-result,.sim-stage){background:#fff!important;color:#111;border:1px solid #ddd;max-width:100%;overflow-wrap:anywhere}body.field-intensity-white :is(.lesson-grid,.sim-results,.sim-controls){min-width:0;max-width:100%}body.field-intensity-white .sim-control input{width:100%}</style><style>.field-intensity-white .lesson-card,.field-intensity-white .sim-card{background:#fff;border:1px solid #ddd;border-radius:16px;padding:16px;margin:12px 0;color:#111}.field-intensity-white .sim-card input{width:100%}.field-intensity-white .sim-card svg{width:100%;height:auto}.field-intensity-white .sim-card label{display:block;margin:12px 0}.field-intensity-white .sim-card button{padding:10px 16px;margin:4px;border:1px solid #ccc;border-radius:10px;background:white;color:#111}</style><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script><style>.field-intensity-white .lesson-card svg,.field-intensity-white .sim-card svg{width:100%;height:auto}.field-intensity-white .lesson-card input{width:100%}.field-intensity-white mjx-container{max-width:100%;overflow-x:auto}</style></head>
+<body class="field-intensity-white">
+<header><div class="nav"><a class="back" href="physics-home-fast.html" aria-label="Back to Physics Path">←</a><div class="brand">SkillUp<small>PHYSICS</small></div></div></header>
+<main><nav class="tabs law-nav" aria-label="Topic pages"><a href="physics-gravitational-field-intensity.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8m-8 5 2 2 5-5"/></svg>Practice</a><a href="physics-gravitational-field-intensity-simulator.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 3v6M16 9v6M10 15v6"/></svg>Simulator</a></nav><p class="law-step">2/3</p><h1>Gravitational Field Intensity</h1><article class="lesson-card"><h2>1. Field intensity: force per unit mass</h2><p>A mass creates a gravitational field around it. Field intensity is the gravitational force per unit positive test mass. Its magnitude is independent of the test mass.</p>\[\vec g=\frac{\vec F}{m},\qquad \vec g=-\frac{GM}{r^2}\hat r\]<ul><li>Units: N/kg or m/s².</li><li>Direction: toward the source mass.</li><li>Field strength does not depend on test mass.</li><li>Fields from multiple sources add as vectors.</li><li>Outside a spherical mass, use distance from its centre.</li></ul></article><article class="lesson-card"><h2>2. Predict and explore</h2><svg viewBox="0 0 320 200" role="img" aria-label="Radial gravitational field"><circle cx="160" cy="100" r="32" fill="#cbd5e1" stroke="#475569"/><g stroke="#64748b" stroke-width="1.5" fill="none"><path transform="rotate(0 160 100)" d="M160 15V60m-4 -7 4 7 4 -7"/><path transform="rotate(45 160 100)" d="M160 15V60m-4 -7 4 7 4 -7"/><path transform="rotate(90 160 100)" d="M160 15V60m-4 -7 4 7 4 -7"/><path transform="rotate(135 160 100)" d="M160 15V60m-4 -7 4 7 4 -7"/><path transform="rotate(180 160 100)" d="M160 15V60m-4 -7 4 7 4 -7"/><path transform="rotate(225 160 100)" d="M160 15V60m-4 -7 4 7 4 -7"/><path transform="rotate(270 160 100)" d="M160 15V60m-4 -7 4 7 4 -7"/><path transform="rotate(315 160 100)" d="M160 15V60m-4 -7 4 7 4 -7"/></g><text x="160" y="104" text-anchor="middle" font-size="12">M</text><circle id="probe" cy="100" r="5" fill="#dc2626"/><path id="fieldArrow" stroke="#2563eb" stroke-width="3" fill="none"/><text id="rLabel" x="160" y="190" text-anchor="middle" font-size="12"/></svg><label for="mass">Source mass (10¹² kg): <output id="mv"></output></label><input id="mass" type="range" min="1" max="10" value="5"><label for="radius">Distance from centre (m): <output id="rv"></output></label><input id="radius" type="range" min="10" max="50" value="20"><p>Field strength: <strong id="gval"></strong> N/kg</p><p><button type="button" id="play">Play</button> <button type="button" id="reset">Reset</button></p><svg viewBox="0 0 320 165" role="img" aria-label="Inverse square field graph"><path d="M35 15V140H300" stroke="#64748b" fill="none"/><path id="curve" stroke="#2563eb" stroke-width="2" fill="none"/><circle id="point" r="5" fill="#dc2626"/><text x="165" y="160" text-anchor="middle" font-size="12">Distance 10–50 m</text><text x="40" y="12" font-size="11">g / g at 10 m</text></svg><p>Point-mass model. Diagram and distance sweep are schematic, not a falling trajectory.</p><script>(()=>{const $=id=>document.getElementById(id);let timer=0,dir=1;function draw(){const m=+$("mass").value,r=+$("radius").value,x=195+2*(r-10),len=8+20*(10/r)**2;$("mv").textContent=m;$("rv").textContent=r;$("gval").textContent=(6.67430e-11*m*1e12/r**2).toFixed(4);$("probe").setAttribute("cx",x);$("fieldArrow").setAttribute("d","M"+x+" 115h-"+len+"m6 -4 -6 4 6 4");$("rLabel").textContent="r = "+r+" m; field points inward";$("curve").setAttribute("d",Array.from({length:81},(_,j)=>{const z=10+j/2;return (j?"L":"M")+(35+6.5*(z-10))+" "+(140-120*(10/z)**2)}).join(" "));$("point").setAttribute("cx",35+6.5*(r-10));$("point").setAttribute("cy",140-120*(10/r)**2)}function stop(){clearInterval(timer);timer=0;$("play").textContent="Play"}$("play").onclick=()=>{if(timer){stop();return}$("play").textContent="Pause";timer=setInterval(()=>{let r=+$("radius").value+dir;if(r>=50||r<=10){dir=-dir;r=Math.max(10,Math.min(50,r))}$("radius").value=r;draw()},120)};$("reset").onclick=()=>{stop();$("mass").value=5;$("radius").value=20;dir=1;draw()};["mass","radius"].forEach(id=>$(id).addEventListener("input",draw));draw()})();</script></article><article class="lesson-card"><h2>3. Examples and exam tips</h2><p>For M = 5 × 10¹² kg and r = 20 m:</p>\[g=\frac{6.67430\times10^{-11}(5\times10^{12})}{400}=0.8343\,\mathrm{N/kg}\]<p>Doubling distance reduces field to one quarter. A 2 kg test mass at a point where g = 3 N/kg experiences 6 N toward the source. At the midpoint of two equal point masses the net field is zero, but the gravitational potential is negative.</p><ul><li>Use vector addition, not scalar addition, for fields.</li><li>Distinguish field strength from force and potential.</li><li>Do not apply the exterior point-mass formula inside an extended sphere.</li></ul></article></main><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="central-config.js"></script>
+<script src="central-auth.js"></script>
+<script>(async function(){if(window.SkillUpAuth){await window.SkillUpAuth.requireAuth(location.href);}})();</script>
+<script src="/skillup-eye-shield.js?v=20261013-eye-shield-v1"></script>
+<script src="/shared-nav.js?v=20261125-central-design-system-v2"></script>
+<script>
+/* This quiz intentionally has no floating audio controls. */
+(function(){
+  function removeQuizAudio(){
+    document.querySelectorAll('#skillup-tts-panel,[id^="skillup-tts-"],[aria-label="Text to speech controls"]').forEach(function(el){el.remove();});
+  }
+  removeQuizAudio();
+  new MutationObserver(removeQuizAudio).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+</body>
+</html>

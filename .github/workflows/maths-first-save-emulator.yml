@@ -2,6 +2,17 @@ name: Mathematics first-save emulator
 on:
   pull_request:
     paths:
+      - 'central-auth.js'
+      - 'central-config.js'
+      - 'firestore.rules'
+      - 'shared-nav.js'
+      - 'service-worker.js'
+      - 'maths-*.js'
+      - 'maths-*.css'
+      - 'maths-*-learn.html'
+      - 'maths-*-simulator.html'
+      - 'tests/maths-auth-test-fixture.html'
+      - 'tests/maths-select-regression.cjs'
       - 'tests/maths-first-save-emulator.cjs'
       - '.github/workflows/maths-first-save-emulator.yml'
       - 'maths-progress.js'
@@ -19,6 +30,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -28,6 +41,15 @@ jobs:
           java-version: '21'
       - run: npm install --no-save --package-lock=false firebase@11.10.0 @firebase/rules-unit-testing@4.0.1 firebase-tools@14.12.0 playwright@1.56.1
       - run: npx playwright install --with-deps chromium
+      - name: Select affected topics conservatively
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ -n "$BASE_SHA" ] && [ -n "$HEAD_SHA" ]; then
+            git diff --name-only "$BASE_SHA...$HEAD_SHA" > /tmp/maths-changes
+            node tests/maths-select-regression.cjs /tmp/maths-changes >> "$GITHUB_ENV"
+          fi
       - run: |
           echo '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"port":8080},"auth":{"port":9099}}}' > firebase.maths-test.json
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/maths-server.log 2>&1 &

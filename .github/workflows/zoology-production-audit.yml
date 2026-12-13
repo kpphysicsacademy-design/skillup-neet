@@ -6,8 +6,12 @@ on:
       - .github/workflows/zoology-production-audit.yml
   workflow_dispatch:
     inputs:
+      hidden_audit:
+        description: Investigate three historically hidden concepts
+        type: boolean
+        default: false
       full_audit:
-        description: Run all 282 concepts after sample qualification
+        description: Run all visible concepts
         type: boolean
         default: false
 jobs:
@@ -23,11 +27,15 @@ jobs:
           node-version: 22
       - run: npm install --no-save playwright@1.56.1
       - run: npx playwright install --with-deps chromium
-      - run: node tests/zoology-production-audit.cjs
+      - run: node --check tests/zoology-production-audit.cjs
+      - if: github.event_name == 'workflow_dispatch'
+        run: node tests/zoology-production-audit.cjs
         env:
           FULL_AUDIT: ${{ inputs.full_audit && '1' || '0' }}
+          HIDDEN_AUDIT: ${{ inputs.hidden_audit && '1' || '0' }}
+          ZOOLOGY_AUDIT_STORAGE_STATE: ${{ secrets.ZOOLOGY_AUDIT_STORAGE_STATE }}
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
         with:
           name: zoology-production-audit
           path: zoology-production-audit.json

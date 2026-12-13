@@ -148,7 +148,6 @@ body,.top,.wrap{background:#fff!important;color:#111}.top,.subject,.journey,.hom
 
 </section>
 
-<section class="learning-home" aria-labelledby="welcomeName"><h1 id="welcomeName">Your daily learning</h1><div class="learning-metrics" aria-live="polite"><div>XP<strong id="home-xp">—</strong></div><div>Streak<strong id="home-streak">—</strong></div><div>Daily progress<strong id="home-goal">—</strong></div></div><section class="resume-card"><h2>Continue Learning</h2><p id="home-resume-status">Choose a subject to begin learning.</p><a id="home-resume" href="#subjects">Explore subjects</a></section></section>
 <section class="journey" aria-label="Your Daily Progress Journey"><div class="journey-intro"><span class="journey-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 18l6-6 4 4 8-10m-6 0h6v6"/></svg></span><div><h2>Your Daily Progress Journey</h2><p>Test. Analyse. Correct. Improve.</p></div></div><div class="journey-steps"><a href="take-a-test.html"><span class="step-icon test-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 15h6"/></svg></span><span class="journey-copy"><strong>Today's Test</strong><small>Take your daily assessment.</small></span><span class="journey-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></a><a href="daily-progress.html?view=analysis"><span class="step-icon learn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18M7 16v-4m5 4V7m5 9v-6"/></svg></span><span class="journey-copy"><strong>Analyse Performance</strong><small>Discover strengths and weak subjects.</small></span><span class="journey-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></a><a href="daily-progress.html?view=mistakes"><span class="step-icon practice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5C9 3 5 3 3 5v14c3-2 6-2 9 0 3-2 6-2 9 0V5c-3-2-6-2-9 0v14M15 11l2 2 3-4"/></svg></span><span class="journey-copy"><strong>Correct Mistakes</strong><small>Review your mistakes and correct answers.</small></span><span class="journey-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></a><a href="daily-progress.html?view=progress"><span class="step-icon improve-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 18l6-6 4 4 8-10m-6 0h6v6"/></svg></span><span class="journey-copy"><strong>Daily Track</strong><small>Measure your improvement over time.</small></span><span class="journey-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></a></div></section>
 
 </main>
@@ -159,55 +158,7 @@ body,.top,.wrap{background:#fff!important;color:#111}.top,.subject,.journey,.hom
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script defer src="central-config.js"></script>
 <script defer src="central-auth.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded',async function(){
-  // Keep the public subject directory and #subjects deep link accessible.
-  // Personalize the homepage only when a signed-in session is already available.
-  let generation=0;
-  const auth=window.SkillUpAuth;
-  if(!auth?.auth)return;
-  auth.auth.onAuthStateChanged(async user=>{
-  const ticket=++generation;
-  const current=()=>ticket===generation&&auth.auth.currentUser?.uid===user?.uid;
-  delete document.documentElement.dataset.authenticated;
-  document.getElementById('welcomeName').textContent='Your daily learning';
-  for(const id of ['home-xp','home-streak','home-goal'])document.getElementById(id).textContent='—';
-  document.getElementById('home-resume-status').textContent=user?'Saved learning progress unavailable. Choose a subject.':'Choose a subject to begin learning.';
-  document.getElementById('home-resume').href='#subjects';
-  document.getElementById('home-resume').textContent='Explore subjects';
-  if(!user)return;
-  const session={user};
-  document.documentElement.dataset.authenticated="true";
-  try{const u=session.user;const p=await window.SkillUpAuth.getProfile(u.uid);const name=String((p&& (p.display_name||p.name))||u.displayName||'').trim();if(current()&&name)document.getElementById('welcomeName').textContent='WELCOME, '+name.toUpperCase();}catch(e){}
-  try{
-    if(!current()||typeof auth.getProgress!=='function')return;
-    const routes={Physics:'physics-home.html',Chemistry:'chemistry-home.html',Botany:'botany-home.html',Zoology:'zoology-home.html',Mathematics:'maths-home.html'};
-    const groups=[await auth.getProgress()];
-    if(!current())return;
-    const rows=groups.flat().filter(row=>row.user_id===user.uid&&Object.hasOwn(routes,row.subject)&&row.completed===true&&typeof row.topic==='string'&&row.topic.trim());
-    const latest=new Map();
-    for(const row of rows){
-      const key=JSON.stringify([row.subject,row.topic]);
-      const time=Date.parse(row.updated_at);
-      if(!Number.isFinite(time))continue;
-      if(!latest.has(key)||Date.parse(latest.get(key).updated_at)<time)latest.set(key,row);
-    }
-    const saved=[...latest.values()].sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at));
-    if(saved.length){
-      const row=saved[0];
-      document.getElementById('home-resume-status').textContent='Last completed: '+row.subject+' — '+row.topic;
-      document.getElementById('home-resume').href=routes[row.subject];
-      document.getElementById('home-resume').textContent='Continue '+row.subject;
-      const today=new Date(Date.now()+19800000).toISOString().slice(0,10);
-      const count=saved.filter(r=>new Date(Date.parse(r.updated_at)+19800000).toISOString().slice(0,10)===today).length;
-      document.getElementById('home-goal').textContent=count+' saved today';
-    }else document.getElementById('home-resume-status').textContent='No saved concept completions found. Choose a subject.';
-    // Lifetime XP and streak require complete event history; latest concept snapshots cannot establish them.
-  }catch(e){}
 
-  });
-},{once:true});
-</script>
 
 
 <script>

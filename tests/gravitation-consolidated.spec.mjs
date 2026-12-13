@@ -35,3 +35,23 @@ for(const name of concepts){
  });
  }
 }
+
+for(const name of concepts){
+ const base=slug(name);
+ test(base+' navigation and math rendering',async({page})=>{
+ await page.route('**/central-auth.js',r=>r.fulfill({contentType:'application/javascript',body:'window.SkillUpAuth={requireAuth:async()=>true};'}));
+ for(const suffix of ['','-learn','-simulator']){
+ await page.goto('http://127.0.0.1:8765/'+base+suffix+'.html');
+ for(const other of ['','-learn','-simulator'].filter(x=>x!==suffix))await expect(page.locator('main a[href="'+base+other+'.html"]').first()).toBeVisible();
+ if(suffix==='-learn'){await expect(page.locator('mjx-container').first()).toBeVisible({timeout:20000});}
+ }
+ });
+}
+test('Kepler third law numerical controls',async({page})=>{
+ await page.route('**/central-auth.js',r=>r.fulfill({contentType:'application/javascript',body:'window.SkillUpAuth={requireAuth:async()=>true};'}));
+ await page.goto('http://127.0.0.1:8765/physics-keplers-third-law-simulator.html');
+ await page.locator('#axis').evaluate(el=>{el.value='4';el.dispatchEvent(new Event('input'));});
+ await expect(page.locator('#readout')).toContainText('T = 8.000 years');
+ await page.locator('#period').evaluate(el=>{el.value='27';el.dispatchEvent(new Event('input'));});
+ await expect(page.locator('#readout')).toContainText('a = 9.000 AU');
+});

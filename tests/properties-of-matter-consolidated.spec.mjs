@@ -49,3 +49,29 @@ for(const [name,inputs,selector,expected] of remaining)test(name+' additional nu
  for(const [id,value] of Object.entries(inputs))await page.locator('#'+id).evaluate((el,v)=>{el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}));},value);
  await expect(page.locator(selector)).toContainText(expected);
 });
+
+for(const name of names)for(const width of widths)test(name+' answer states '+width,async({page})=>{
+ await page.setViewportSize({width,height:900});
+ await page.goto(root+'/physics-'+name+'.html',{waitUntil:'domcontentloaded'});
+ const options=page.locator('#options .option'),check=page.locator('#check');
+ await expect(options).toHaveCount(4);
+ await expect(check).toBeDisabled();
+ await expect(page.locator('#options .selected')).toHaveCount(0);
+ await options.first().click();
+ await expect(options.first()).toHaveClass(/selected/);
+ await expect(check).toBeEnabled();
+ await check.click();
+ const correct=page.locator('#options .correct');
+ await expect(correct).toHaveCount(1);
+ const index=await correct.evaluate(el=>Array.from(el.parentElement.children).indexOf(el));
+ await page.reload({waitUntil:'domcontentloaded'});
+ await options.nth((index+1)%4).click();
+ await check.click();
+ await expect(options.nth((index+1)%4)).toHaveClass(/wrong/);
+ await expect(options.nth(index)).toHaveClass(/correct/);
+ await page.reload({waitUntil:'domcontentloaded'});
+ await options.nth(index).click();
+ await check.click();
+ await expect(options.nth(index)).toHaveClass(/correct/);
+ await expect(page.locator('#options .wrong')).toHaveCount(0);
+});

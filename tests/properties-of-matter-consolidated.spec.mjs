@@ -1,5 +1,8 @@
 import {test,expect} from '@playwright/test';
 const names=["elasticity","plasticity","stress","strain","youngs-modulus","bulk-modulus","shear-modulus","poissons-ratio","hookes-law","elastic-limit","stress-strain-curve","elastic-potential-energy","pressure","pascals-law","buoyant-force","archimedes-principle","streamline-flow","equation-of-continuity","bernoulli-theorem","viscosity"];
+test.describe.configure({mode:'parallel'});
+test.use({trace:'retain-on-failure',screenshot:'only-on-failure'});
+test.beforeEach(async({page})=>{await page.route('**/central-auth.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.SkillUpAuth={requireAuth:async()=>true};'}));});
 const widths=[320,360,390,768,1440];
 const root=process.env.UNIT8_BASE_URL||'http://127.0.0.1:8765';
 for(const name of names)for(const width of widths)for(const mode of ['practice','learn','sim'])test(name+' '+width+' '+mode,async({page})=>{

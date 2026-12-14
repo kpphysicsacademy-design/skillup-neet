@@ -1,0 +1,116 @@
+name: Thermal Properties authenticated qualification
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/thermal-properties-auth.yml']
+  workflow_dispatch:
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm install --no-save --package-lock=false firebase@11.10.0 firebase-tools@14.12.0 playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"port":8080},"auth":{"port":9099}}}' > firebase.physics-test.json
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/physics-server.log 2>&1 &
+          cat > physics-auth-test.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          const path=require('node:path');
+          (async()=>{
+            const browser=await chromium.launch();
+            try{
+              const ctx=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'});
+              await ctx.route('**/firebasejs/10.12.2/*',r=>r.fulfill({path:path.join(process.cwd(),'node_modules/firebase',r.request().url().split('/').pop()),contentType:'application/javascript'}));
+              await ctx.route('**/central-config.js*',r=>r.fulfill({contentType:'application/javascript',body:"window.SKILLUP_FIREBASE_CONFIG={apiKey:'demo-key',authDomain:'demo-skillup-physics.firebaseapp.com',projectId:'demo-skillup-physics'};firebase.initializeApp(window.SKILLUP_FIREBASE_CONFIG);firebase.auth().useEmulator('http://127.0.0.1:9099');firebase.firestore().useEmulator('127.0.0.1',8080);"}));
+              await ctx.route(u=>['identitytoolkit.googleapis.com','securetoken.googleapis.com','firestore.googleapis.com'].includes(u.hostname),r=>r.abort());
+              await ctx.route(u=>u.hostname==='127.0.0.1'&&u.port==='9099',async r=>{const response=await r.fetch({maxRedirects:0});await r.fulfill({response,headers:{...response.headers(),'access-control-allow-origin':'http://127.0.0.1:8765','access-control-allow-methods':'GET, POST, OPTIONS','access-control-allow-headers':r.request().headers()['access-control-request-headers']||'content-type, authorization'}});});
+              const page=await ctx.newPage(),base='http://127.0.0.1:8765/',fixture=base+'tests/maths-auth-test-fixture.html',topic=base+'physics-physical-quantities',pass='SyntheticPass123!';
+              const login=async(email,create)=>{await page.goto(fixture);await page.waitForFunction(()=>window.SkillUpAuth?.auth);return page.evaluate(async({email,create,pass})=>{const a=SkillUpAuth.auth;await a.signOut();const r=await (create?a.createUserWithEmailAndPassword(email,pass):a.signInWithEmailAndPassword(email,pass));return r.user.uid;},{email,create,pass});};
+              const a=await login('physics-a@example.test',true);
+              const url=base+'physics-temperature.html';
+              const key=uid=>'skillup-physics-temperature-pages-v2:'+encodeURIComponent(uid);
+              const read=uid=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'{}'),key(uid));
+              await page.goto(url);await page.waitForFunction(uid=>window.SkillUpAuth?.auth?.currentUser?.uid===uid,a);
+              await page.locator('#elasticNav [data-page="learn"]').click();
+              await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'{}').learn===true,key(a));
+              await page.locator('#elasticNav [data-page="sim"]').click();
+              assert.equal((await read(a)).sim,false);
+              await page.locator('#elasticForce').evaluate(el=>{el.value='30';el.dispatchEvent(new Event('input',{bubbles:true}));});
+              await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'{}').sim===true,key(a));
+              await page.reload();await page.waitForFunction(uid=>window.SkillUpAuth?.auth?.currentUser?.uid===uid,a);
+              assert.deepEqual(await read(a),{learn:true,sim:true,practice:false});
+              const b=await login('physics-b@example.test',true);assert.notEqual(a,b);
+              await page.goto(url);await page.waitForFunction(uid=>window.SkillUpAuth?.auth?.currentUser?.uid===uid,b);
+              assert.deepEqual(await read(b),{});
+              await page.locator('#elasticNav [data-page="learn"]').click();
+              await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'{}').learn===true,key(b));
+              assert.equal((await read(b)).sim,false);
+              assert.deepEqual(await read(a),{learn:true,sim:true,practice:false});
+              await login('physics-a@example.test',false);await page.goto(url);
+              await page.waitForFunction(uid=>window.SkillUpAuth?.auth?.currentUser?.uid===uid,a);
+              assert.deepEqual(await read(a),{learn:true,sim:true,practice:false});
+              console.log('PASS Temperature UID-scoped local completion and refresh recovery');
+              assert.equal((await read(a)).practice,false);
+              for(let i=0;i<30;i++){
+                await page.locator('#options .option').first().click();
+                await page.locator('#check').click();
+                assert.equal((await read(a)).practice,false);
+                await page.locator('#continue').click();
+              }
+              await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'{}').practice===true,key(a));
+              await page.reload();
+              await page.waitForFunction(uid=>window.SkillUpAuth?.auth?.currentUser?.uid===uid,a);
+              assert.deepEqual(await read(a),{learn:true,sim:true,practice:true});
+              assert.equal((await read(b)).practice,false);
+              console.log('PASS Temperature full practice completion and owner isolation');
+              for(const slug of 'thermal-equilibrium zeroth-law heat specific-heat-capacity molar-heat-capacity calorimetry latent-heat change-of-state thermal-expansion linear-expansion area-expansion volume-expansion anomalous-expansion-of-water conduction convection radiation newtons-law-of-cooling heat-transfer'.split(' ')){
+                const k=uid=>'skillup-physics-'+slug+'-pages-v2:'+encodeURIComponent(uid);
+                await page.goto(base+'physics-'+slug+'.html');
+                await page.waitForFunction(uid=>window.SkillUpAuth?.auth?.currentUser?.uid===uid,a);
+                await page.locator('#elasticNav [data-page="learn"]').click();
+                await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)||'{}').learn===true,k(a));
+                await page.locator('#elasticNav [data-page="sim"]').click();
+                await page.locator('#elasticSim input').first().evaluate(el=>el.dispatchEvent(new Event('input',{bubbles:true})));
+                await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)||'{}').sim===true,k(a));
+                await page.reload();
+                await page.waitForFunction(uid=>window.SkillUpAuth?.auth?.currentUser?.uid===uid,a);
+                assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'{}'),k(a)),{learn:true,sim:true,practice:false});
+                assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'{}'),k(b)),{});
+                console.log('PASS completion recovery '+slug);
+              }
+            for(const slug of 'temperature thermal-equilibrium zeroth-law heat specific-heat-capacity molar-heat-capacity calorimetry latent-heat change-of-state thermal-expansion linear-expansion area-expansion volume-expansion anomalous-expansion-of-water conduction convection radiation newtons-law-of-cooling heat-transfer'.split(' ')){
+                await page.goto(base+'physics-'+slug+'.html');
+                await page.waitForFunction(uid=>window.SkillUpAuth?.auth?.currentUser?.uid===uid,a);
+                const key='skillup-physics-'+slug+'-quiz-v2:'+encodeURIComponent(a);
+                const doc=a+'_physics_'+slug.replace(/-/g,'_')+'_practice';
+                await page.waitForTimeout(1500);
+                if(await page.locator('#retry').isVisible())await page.locator('#retry').click();
+                await page.locator('#options .option').first().click();
+                await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'{}').chosen===0,key);
+                await page.locator('#check').click();
+                await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'{}').locked===true,key);
+                const state=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+                await page.waitForFunction(async({doc,state})=>{const s=await SkillUpAuth.db.collection('skillup_progress').doc(doc).get({source:'server'});return s.exists&&s.data().quiz_state?.updatedAt===state.updatedAt;},{doc,state});
+                await page.evaluate(k=>localStorage.removeItem(k),key);
+                await page.reload();
+                await page.waitForFunction(()=>document.querySelector('#feedback').classList.contains('show'));
+                assert.equal(await page.locator('#xp').textContent(),String(state.score*10));
+                assert.equal(await page.locator('#streak').textContent(),String(state.streak));
+                assert.equal(await page.locator('#progressText').textContent(),'Question '+(state.index+1)+' of '+state.ids.length);
+                await page.locator('#check').evaluate(el=>el.click());
+                assert.equal(await page.locator('#xp').textContent(),String(state.score*10));
+                console.log('PASS cloud locked answer recovery '+slug);
+              }
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          npx firebase emulators:exec --only firestore,auth --project demo-skillup-physics --config firebase.physics-test.json 'node physics-auth-test.cjs'

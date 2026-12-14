@@ -28,3 +28,24 @@ for(const [name,a,b,expected] of cases)test(name+' numerical baseline and reset'
  await page.locator('#strainReset').click();
  expect(parseFloat(await page.locator('#strainResult').innerText())).toBeCloseTo(expected,3);
 });
+
+const remaining=[
+ ['elasticity',{elasticForce:6,elasticK:100},'#elasticRead','6.00 cm'],
+ ['plasticity',{elasticForce:6,elasticK:2},'#elasticRead','4.0%'],
+ ['stress',{stressF:200,stressA:2},'#elasticRead','10,00,000 Pa'],
+ ['strain',{strainL:2,strainX:4},'#strainResult','0.002'],
+ ['youngs-modulus',{youngF:100,youngY:200},'#elasticRead','1.000 mm'],
+ ['bulk-modulus',{strainL:4,strainX:2},'#strainResult','0.2%'],
+ ['shear-modulus',{strainL:4,strainX:20},'#strainResult','0.0002'],
+ ['poissons-ratio',{strainL:0.4,strainX:0.3},'#strainResult','-0.12%'],
+ ['hookes-law',{strainL:20,strainX:200},'#strainResult','10 cm'],
+ ['elastic-limit',{strainL:15},'#limitResidual','5 cm'],
+ ['stress-strain-curve',{strainL:15},'#strainResult','500 MPa'],
+ ['elastic-potential-energy',{strainL:20,strainX:200},'#strainResult','4 J']
+];
+for(const [name,inputs,selector,expected] of remaining)test(name+' additional numerical',async({page})=>{
+ await page.goto(root+'/physics-'+name+'.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#elasticNav [data-page="sim"]').click();
+ for(const [id,value] of Object.entries(inputs))await page.locator('#'+id).evaluate((el,v)=>{el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}));},value);
+ await expect(page.locator(selector)).toContainText(expected);
+});

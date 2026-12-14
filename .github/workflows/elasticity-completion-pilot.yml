@@ -70,6 +70,21 @@ jobs:
               assert.deepEqual(await read(a),{learn:true,sim:true,practice:true});
               assert.equal((await read(b)).practice,false);
               console.log('PASS Elasticity full practice completion and owner isolation');
+              for(const slug of 'plasticity stress strain youngs-modulus bulk-modulus shear-modulus poissons-ratio hookes-law elastic-limit stress-strain-curve elastic-potential-energy pressure pascals-law buoyant-force archimedes-principle streamline-flow equation-of-continuity bernoulli-theorem viscosity'.split(' ')){
+                const k=uid=>'skillup-physics-'+slug+'-pages-v2:'+encodeURIComponent(uid);
+                await page.goto(base+'physics-'+slug+'.html');
+                await page.waitForFunction(uid=>window.SkillUpAuth?.auth?.currentUser?.uid===uid,a);
+                await page.locator('#elasticNav [data-page="learn"]').click();
+                await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)||'{}').learn===true,k(a));
+                await page.locator('#elasticNav [data-page="sim"]').click();
+                await page.locator('#elasticSim input').first().evaluate(el=>el.dispatchEvent(new Event('input',{bubbles:true})));
+                await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)||'{}').sim===true,k(a));
+                await page.reload();
+                await page.waitForFunction(uid=>window.SkillUpAuth?.auth?.currentUser?.uid===uid,a);
+                assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'{}'),k(a)),{learn:true,sim:true,practice:false});
+                assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'{}'),k(b)),{});
+                console.log('PASS completion recovery '+slug);
+              }
             }finally{await browser.close();}
           })().catch(e=>{console.error(e);process.exitCode=1});
           JS

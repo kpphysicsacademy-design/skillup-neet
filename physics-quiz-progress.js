@@ -2,6 +2,8 @@
 (function(root){
  function mount({auth,db,concept,storage,valid,apply,snapshot,onReady,onSwitch}){
   let owner=null,epoch=0,ready=false,queue=Promise.resolve(),initialized=false;
+  document.documentElement.dataset.physicsQuizReady='false';
+  const options=document.getElementById('options');if(options)options.inert=true;
   const key=uid=>'skillup-physics-'+concept+'-quiz-v2:'+encodeURIComponent(uid);
   const ref=uid=>db?.collection('skillup_progress').doc(uid+'_physics_'+concept.replace(/-/g,'_')+'_practice');
   function save(){
@@ -27,7 +29,7 @@
    if(token!==epoch||auth.currentUser?.uid!==uid)return;
    const state=valid(remote)&&(!valid(local)||remote.updatedAt>local.updatedAt)?remote:local;
    if(valid(state))apply(state);
-   ready=true;onReady();
+   ready=true;if(options)options.inert=false;document.documentElement.dataset.physicsQuizReady='true';onReady();
    if(valid(state)&&state===local&&(!valid(remote)||local.updatedAt>remote.updatedAt))save();
   });
   return {save,isReady:()=>ready};

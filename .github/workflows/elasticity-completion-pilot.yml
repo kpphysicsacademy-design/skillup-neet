@@ -57,6 +57,19 @@ jobs:
               await page.waitForFunction(uid=>window.SkillUpAuth?.auth?.currentUser?.uid===uid,a);
               assert.deepEqual(await read(a),{learn:true,sim:true,practice:false});
               console.log('PASS Elasticity UID-scoped local completion and refresh recovery');
+              assert.equal((await read(a)).practice,false);
+              for(let i=0;i<30;i++){
+                await page.locator('#options .option').first().click();
+                await page.locator('#check').click();
+                assert.equal((await read(a)).practice,false);
+                await page.locator('#continue').click();
+              }
+              await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'{}').practice===true,key(a));
+              await page.reload();
+              await page.waitForFunction(uid=>window.SkillUpAuth?.auth?.currentUser?.uid===uid,a);
+              assert.deepEqual(await read(a),{learn:true,sim:true,practice:true});
+              assert.equal((await read(b)).practice,false);
+              console.log('PASS Elasticity full practice completion and owner isolation');
             }finally{await browser.close();}
           })().catch(e=>{console.error(e);process.exitCode=1});
           JS

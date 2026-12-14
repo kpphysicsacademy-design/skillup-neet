@@ -85,6 +85,29 @@ jobs:
                 assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'{}'),k(b)),{});
                 console.log('PASS completion recovery '+slug);
               }
+            for(const slug of 'elasticity plasticity stress strain youngs-modulus bulk-modulus shear-modulus poissons-ratio hookes-law elastic-limit stress-strain-curve elastic-potential-energy pressure pascals-law buoyant-force archimedes-principle streamline-flow equation-of-continuity bernoulli-theorem viscosity'.split(' ')){
+                await page.goto(base+'physics-'+slug+'.html');
+                await page.waitForFunction(uid=>window.SkillUpAuth?.auth?.currentUser?.uid===uid,a);
+                const key='skillup-physics-'+slug+'-quiz-v2:'+encodeURIComponent(a);
+                const doc=a+'_physics_'+slug.replace(/-/g,'_')+'_practice';
+                await page.waitForTimeout(1500);
+                if(await page.locator('#retry').isVisible())await page.locator('#retry').click();
+                await page.locator('#options .option').first().click();
+                await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'{}').chosen===0,key);
+                await page.locator('#check').click();
+                await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'{}').locked===true,key);
+                const state=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+                await page.waitForFunction(async({doc,state})=>{const s=await SkillUpAuth.db.collection('skillup_progress').doc(doc).get({source:'server'});return s.exists&&s.data().quiz_state?.updatedAt===state.updatedAt;},{doc,state});
+                await page.evaluate(k=>localStorage.removeItem(k),key);
+                await page.reload();
+                await page.waitForFunction(()=>document.querySelector('#feedback').classList.contains('show'));
+                assert.equal(await page.locator('#xp').textContent(),String(state.score*10));
+                assert.equal(await page.locator('#streak').textContent(),String(state.streak));
+                assert.equal(await page.locator('#progressText').textContent(),'Question '+(state.index+1)+' of '+state.ids.length);
+                await page.locator('#check').evaluate(el=>el.click());
+                assert.equal(await page.locator('#xp').textContent(),String(state.score*10));
+                console.log('PASS cloud locked answer recovery '+slug);
+              }
             }finally{await browser.close();}
           })().catch(e=>{console.error(e);process.exitCode=1});
           JS

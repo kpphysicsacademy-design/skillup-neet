@@ -58,7 +58,7 @@ h1{margin:0 0 6px;font-size:clamp(24px,5vw,32px);line-height:1.2;color:#174a78}.
 
 
 </style>
-<link rel="stylesheet" href="physics-duolingo-quiz.css?v=1">
+
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
@@ -151,7 +151,10 @@ window.addEventListener('load',()=>{
 <script src="central-auth.js"></script>
 <script>(async function(){if(window.SkillUpAuth){await window.SkillUpAuth.requireAuth(location.href);}})();</script>
 <script src="/skillup-eye-shield.js?v=20261013-eye-shield-v1"></script>
-<script src="/shared-nav.js?v=20261125-central-design-system-v2"></script>
+<script>/* Local monochrome module: retain PWA support without shared theme injection. */
+if(!document.querySelector('link[rel="manifest"]')){const link=document.createElement("link");link.rel="manifest";link.href="/manifest.webmanifest";document.head.appendChild(link);}
+if("serviceWorker" in navigator && location.protocol==="https:")navigator.serviceWorker.register("/service-worker.js",{scope:"/"}).catch(()=>{});
+</script>
 <script>
 /* This quiz intentionally has no floating audio controls. */
 (function(){
@@ -180,5 +183,20 @@ h1,h2,.brand,.back,.xp,.streak,.tag,.score,.letter,.qmeta,.muted{color:#111!impo
 .review-item p{color:#111!important}
 #moduleNav button{min-width:0;min-height:48px;font-weight:650}
 #energyResults span{min-width:0}
+html,body,body header,body header .nav,body main,body .hero,body .quiz,body .finish{background:#fff!important;color:#111!important;box-shadow:none!important}
+body .hero h1,body .hero>p,body .hero .tags{display:none!important}
+body .hero{padding:14px!important;margin:12px 0!important}
+body .hero .progress-row{margin:0 0 8px!important;color:#111!important}
+body .hero .track{background:#eee!important}
+body .hero .fill{background:#222!important}
+body header .back,body header .xp,body header .streak{background:#fff!important;color:#111!important;border:1px solid #ccc!important;box-shadow:none!important}
+body #options button.option{background:#fff!important;border:1px solid #ccc!important;color:#111!important;box-shadow:none!important}
+body #options button.option.selected{background:#eee!important;border:2px solid #333!important}
+body #options button.option.correct{background:#eee!important;border:2px solid #111!important;opacity:1!important}
+body #options button.option.wrong{background:#f5f5f5!important;border:2px dashed #555!important;opacity:1!important}
+body #options .letter{background:#fff!important;color:#111!important}
+body .question,body .brand small{color:#111!important}
+body .actions .btn{background:#222!important;color:#fff!important;box-shadow:none!important}
+
 </style><script src="physics-page-completion.js?v=unit8-pilot"></script><script src="physics-quiz-progress.js?v=unit8-cloud-v1"></script><script>(function(){const auth=window.SkillUpAuth?.auth;if(!auth||!window.PhysicsPageCompletion)return;const completion=PhysicsPageCompletion.mount({concept:'kinetic-energy-of-gas-molecules',combined:true,auth,storage:localStorage,reload:()=>location.reload()});const main=document.querySelector('main'),sim=document.getElementById('simPanel'),slot=document.getElementById('finishSlot');new MutationObserver(()=>{if(main.dataset.energyPage==='Learn')completion.complete('learn')}).observe(main,{attributes:true,attributeFilter:['data-energy-page']});for(const event of ['input','change'])sim.addEventListener(event,()=>{if(main.dataset.energyPage==='Simulator')completion.complete('sim')});new MutationObserver(()=>{if(slot.querySelector('.finish'))completion.complete('practice')}).observe(slot,{childList:true});})();</script></body>
 </html>

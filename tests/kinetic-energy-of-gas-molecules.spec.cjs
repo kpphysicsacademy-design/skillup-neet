@@ -28,3 +28,13 @@ for(const width of [320,360,390,768,1440])test('four answer states and MathJax '
  await page.locator('#options button').nth((bank[1].a+1)%4).click();await page.locator('#check').click();await expect(page.locator('.option.wrong')).toHaveCount(1);await expect(page.locator('.option.correct')).toHaveCount(1);await expect(page.locator('#xp')).toHaveText('10');
  await page.locator('#moduleNav button').filter({hasText:'Learn'}).click();await expect(page.locator('#learnPanel mjx-container').first()).toBeVisible({timeout:30000});
 });
+
+for(const width of [320,360,390,768,1440])test('white surface regression '+width,async({page})=>{
+ await page.setViewportSize({width,height:900});
+ await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+ await page.route('**/central-auth.js',r=>r.fulfill({contentType:'application/javascript',body:'window.SkillUpAuth={requireAuth:async()=>{},auth:{currentUser:{uid:"white-test"},onAuthStateChanged(cb){queueMicrotask(()=>cb(this.currentUser))}}}'}));
+ await page.goto('http://127.0.0.1:8000/physics-kinetic-energy-of-gas-molecules.html');
+ for(const selector of ['body','header','.nav','.hero','.quiz','.back','.xp','.streak','#options button.option']){const el=page.locator(selector).first();await expect(el).toBeVisible();await expect(el).toHaveCSS('background-color','rgb(255, 255, 255)');}
+ await expect(page.locator('.hero .track')).toHaveCSS('background-color','rgb(238, 238, 238)');
+ await page.locator('#options button').first().click();await expect(page.locator('.option.selected')).toHaveCSS('background-color','rgb(238, 238, 238)');
+});

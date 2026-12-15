@@ -14,3 +14,17 @@ for(const width of [320,360,390,768,1440])test('kinetic energy '+width,async({pa
  await page.locator('#energyReset').click();await expect(page.locator('#energyT')).toHaveValue('300');await expect(page.locator('#energyM')).toHaveValue('28');
  await page.locator('#moduleNav button').filter({hasText:'Practice'}).click();await layout();await expect(page.locator('.option.correct')).toHaveCount(1);
 });
+const fs=require('node:fs');
+const bank=JSON.parse(fs.readFileSync('physics-kinetic-energy-of-gas-molecules.html','utf8').match(/const questions\s*=\s*(\[[\s\S]*?\]);/)[1]);
+for(const width of [320,360,390,768,1440])test('four answer states and MathJax '+width,async({page})=>{
+ await page.setViewportSize({width,height:900});
+ await page.route('**/*',r=>{const h=new URL(r.request().url()).hostname;return ['127.0.0.1','cdn.jsdelivr.net'].includes(h)?r.continue():r.abort()});
+ await page.route('**/central-auth.js',r=>r.fulfill({contentType:'application/javascript',body:'window.SkillUpAuth={requireAuth:async()=>{},auth:{currentUser:{uid:"states"},onAuthStateChanged(cb){queueMicrotask(()=>cb(this.currentUser))}}}'}));
+ await page.goto('http://127.0.0.1:8000/physics-kinetic-energy-of-gas-molecules.html');
+ await expect(page.locator('html')).toHaveAttribute('data-physics-quiz-ready','true');
+ await expect(page.locator('.option.selected,.option.correct,.option.wrong')).toHaveCount(0);
+ await page.locator('#options button').nth(bank[0].a).click();await expect(page.locator('.option.selected')).toHaveCount(1);
+ await page.locator('#check').click();await expect(page.locator('.option.correct')).toHaveCount(1);await expect(page.locator('#xp')).toHaveText('10');await page.locator('#continue').click();
+ await page.locator('#options button').nth((bank[1].a+1)%4).click();await page.locator('#check').click();await expect(page.locator('.option.wrong')).toHaveCount(1);await expect(page.locator('.option.correct')).toHaveCount(1);await expect(page.locator('#xp')).toHaveText('10');
+ await page.locator('#moduleNav button').filter({hasText:'Learn'}).click();await expect(page.locator('#learnPanel mjx-container').first()).toBeVisible({timeout:30000});
+});

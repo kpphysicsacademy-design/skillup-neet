@@ -1,0 +1,17 @@
+name: Unit 13 Waves qualification
+on:
+  pull_request:
+    paths: ['physics-*.html','tests/waves-unit13.spec.cjs','.github/workflows/waves-unit13.yml']
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save @playwright/test@1.51.1 mathjax-full@3.2.2
+      - run: npx playwright install --with-deps chromium
+      - run: python3 -m http.server 8000 > /tmp/waves-server.log 2>&1 &
+      - run: npx playwright test tests/waves-unit13.spec.cjs --workers=4

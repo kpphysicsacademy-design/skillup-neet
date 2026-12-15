@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 const fs=require('node:fs');
-const bank=JSON.parse(fs.readFileSync('physics-kinetic-energy-of-gas-molecules.html','utf8').match(/const questions\s*=\s*(\[[\s\S]*?\])\s*const originalQuestions/)[1]);
+const bank=JSON.parse(fs.readFileSync('physics-kinetic-energy-of-gas-molecules.html','utf8').match(/const questions\s*=\s*(\[[\s\S]*?\])\s*;?\s*const originalQuestions/)[1]);
 test('authenticated cloud recovery, isolation and complete practice',async({browser})=>{
  test.setTimeout(120000);
  const context=await browser.newContext();

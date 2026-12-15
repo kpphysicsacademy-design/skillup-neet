@@ -30,7 +30,7 @@ test('authenticated cloud recovery, isolation and complete practice',async({brow
  await expect.poll(async()=> (await cloud())?.index).toBe(30);
  await expect.poll(()=>page.evaluate(uid=>JSON.parse(localStorage.getItem('skillup-physics-most-probable-speed-pages-v2:'+encodeURIComponent(uid)))?.practice,uid)).toBe(true);
  await page.reload();await ready();await expect(page.locator('#finishSlot .score')).toHaveText('30 / 30');await expect(page.locator('#xp')).toHaveText('300');
- await page.evaluate(()=>SkillUpAuth.auth.signOut());await page.waitForLoadState('load');await page.reload();await page.evaluate(()=>SkillUpAuth.auth.signInAnonymously());await page.reload();await ready();
+ await Promise.all([page.waitForEvent('framenavigated',{predicate:f=>f===page.mainFrame()}),page.evaluate(()=>{void SkillUpAuth.auth.signOut()})]);await page.waitForLoadState('load');await page.waitForFunction(()=>window.SkillUpAuth && !SkillUpAuth.auth.currentUser);await Promise.all([page.waitForEvent('framenavigated',{predicate:f=>f===page.mainFrame()}),page.evaluate(()=>{void SkillUpAuth.auth.signInAnonymously()})]);await page.waitForLoadState('load');await ready();
  expect(await page.evaluate(()=>SkillUpAuth.auth.currentUser.uid)).not.toBe(uid);await expect(page.locator('#xp')).toHaveText('0');await expect(page.locator('#progressText')).toHaveText('Question 1 of 30');
  expect(await page.evaluate(async id=>{try{await SkillUpAuth.db.collection('skillup_progress').doc(id).get({source:'server'});return 'allowed'}catch(e){return e.code}},doc)).toBe('permission-denied');
  await context.close();

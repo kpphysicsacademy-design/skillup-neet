@@ -14,7 +14,7 @@ test(slug+' authenticated cloud recovery, isolation and complete practice',async
  return route.abort();
  });
  const page=await context.newPage(),url='http://127.0.0.1:8000/physics-'+slug+'.html';
- await page.goto(url);await page.evaluate(()=>SkillUpAuth.auth.signInAnonymously());await page.reload();
+ await page.goto(url);await page.waitForFunction(()=>window.SkillUpAuth && !SkillUpAuth.auth.currentUser);await Promise.all([page.waitForEvent('framenavigated',{predicate:f=>f===page.mainFrame()}),page.evaluate(()=>{void SkillUpAuth.auth.signInAnonymously()})]);await page.waitForLoadState('load');await page.waitForFunction(()=>window.SkillUpAuth?.auth.currentUser);
  const ready=()=>expect(page.locator('html')).toHaveAttribute('data-physics-quiz-ready','true');await ready();
  const uid=await page.evaluate(()=>SkillUpAuth.auth.currentUser.uid);
  const doc=uid+'_physics_'+slug.replace(/-/g,'_')+'_practice';

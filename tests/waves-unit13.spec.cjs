@@ -6,7 +6,7 @@ for(const n of names)for(const width of [320,360,390,768,1440])for(const online 
  expect(bank.length).toBe(['nodes','antinodes'].includes(n)?15:30);
  await page.setViewportSize({width,height:900});
  await page.route('**/*',r=>{const h=new URL(r.request().url()).hostname;return h==='127.0.0.1'||(online&&h==='cdn.jsdelivr.net')?r.continue():r.abort()});
- if(online)await page.route('https://cdn.jsdelivr.net/npm/mathjax@3/es5/**',r=>{const p=new URL(r.request().url()).pathname.split('/es5/')[1];return r.fulfill({path:'node_modules/mathjax-full/es5/'+p});});
+ if(online)await page.route('https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/**',r=>{const p=new URL(r.request().url()).pathname.split('/es5/')[1];return r.fulfill({path:'node_modules/mathjax-full/es5/'+p});});
  await page.route('**/central-auth.js',r=>r.fulfill({contentType:'application/javascript',body:'window.SkillUpAuth={requireAuth:async()=>{},auth:{currentUser:{uid:"unit12-test"},onAuthStateChanged(cb){queueMicrotask(()=>cb(this.currentUser))}}}'}));
  await page.goto('http://127.0.0.1:8000/'+path); await expect(page.locator('html')).toHaveAttribute('data-physics-quiz-ready','true');
  async function layout(){const b=page.locator('#moduleNav button');await expect(b).toHaveCount(2);await expect(b.locator('svg')).toHaveCount(2);const a=await b.nth(0).boundingBox(),c=await b.nth(1).boundingBox();expect(Math.abs(a.width-c.width)).toBeLessThan(2);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();}
@@ -14,7 +14,7 @@ for(const n of names)for(const width of [320,360,390,768,1440])for(const online 
  await expect(page.locator('.option.selected,.option.correct,.option.wrong')).toHaveCount(0);
  await page.locator('#options button').nth(bank[0].a).click();await expect(page.locator('.option.selected')).toHaveCount(1);await page.locator('#check').click();await expect(page.locator('.option.correct')).toHaveCount(1);await page.locator('#continue').click();
  await page.locator('#options button').nth((bank[1].a+1)%4).click();await page.locator('#check').click();await expect(page.locator('.option.wrong')).toHaveCount(1);
- if(online)await page.waitForFunction(()=>typeof window.MathJax?.tex2chtmlPromise==='function');
+ if(online)await page.waitForFunction(()=>window.MathJax?.version==='3.2.2'&&typeof window.MathJax?.tex2chtmlPromise==='function');
  await page.locator('#moduleNav button').filter({hasText:'Learn'}).click();await layout();await expect(page.locator('#moduleTitle')).toContainText('2/3');
  const formulas=page.locator('#learnPanel [data-tex]');expect(await formulas.count()).toBeGreaterThan(0);
  for(const f of await formulas.all()){if(online)await expect(f.locator('mjx-container')).toBeVisible({timeout:30000});else await expect(f.locator('.formula-fallback')).toBeVisible();}

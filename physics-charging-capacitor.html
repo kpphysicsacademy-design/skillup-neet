@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="SkillUp Physics: Charging a Capacitor concept quiz with 30 MCQs, explanations and end-of-quiz wrong-answer review.">
-<title>SkillUp Physics | Charging a Capacitor — Duolingo-Style Concept Quiz</title>
+<meta name="description" content="RC capacitor charging, time constant and interactive exponential graph.">
+<title>SkillUp | Charging Capacitor — Easy Quiz</title>
 <style>
+
 :root{--green:#58cc02;--green-dark:#46a302;--blue:#1cb0f6;--ink:#243447;--muted:#64748b;--line:#dce6ef;--bg:#f3f9ff;--red:#ff4b4b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
@@ -28,12 +29,7 @@ h1{margin:0 0 6px;font-size:clamp(24px,5vw,32px);line-height:1.2;color:#174a78}.
 .actions{display:flex;gap:10px;margin-top:16px}.btn{flex:1;min-height:48px;border:0;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:900;cursor:pointer}.check{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}.continue{display:none;background:var(--blue);color:#fff;box-shadow:0 4px 0 #1596d0}.continue.show{display:block}.btn:disabled{opacity:.45;cursor:not-allowed}
 .finish{text-align:center;padding:26px 18px}.trophy{font-size:58px}.score{font-size:42px;font-weight:950;color:#174a78}.finish h2{margin:6px 0 10px}.finish .btn{margin-top:16px;max-width:260px;background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}
 @media(max-width:480px){main{padding:12px 10px 34px}.hero,.quiz,.finish{padding:15px;border-radius:18px}.option{font-size:14px;padding:11px}.question{font-size:21px}}
-.streak{background:#fff0e8;border:1px solid #ffd4bd;border-radius:99px;padding:7px 10px;font-size:12px;font-weight:900;color:#b94a17;white-space:nowrap}
-.option:focus-visible,.btn:focus-visible,.back:focus-visible{outline:3px solid #1cb0f6;outline-offset:3px}
-.option{min-height:56px;line-height:1.4}
-.feedback{font-weight:650}
-@media(max-width:480px){.nav{gap:7px}.xp,.streak{padding:6px 8px;font-size:11px}.streak{max-width:100px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.streak{background:#fff0e8;border:1px solid #ffd4bd;border-radius:99px;padding:7px 10px;font-size:12px;font-weight:900;color:#b94a17;white-space:nowrap}\n.option:focus-visible,.btn:focus-visible,.back:focus-visible{outline:3px solid #1cb0f6;outline-offset:3px}\n.option{min-height:56px;line-height:1.4}\n.feedback{font-weight:650}\n@media(max-width:480px){.nav{gap:7px}.xp,.streak{padding:6px 8px;font-size:11px}.streak{max-width:100px}}\n@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Mobile header refinement: keep branding, XP and streak on one balanced row */
 .nav{display:flex;align-items:center;gap:10px;min-height:72px;padding:10px 14px}
@@ -60,29 +56,26 @@ h1{margin:0 0 6px;font-size:clamp(24px,5vw,32px);line-height:1.2;color:#174a78}.
   .streak{padding:7px;font-size:10px}
 }
 
-.formula-card{display:none}@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+
 </style>
-<link rel="stylesheet" href="physics-duolingo-quiz.css?v=1">
+
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
 <body>
-<header><div class="nav"><a class="back" href="physics-home-fast.html" aria-label="Back to Physics Path">←</a><div class="brand">SkillUp<small>PHYSICS • EASY MODE</small></div><div class="xp">⭐ <span id="xp">0</span> XP</div><div class="streak" aria-live="polite">🔥 <span id="streak">0</span> streak</div></div></header>
-<main>
-<section class="hero"><h1>⚡ Charging a Capacitor</h1><p class="muted">Practise the meaning, units and dimensions of capacitance, isolated conductors, capacitor combinations, dielectrics, charge and stored energy.</p><div class="tags"><span class="tag">🌱 Easy Mode</span><span class="tag">🧠 30 questions</span><span class="tag">✨ Short explanations</span></div><div class="progress-row"><span id="progressText">Question 1 of 30</span><span id="percent">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></section>
+<header><div class="nav"><a class="back" href="physics-home-fast.html" aria-label="Back to Physics Path">←</a><div class="brand">SkillUp<small>PHYSICS</small></div><div class="xp">⭐ <span id="xp">0</span> XP</div><div class="streak" aria-live="polite">🔥 <span id="streak">0</span> streak</div></div></header>
+<main><h1 id="moduleTitle">Charging Capacitor · Practice</h1><nav id="moduleNav" aria-label="Learning modules"></nav><section id="learnPanel" hidden><article class="study"><h2>1. Charging an RC circuit</h2><p>An initially uncharged capacitor charges through a resistor connected to a constant voltage source V₀.</p><p class="ecFormula"><span class="ecMath" data-tex="V_0=IR+\frac{Q}{C}"><span class="ecFallback">V₀ = IR + Q/C</span></span></p><svg viewBox="0 0 320 140" role="img" aria-label="Series battery resistor capacitor circuit"><path d="M45 60V25H110L120 15L130 35L140 15L150 35L160 15L170 25H270V60M270 75V115H45V75" stroke="#666" stroke-width="2" fill="none"/><path d="M25 60H65M35 75H55M250 60H290M250 75H290" stroke="#3978b5" stroke-width="3"/><text x="140" y="12" text-anchor="middle">R</text><text x="12" y="70">V₀</text><text x="295" y="70">C</text></svg></article><article class="study"><h2>2. Charging equations</h2><p>Using I = dQ/dt and Q(0) = 0, solving the circuit equation gives:</p><p class="ecFormula"><span class="ecMath" data-tex="Q=CV_0(1-e^{-t/(RC)})"><span class="ecFallback">Q = CV₀(1 − exp(−t/RC))</span></span></p><p class="ecFormula"><span class="ecMath" data-tex="V_C=V_0(1-e^{-t/(RC)})"><span class="ecFallback">Vc = V₀(1 − exp(−t/RC))</span></span></p><p class="ecFormula"><span class="ecMath" data-tex="I=\frac{V_0}{R}e^{-t/(RC)}"><span class="ecFallback">I = (V₀/R) exp(−t/RC)</span></span></p></article><article class="study"><h2>3. Time constant</h2><p class="ecFormula"><span class="ecMath" data-tex="\tau=RC"><span class="ecFallback">τ = RC</span></span></p><p>At one time constant the capacitor reaches 63.2% of its final voltage. At five time constants it reaches about 99.3%.</p><p>Example: R = 10 kΩ, C = 100 µF gives τ = 1 s.</p></article></section><section id="simPanel" hidden><article class="study"><h2>RC charging laboratory</h2><label>Resistance (kΩ)<input id="ecA" type="range" min="1" max="20" value="10"></label><label>Capacitance (µF)<input id="ecR" type="range" min="10" max="200" step="10" value="100"></label><label>Supply voltage (V)<input id="ecV" type="range" min="1" max="12" value="6"></label><label>Elapsed time (multiples of τ)<input id="ecT" type="range" min="0" max="5" step="0.1" value="1"></label><svg viewBox="0 0 320 190" role="img" aria-label="Exponential capacitor voltage charging graph"><path d="M45 20V150H290" stroke="#666" fill="none"/><path d="M45 25H280" stroke="#999" stroke-dasharray="4 4"/><path id="ecCurve" stroke="#3978b5" stroke-width="2.5" fill="none"/><path id="ecGuide" stroke="#527c65" stroke-dasharray="3 3" fill="none"/><circle id="ecDot" r="4" fill="#527c65"/><text id="ecKind" x="40" y="15" font-size="11"/><text x="45" y="165" font-size="11">0</text><text x="270" y="165" font-size="11">5τ</text><text x="160" y="183" text-anchor="middle" font-size="11">Time</text></svg><div class="ecFormula"><strong>Step-by-step derivation</strong><p id="ecQuant"></p><p id="ecDerive"></p><p id="ecIntermediate"></p><p id="ecFinal" aria-live="polite"></p><p id="ecDetail"></p></div><button id="ecReset" type="button">Reset</button></article></section>
+<section class="hero"><div class="progress-row"><span id="progressText">Question 1 of 30</span><span id="percent">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></section>
 <section class="quiz" id="quiz"><div class="qmeta" id="qmeta">QUESTION 1</div><h2 class="question" id="question"></h2><div class="options" id="options"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="actions"><button class="btn check" id="check" disabled>Check answer</button><button class="btn continue" id="continue">Continue →</button></div></section>
 <div id="finishSlot"></div>
 </main>
 <script>
 (function(){
 'use strict';
-let index=0, chosen=null, locked=false, score=0, streak=0;
 const questions = [{"q":"An initially uncharged capacitor is connected to an ideal DC battery through a resistor. At the instant the switch is closed, the capacitor voltage is…","o":["Zero","Equal to the battery voltage","Half the battery voltage","Infinite"],"a":0,"e":"A capacitor’s voltage cannot change instantaneously; an initially uncharged capacitor starts with zero voltage."},{"q":"The time constant of a series RC charging circuit is…","o":["R/C","RC","1/RC","R + C"],"a":1,"e":"The time constant is τ = RC, with R in ohms and C in farads."},{"q":"For a capacitor charging from a DC source V, the charge at time t is…","o":["CV e^(−t/RC)","CV[1 − e^(−t/RC)]","CV[1 + e^(−t/RC)]","CVt/RC for all t"],"a":1,"e":"The charging law is q(t) = CV[1 − e^(−t/RC)]."},{"q":"The charging current in a series RC circuit is…","o":["I₀e^(−t/RC)","I₀[1 − e^(−t/RC)]","Constant at I₀","Zero for all t"],"a":0,"e":"Current decays exponentially: i(t) = (V/R)e^(−t/RC)."},{"q":"Immediately after connecting an initially uncharged capacitor, the current is…","o":["Zero","V/R","V/C","Infinite"],"a":1,"e":"At t = 0 the capacitor voltage is zero, so the resistor initially has the full battery voltage and I₀ = V/R."},{"q":"After a very long time connected to an ideal DC source, the capacitor current approaches…","o":["V/R","V/C","Zero","Infinity"],"a":2,"e":"As the capacitor voltage approaches the battery voltage, the resistor voltage and current approach zero."},{"q":"After one time constant τ, the capacitor has reached approximately what fraction of its final charge?","o":["37%","50%","63%","90%"],"a":2,"e":"q(τ) = Qfinal(1 − e⁻¹) ≈ 0.632 Qfinal."},{"q":"After one time constant τ, the charging current is approximately what fraction of its initial value?","o":["63%","37%","50%","10%"],"a":1,"e":"i(τ) = I₀e⁻¹ ≈ 0.368 I₀."},{"q":"After three time constants, a charging capacitor reaches approximately…","o":["37% of final charge","63% of final charge","95% of final charge","100% exactly"],"a":2,"e":"1 − e⁻³ ≈ 0.950, so about 95% of the final charge is reached."},{"q":"After five time constants, the capacitor is approximately…","o":["63% charged","86% charged","99.3% charged","50% charged"],"a":2,"e":"1 − e⁻⁵ ≈ 0.993, or about 99.3%."},{"q":"A 2 μF capacitor charges through a 3 MΩ resistor. The time constant is…","o":["0.67 s","2 s","6 s","6 μs"],"a":2,"e":"τ = RC = (3 × 10⁶)(2 × 10⁻⁶) = 6 s."},{"q":"A 4 μF capacitor is connected through a 250 kΩ resistor. Its time constant is…","o":["0.1 s","1 s","10 s","100 s"],"a":1,"e":"τ = 250 × 10³ × 4 × 10⁻⁶ = 1 s."},{"q":"A 10 μF capacitor charges from a 12 V battery. Its final charge is…","o":["0.83 μC","12 μC","120 μC","1,200 μC"],"a":2,"e":"U = ½CV² = ½ × 5 × 10⁻⁶ × 20² = 1.0 × 10⁻³ J = 1 mJ."},{"q":"A 5 μF capacitor charges from 20 V through a resistor. The final stored energy is…","o":["0.1 mJ","0.5 mJ","1 mJ","2 mJ"],"a":1,"e":"U = ½CV² = ½(5 × 10⁻⁶)(20²) = 1.0 × 10⁻³ J? This equals 1 mJ."},{"q":"For the previous energy formula, U = ½CV², with C = 5 μF and V = 20 V, the correct energy is…","o":["0.1 mJ","0.5 mJ","1.0 mJ","2.0 mJ"],"a":2,"e":"U = 0.5 × 5 × 10⁻⁶ × 400 = 1 × 10⁻³ J = 1 mJ."},{"q":"If the resistance in a charging RC circuit is doubled while C is unchanged, the time constant…","o":["Halves","Doubles","Stays the same","Becomes four times"],"a":1,"e":"Because τ = RC, doubling R doubles τ."},{"q":"If the capacitance is halved while resistance stays constant, the time constant…","o":["Doubles","Halves","Stays the same","Becomes zero"],"a":1,"e":"τ is directly proportional to C, so halving C halves τ."},{"q":"For an ideal battery of emf V, the final voltage across a fully charged capacitor is…","o":["Zero","V/2","V","Greater than V"],"a":2,"e":"At steady state, the capacitor voltage equals the source voltage."},{"q":"During charging, the voltage across the resistor is…","o":["Initially zero and then rises","Initially V and then falls to zero","Constant at V/2","Always zero"],"a":1,"e":"Initially the resistor has the full source voltage; as capacitor voltage rises, resistor voltage falls."},{"q":"During charging, the sum of resistor and capacitor voltages equals…","o":["Zero at all times","The battery emf","Twice the battery emf","The capacitor charge"],"a":1,"e":"Kirchhoff’s loop rule gives V = V_R + V_C."},{"q":"At time t = τ, the capacitor voltage is approximately…","o":["0.37V","0.50V","0.63V","0.95V"],"a":2,"e":"V_C = V(1 − e⁻¹) ≈ 0.632V."},{"q":"At time t = τ, the resistor voltage is approximately…","o":["0.37V","0.63V","V","Zero exactly"],"a":0,"e":"V_R = Ve⁻¹ ≈ 0.368V."},{"q":"The SI unit of the RC time constant is…","o":["Ampere","Volt","Second","Farad per second"],"a":2,"e":"Resistance multiplied by capacitance has units Ω·F = s."},{"q":"A capacitor’s charge approaches its final value during charging in a…","o":["Linear increase","Exponential increase","Sinusoidal oscillation","Step change at t = 0"],"a":1,"e":"The charging process follows an exponential approach to the final charge."},{"q":"The charging current decreases because…","o":["The resistance increases continuously","The capacitor voltage increasingly opposes the battery emf","The capacitance becomes zero","The battery emf grows"],"a":1,"e":"As capacitor voltage rises, the voltage across the resistor and hence the current decrease."},{"q":"If R = 1 kΩ and C = 1 mF, the time constant is…","o":["0.001 s","0.1 s","1 s","1000 s"],"a":2,"e":"τ = 1000 Ω × 0.001 F = 1 s."},{"q":"If a charging circuit has τ = 4 s, how long is one time constant?","o":["0.25 s","2 s","4 s","16 s"],"a":2,"e":"The time constant is the product RC and here equals 4 seconds."},{"q":"For q(t) = Qfinal(1 − e^(−t/RC)), the charge at t = 0 is…","o":["Qfinal","Qfinal/e","Zero","Half of Qfinal"],"a":2,"e":"Substituting t = 0 gives q = Qfinal(1 − 1) = 0."},{"q":"For q(t) = Qfinal(1 − e^(−t/RC)), the charge as t approaches infinity is…","o":["Zero","Qfinal","Qfinal/e","Infinite"],"a":1,"e":"As t → ∞, e^(−t/RC) → 0, so q → Qfinal = CV."},{"q":"Which change makes a capacitor charge more slowly, assuming an ideal source?","o":["Decrease R","Decrease C","Increase R","Decrease both R and C"],"a":2,"e":"Increasing R increases τ = RC, so charging takes longer."}];
 const originalQuestions=questions.slice();
-let wrongAttempts=[];
+let index=0,score=0,streak=0,chosen=null,locked=false,wrongAttempts=[],progress=null,restoring=false;
 const $=id=>document.getElementById(id);
-function typesetMath(){if(window.MathJax?.typesetPromise){window.MathJax.typesetPromise([$('question'),$('options'),$('feedback')].filter(Boolean)).catch(()=>{});}}
-window.addEventListener('load',typesetMath);
 function render(){
  chosen=null;locked=false;
  const item=questions[index];
@@ -99,44 +92,57 @@ function render(){
    const b=document.createElement('button');b.type='button';b.className='option';
    const letter=document.createElement('span');letter.className='letter';letter.textContent=String.fromCharCode(65+j);
    const label=document.createElement('span');label.textContent=text;b.append(letter,label);
-   b.addEventListener('click',()=>{if(locked)return;chosen=j;document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;});
+   b.addEventListener('click',()=>{if(locked||(progress&&!progress.isReady()&&!restoring))return;chosen=j;document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;if(!restoring)progress?.save();});
    $('options').appendChild(b);
  });
- typesetMath();
+ if(window.MathJax?.typesetPromise) MathJax.typesetPromise([$('question'),$('options')]).catch(()=>{});
 }
 $('check').addEventListener('click',()=>{
- if(chosen===null||locked)return;locked=true;const item=questions[index],buttons=[...document.querySelectorAll('.option')];
+ if(chosen===null||locked||(progress&&!progress.isReady()&&!restoring))return;locked=true;const item=questions[index],buttons=[...document.querySelectorAll('.option')];
  buttons.forEach((b,j)=>{b.disabled=true;if(j===item.a)b.classList.add('correct');});
  const f=$('feedback');
- if(chosen===item.a){score++;streak++;$('xp').textContent=score*10;$('streak').textContent=streak;f.className='feedback show good';f.textContent='✨ Correct! '+item.e; if(window.MathJax?.typesetPromise) MathJax.typesetPromise([f]).catch(()=>{});}
- else{streak=0;$('streak').textContent=streak;buttons[chosen].classList.add('wrong');wrongAttempts.push({q:item.q,chosen:item.o[chosen],answer:item.o[item.a],explanation:item.e});f.className='feedback show bad';f.textContent='Not quite. '+item.e+' Correct answer: '+item.o[item.a]+'.'; if(window.MathJax?.typesetPromise) MathJax.typesetPromise([f]).catch(()=>{});}
- $('check').style.display='none';$('continue').className='btn continue show';
+ if(chosen===item.a){score++;streak++;$('xp').textContent=score*10;$('streak').textContent=streak;f.className='feedback show good';f.textContent='✨ Correct! '+item.e;}
+ else{streak=0;$('streak').textContent=streak;buttons[chosen].classList.add('wrong');wrongAttempts.push({q:item.q,chosen:item.o[chosen],answer:item.o[item.a],explanation:item.e});f.className='feedback show bad';f.textContent='Not quite. '+item.e+' Correct answer: '+item.o[item.a]+'.';}
+ $('check').style.display='none';$('continue').className='btn continue show';if(window.MathJax?.typesetPromise) MathJax.typesetPromise([f]).catch(()=>{});if(!restoring)progress?.save();
 });
 $('continue').addEventListener('click',()=>{
- if(!locked)return;index++;
- if(index<questions.length){render();window.scrollTo({top:0,behavior:'smooth'});return;}
+ if(!locked||(progress&&!progress.isReady()&&!restoring))return;index++;
+ if(index<questions.length){render();progress?.save();window.scrollTo({top:0,behavior:'smooth'});return;}
  $('quiz').style.display='none';$('fill').style.width='100%';$('progressText').textContent='Quiz complete';$('percent').textContent='100%';
  const pct=Math.round(score/questions.length*100);
  const card=document.createElement('section');card.className='finish';
- card.innerHTML='<div class="trophy">🏆</div><h2>Charging a Capacitor Complete!</h2><div class="score">'+score+' / '+questions.length+'</div><p class="muted">'+pct+'% correct • '+(score*10)+' XP earned</p><div id="wrongReview" style="text-align:left;margin-top:18px"></div><button class="btn" id="retryWrong" style="display:'+(wrongAttempts.length?'inline-block':'none')+'">↻ Retry wrong answers ('+wrongAttempts.length+')</button><br><button class="btn" id="retry" style="margin-top:12px">Practice all questions again</button>';
+ card.innerHTML='<div class="trophy">🏆</div><h2>Charging Capacitor Complete!</h2><div class="score">'+score+' / '+questions.length+'</div><p class="muted">'+pct+'% correct • '+(score*10)+' XP earned</p><div id="wrongReview" style="text-align:left;margin-top:18px"></div><button class="btn" id="retryWrong" style="display:'+(wrongAttempts.length?'inline-block':'none')+'">↻ Retry wrong answers ('+wrongAttempts.length+')</button><br><button class="btn" id="retry" style="margin-top:12px">Practice all questions again</button>';
  const review=card.querySelector('#wrongReview');
  if(wrongAttempts.length){
    review.innerHTML='<h3>🧠 Review your mistakes</h3>';
    wrongAttempts.forEach((w,n)=>{const item=document.createElement('article');item.style.cssText='padding:12px;margin:10px 0;border:2px solid #dce6ef;border-radius:14px;background:#fff';const q=document.createElement('p');q.style.fontWeight='800';q.textContent=(n+1)+'. '+w.q;const yours=document.createElement('p');yours.textContent='Your answer: '+w.chosen;yours.style.color='#a12b30';const correct=document.createElement('p');correct.textContent='Correct answer: '+w.answer;correct.style.color='#245b12';const why=document.createElement('p');why.textContent=w.explanation;why.className='muted';item.append(q,yours,correct,why);review.appendChild(item);});
-   if(window.MathJax?.typesetPromise) window.MathJax.typesetPromise([review]).catch(()=>{});
  }else{review.innerHTML='<p>🌟 Perfect score! No wrong answers to review.</p>';}
- $('finishSlot').replaceChildren(card);
+ $('finishSlot').replaceChildren(card);if(!restoring)progress?.save();
  function resetQuiz(onlyWrong){
    if(onlyWrong && wrongAttempts.length){
      const wrongQs=wrongAttempts.map(w=>originalQuestions.find(q=>q.q===w.q)).filter(Boolean);
      questions.splice(0,questions.length,...wrongQs);
    } else { questions.splice(0,questions.length,...originalQuestions); }
-   index=0;score=0;streak=0;wrongAttempts=[];$('xp').textContent='0';$('streak').textContent='0';$('quiz').style.display='block';$('finishSlot').replaceChildren();render();window.scrollTo({top:0,behavior:'smooth'});
+   index=0;score=0;streak=0;wrongAttempts=[];$('xp').textContent='0';$('streak').textContent='0';$('quiz').style.display='block';$('finishSlot').replaceChildren();render();progress?.save();window.scrollTo({top:0,behavior:'smooth'});
  }
  $('retry').addEventListener('click',()=>resetQuiz(false));
  $('retryWrong').addEventListener('click',()=>resetQuiz(true));
 });
 render();
+window.addEventListener('pageshow',()=>{if(index<questions.length&&!$('options').children.length)render();});
+window.addEventListener('load',()=>{
+ const auth=window.SkillUpAuth?.auth;if(!auth||!window.PhysicsQuizProgress)return;
+ const snapshot=()=>({v:2,index,score,streak,chosen,locked,wrongAttempts,ids:questions.map(q=>originalQuestions.indexOf(q))});
+ const valid=s=>s?.v===2&&Number.isFinite(s.updatedAt)&&Array.isArray(s.ids)&&s.ids.length>0&&s.ids.length<=originalQuestions.length&&new Set(s.ids).size===s.ids.length&&s.ids.every(i=>Number.isInteger(i)&&i>=0&&i<originalQuestions.length)&&Number.isInteger(s.index)&&s.index>=0&&s.index<=s.ids.length&&Number.isInteger(s.score)&&s.score>=0&&s.score<=s.ids.length&&Number.isInteger(s.streak)&&s.streak>=0&&s.streak<=s.score&&(s.chosen===null||[0,1,2,3].includes(s.chosen))&&typeof s.locked==='boolean'&&(!s.locked||s.chosen!==null)&&Array.isArray(s.wrongAttempts);
+ function apply(s){restoring=true;try{
+ questions.splice(0,questions.length,...s.ids.map(i=>originalQuestions[i]));
+ index=Math.min(s.index,questions.length-1);score=s.score;streak=s.streak;wrongAttempts=s.wrongAttempts;render();
+ if(s.chosen!==null){$('options').children[s.chosen].click();if(s.locked){const item=questions[index];locked=true;[...$('options').children].forEach((b,j)=>{b.disabled=true;if(j===item.a)b.classList.add('correct');});if(chosen!==item.a)$('options').children[chosen].classList.add('wrong');$('feedback').className='feedback show '+(chosen===item.a?'good':'bad');$('feedback').textContent=(chosen===item.a?'Correct! ':'Not quite. ')+item.e+(chosen===item.a?'':' Correct answer: '+item.o[item.a]+'.');$('check').style.display='none';$('continue').className='btn continue show';}}
+ $('xp').textContent=score*10;$('streak').textContent=streak;
+ if(s.index===questions.length){locked=true;$('continue').click();}else if(s.locked&&window.MathJax?.typesetPromise){MathJax.typesetPromise([$('feedback')]).catch(()=>{});}
+ }finally{restoring=false;}}
+ progress=PhysicsQuizProgress.mount({auth,db:window.SkillUpAuth.db,concept:'charging-capacitor',storage:localStorage,valid,apply,snapshot,onReady:()=>{},onSwitch:()=>location.reload()});
+});
 })();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -145,8 +151,11 @@ render();
 <script src="central-config.js"></script>
 <script src="central-auth.js"></script>
 <script>(async function(){if(window.SkillUpAuth){await window.SkillUpAuth.requireAuth(location.href);}})();</script>
-<script src="/skillup-eye-shield.js?v=20261026-eye-shield-v1"></script>
-<script src="/shared-nav.js?v=20261125-central-design-system-v2"></script>
+<script src="/skillup-eye-shield.js?v=20261013-eye-shield-v1"></script>
+<script>/* Local monochrome module: retain PWA support without shared theme injection. */
+if(!document.querySelector('link[rel="manifest"]')){const link=document.createElement("link");link.rel="manifest";link.href="/manifest.webmanifest";document.head.appendChild(link);}
+if("serviceWorker" in navigator && location.protocol==="https:")navigator.serviceWorker.register("/service-worker.js",{scope:"/"}).catch(()=>{});
+</script>
 <script>
 /* This quiz intentionally has no floating audio controls. */
 (function(){
@@ -157,5 +166,64 @@ render();
   new MutationObserver(removeQuizAudio).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
-</body>
+<style>body,header,main,.hero,.quiz,.finish{background:#fff!important;color:#111!important}main{width:min(100% - 24px,720px);margin:12px auto;padding:0 0 24px}main [hidden]{display:none!important}#moduleTitle{font-size:clamp(18px,5vw,22px);line-height:1.3;color:#111}#moduleNav,#energyResults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}#moduleNav button,#energyReset,#energyM{background:#fff;color:#111;border:1px solid #ccc;border-radius:12px;min-height:44px;width:100%;font:inherit;padding:8px}.study{border:1px solid #ddd;border-radius:16px;padding:14px;margin:12px 0}.study h2{font-size:19px}.study p{line-height:1.55}.study svg,.study input{width:100%}.study input{accent-color:#333}.study label{display:block;font-weight:650}.formula,#energyResults span{background:#f4f5f6;padding:10px;border-radius:10px;overflow-wrap:anywhere}#energyResults strong{display:block;font-size:16px}</style><script>(function(){const q=id=>document.getElementById(id);function show(page){document.querySelector('main').dataset.energyPage=page;q('moduleTitle').textContent='Charging Capacitor · '+page+' '+({Practice:'1/3',Learn:'2/3',Simulator:'3/3'}[page]);document.querySelector('.hero').hidden=q('quiz').hidden=q('finishSlot').hidden=page!=='Practice';q('learnPanel').hidden=page!=='Learn';q('simPanel').hidden=page!=='Simulator';q('moduleNav').replaceChildren();for(const name of ['Practice','Learn','Simulator'].filter(n=>n!==page)){const b=document.createElement('button');b.type='button';const icons={Practice:'<path d="M5 4h14v16H5zM8 9l2 2 4-4M8 15h8"/>',Learn:'<path d="M12 6C8 3 4 4 3 5v14c3-2 6-2 9 0 3-2 6-2 9 0V5c-3-2-6-2-9 1v13"/>',Simulator:'<path d="M9 3h6M10 3v7L4 19q0 2 2 2h12q2 0 2-2l-6-9V3M7 15h10"/>'};b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg><span>'+name+'</span>';b.dataset.module=name;b.onclick=()=>show(name);q('moduleNav').append(b)}window.scrollTo(0,0)}function draw(){const R=+q('ecA').value,C=+q('ecR').value,V=+q('ecV').value,n=+q('ecT').value,tau=R*C*.001,t=n*tau,vc=V*(1-Math.exp(-n)),I=V/R*Math.exp(-n),Q=C*vc,x=45+235*n/5,y=150-125*vc/V;q('ecCurve').setAttribute('d',Array.from({length:101},(_,i)=>(i?'L':'M')+(45+235*i/100)+' '+(150-125*(1-Math.exp(-5*i/100)))).join(' '));q('ecDot').setAttribute('cx',x);q('ecDot').setAttribute('cy',y);q('ecGuide').setAttribute('d','M'+x+' 150V'+y+'H45');q('ecKind').textContent='V₀ = '+V+' V';q('ecQuant').textContent='1. τ = RC = '+tau.toFixed(3)+' s; t = '+t.toFixed(3)+' s';q('ecDerive').textContent='2. Vc = V₀(1 − exp(−t/τ))';q('ecIntermediate').textContent='3. Vc = '+V+' × (1 − exp(−'+n+'))';q('ecFinal').textContent='4. Vc = '+vc.toFixed(4)+' V; Q = '+Q.toFixed(3)+' µC';q('ecDetail').textContent='Charging current = '+I.toFixed(4)+' mA; charged = '+(100*vc/V).toFixed(2)+'%'}for(const id of ['ecA','ecR','ecV','ecT'])q(id).addEventListener('input',draw);q('ecReset').onclick=()=>{q('ecA').value=10;q('ecR').value=100;q('ecV').value=6;q('ecT').value=1;draw()};show('Practice');draw()})();</script><style id="kinetic-energy-monochrome">
+:root{--green:#222;--green-dark:#111;--blue:#333;--ink:#111;--muted:#555;--line:#ddd;--bg:#fff;--red:#555}
+body,header,main,.hero,.quiz,.finish,.study{background:#fff!important;color:#111!important}
+.hero,.quiz,.finish{border:1px solid #ddd!important;box-shadow:none!important}
+h1,h2,.brand,.back,.xp,.streak,.tag,.score,.letter,.qmeta,.muted{color:#111!important}
+.back,.xp,.streak,.tag,.track,.letter{background:#f5f5f5!important;border-color:#ddd!important}
+.option{background:#fff!important;color:#111!important;border-color:#ccc!important}
+.option.selected{background:#eee!important;border-color:#333!important}
+.option.correct{background:#e9e9e9!important;border-color:#111!important}
+.option.correct .letter::after{content:"✓"}
+.option.wrong{background:#f5f5f5!important;border:2px dashed #555!important}
+.option.wrong .letter::after{content:"×"}
+.feedback.good,.feedback.bad{background:#f5f5f5!important;border:1px solid #555!important;color:#111!important}
+.check,.continue,.finish .btn{background:#222!important;color:#fff!important;box-shadow:none!important}
+.option:focus-visible,.btn:focus-visible,.back:focus-visible,#moduleNav button:focus-visible{outline:2px solid #111!important;outline-offset:3px}
+.review-item p{color:#111!important}
+#moduleNav button{min-width:0;min-height:48px;font-weight:650}
+#energyResults span{min-width:0}
+html,body,body header,body header .nav,body main,body .hero,body .quiz,body .finish{background:#fff!important;color:#111!important;box-shadow:none!important}
+body .hero h1,body .hero>p,body .hero .tags{display:none!important}
+body .hero{padding:14px!important;margin:12px 0!important}
+body .hero .progress-row{margin:0 0 8px!important;color:#111!important}
+body .hero .track{background:#eee!important}
+body .hero .fill{background:#222!important}
+body header .back,body header .xp,body header .streak{background:#fff!important;color:#111!important;border:1px solid #ccc!important;box-shadow:none!important}
+body #options button.option{background:#fff!important;border:1px solid #ccc!important;color:#111!important;box-shadow:none!important}
+body #options button.option.selected{background:#eee!important;border:2px solid #333!important}
+body #options button.option.correct{background:#eee!important;border:2px solid #111!important;opacity:1!important}
+body #options button.option.wrong{background:#f5f5f5!important;border:2px dashed #555!important;opacity:1!important}
+body #options .letter{background:#fff!important;color:#111!important}
+body .question,body .brand small{color:#111!important}
+body .actions .btn{background:#222!important;color:#fff!important;box-shadow:none!important}
+
+</style><script src="physics-page-completion.js?v=unit8-pilot"></script><script src="physics-quiz-progress.js?v=unit8-cloud-v1"></script><script>(function(){const auth=window.SkillUpAuth?.auth;if(!auth||!window.PhysicsPageCompletion)return;const completion=PhysicsPageCompletion.mount({concept:'charging-capacitor',combined:true,auth,storage:localStorage,reload:()=>location.reload()});const main=document.querySelector('main'),sim=document.getElementById('simPanel'),slot=document.getElementById('finishSlot');new MutationObserver(()=>{if(main.dataset.energyPage==='Learn')completion.complete('learn')}).observe(main,{attributes:true,attributeFilter:['data-energy-page']});for(const event of ['input','change'])sim.addEventListener(event,()=>{if(main.dataset.energyPage==='Simulator')completion.complete('sim')});new MutationObserver(()=>{if(slot.querySelector('.finish'))completion.complete('practice')}).observe(slot,{childList:true});})();</script><style id="energy-subtle-accents">
+body .hero .fill{background:#647e9c!important}
+body #options button.option.selected{background:#eef4fa!important;border-color:#647e9c!important}
+body #options button.option.correct{background:#edf7ef!important;border-color:#53835e!important}
+body #options button.option.wrong{background:#fff1f0!important;border-color:#b76a65!important}
+body .feedback.good{background:#edf7ef!important;border-color:#53835e!important}
+body .feedback.bad{background:#fff1f0!important;border-color:#b76a65!important}
+body #moduleNav button:first-child{border-color:#a5b8ce!important}
+body #moduleNav button:last-child{border-color:#b5a8ce!important}
+</style><style id="boltzmann-pastel-refinement">
+#learnPanel .study:nth-child(1) .formula{background:#eef4fa;color:#182c40}
+#learnPanel .study:nth-child(2) .formula{background:#f3f0fa;color:#29223c}
+#learnPanel .study:nth-child(3){border-left:3px solid #a6c6af}
+#energyResults span:nth-child(odd){background:#eef4fa}
+#energyResults span:nth-child(even){background:#edf7ef}
+#energyT{accent-color:#647e9c}
+#moduleNav button:first-child{background:#f7faff}
+#moduleNav button:last-child{background:#faf8fd}
+</style><style id="boltzmann-option-refinement">
+body #options button.option{min-height:56px;border-radius:12px;font-weight:600}
+body #options button.option.selected:not(.correct):not(.wrong){background:#eef4fa!important;border:2px solid #647e9c!important}
+body #options button.option.correct{background:#edf7ef!important;border:2px solid #53835e!important}
+body #options button.option.wrong{background:#fff1f0!important;border:2px solid #b76a65!important}
+body #options .option.selected .letter{background:#dce8f4!important}
+body #options .option.correct .letter{background:#d8eddd!important}
+body #options .option.wrong .letter{background:#f8dedd!important}
+</style><style>#moduleNav button{display:flex;align-items:center;justify-content:center;gap:8px}#moduleNav svg{width:24px;height:24px;flex:none}#moduleNav [data-module=Practice] svg{color:#42835c}#moduleNav [data-module=Learn] svg{color:#427db5}#moduleNav [data-module=Simulator] svg{color:#8664ae}.formula{color:#17212b!important;visibility:visible!important;font-weight:650}#energyDerivation p{padding:12px;background:#f5f8fc;border-radius:10px;overflow-wrap:anywhere;line-height:1.6}#energyDerivation h3{font-size:17px}</style><style id="monochrome-module-navigation">#moduleNav button[data-module]{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;background:#fff!important;color:#111!important;border:1px solid #ccc!important;min-width:0}#moduleNav button[data-module] svg{color:#111!important;stroke:currentColor;width:22px;height:22px;flex:0 0 22px}#moduleNav button[data-module] span{white-space:nowrap}@media(max-width:360px){#moduleNav button[data-module]{gap:5px;padding:6px;font-size:14px}#moduleNav button[data-module] svg{width:19px;height:19px;flex-basis:19px}}</style><style>body .hero{display:none!important}body #options button.option{border-color:#222!important}#moduleNav button[data-module]{border-color:#222!important}.ecFormula{background:#f4f6f8;padding:12px;border-radius:10px;overflow-wrap:anywhere}.ecFallback{display:inline!important;visibility:visible!important;color:#111!important}.ecMath mjx-container{max-width:100%;overflow-x:auto}#ecReset{width:100%;min-height:48px;border:1px solid #222;background:white;border-radius:12px}#simPanel label{margin:12px 0}#ecIntermediate,#ecFinal{background:white;padding:10px;border-radius:8px}</style><script>(function(){async function render(){if(!window.MathJax?.tex2chtmlPromise)return;for(const el of document.querySelectorAll('.ecMath')){if(el.closest('[hidden]')||el.dataset.busy||el.querySelector('mjx-container'))continue;el.dataset.busy='1';try{await MathJax.startup.promise;const node=await MathJax.tex2chtmlPromise(el.dataset.tex,{display:true});if(!node.querySelector('mjx-merror,[data-mjx-error]')&&!/Missing close brace|Undefined control sequence/i.test(node.textContent)){el.append(node);if(node.getBoundingClientRect().height>0)el.classList.add('math-ok')}}catch(e){}finally{delete el.dataset.busy}}}window.addEventListener('load',render);new MutationObserver(render).observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['hidden']});})();</script><style>html body,html body header,html body .nav{background:#fff!important}.ecFormula{overflow-x:auto;max-width:100%}.ecMath mjx-container{display:block!important;max-width:100%;overflow-x:auto;margin:8px 0!important}.ecFallback{display:block!important;color:#111!important}</style><style>.ecMath mjx-merror,.ecMath [data-mjx-error]{display:none!important}.ecMath.math-ok .ecFallback{display:block!important}.ecFraction{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;max-width:100%;font-size:clamp(12px,3.5vw,16px);margin:4px}.ecFraction>span:first-child{border-bottom:1px solid currentColor;padding:4px}.ecFraction>span:last-child{padding:4px}</style><style>html body,html body header,html body .nav{background:#fff!important}body #options button.option{background:#fff!important;border:1px solid #222!important;color:#111!important}body #options button.option.selected{border:2px solid #111!important}body #options button.option.correct{border:2px solid #111!important}body #options button.option.wrong{border:2px dashed #111!important}</style><style id="dipole-permanent-formula">html body #learnPanel .ecFormula,html body #learnPanel .ecMath,html body #learnPanel .ecFallback,html body #learnPanel .ecMath.math-ok .ecFallback{display:block!important;visibility:visible!important;opacity:1!important;color:#111!important;font-size:16px!important;line-height:1.6!important;height:auto!important;max-height:none!important;overflow:visible!important}html body #learnPanel .ecMath mjx-container{display:none!important}html body #learnPanel .ecMath.math-ok mjx-container:not(:has(mjx-merror)):not(:has([data-mjx-error])){display:block!important;visibility:visible!important;opacity:1!important}html body #learnPanel mjx-merror{display:none!important}</style></body>
 </html>

@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="SkillUp Physics: Discharging a Capacitor quiz with 30 MCQs, equations, explanations and end-of-quiz wrong-answer review.">
-<title>SkillUp Physics | Discharging a Capacitor — Duolingo-Style Concept Quiz</title>
+<meta name="description" content="RC capacitor discharge, time constant and interactive exponential decay graph.">
+<title>SkillUp | Discharging Capacitor — Easy Quiz</title>
 <style>
+
 :root{--green:#58cc02;--green-dark:#46a302;--blue:#1cb0f6;--ink:#243447;--muted:#64748b;--line:#dce6ef;--bg:#f3f9ff;--red:#ff4b4b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
@@ -28,12 +29,7 @@ h1{margin:0 0 6px;font-size:clamp(24px,5vw,32px);line-height:1.2;color:#174a78}.
 .actions{display:flex;gap:10px;margin-top:16px}.btn{flex:1;min-height:48px;border:0;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:900;cursor:pointer}.check{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}.continue{display:none;background:var(--blue);color:#fff;box-shadow:0 4px 0 #1596d0}.continue.show{display:block}.btn:disabled{opacity:.45;cursor:not-allowed}
 .finish{text-align:center;padding:26px 18px}.trophy{font-size:58px}.score{font-size:42px;font-weight:950;color:#174a78}.finish h2{margin:6px 0 10px}.finish .btn{margin-top:16px;max-width:260px;background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}
 @media(max-width:480px){main{padding:12px 10px 34px}.hero,.quiz,.finish{padding:15px;border-radius:18px}.option{font-size:14px;padding:11px}.question{font-size:21px}}
-.streak{background:#fff0e8;border:1px solid #ffd4bd;border-radius:99px;padding:7px 10px;font-size:12px;font-weight:900;color:#b94a17;white-space:nowrap}
-.option:focus-visible,.btn:focus-visible,.back:focus-visible{outline:3px solid #1cb0f6;outline-offset:3px}
-.option{min-height:56px;line-height:1.4}
-.feedback{font-weight:650}
-@media(max-width:480px){.nav{gap:7px}.xp,.streak{padding:6px 8px;font-size:11px}.streak{max-width:100px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.streak{background:#fff0e8;border:1px solid #ffd4bd;border-radius:99px;padding:7px 10px;font-size:12px;font-weight:900;color:#b94a17;white-space:nowrap}\n.option:focus-visible,.btn:focus-visible,.back:focus-visible{outline:3px solid #1cb0f6;outline-offset:3px}\n.option{min-height:56px;line-height:1.4}\n.feedback{font-weight:650}\n@media(max-width:480px){.nav{gap:7px}.xp,.streak{padding:6px 8px;font-size:11px}.streak{max-width:100px}}\n@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Mobile header refinement: keep branding, XP and streak on one balanced row */
 .nav{display:flex;align-items:center;gap:10px;min-height:72px;padding:10px 14px}
@@ -60,29 +56,26 @@ h1{margin:0 0 6px;font-size:clamp(24px,5vw,32px);line-height:1.2;color:#174a78}.
   .streak{padding:7px;font-size:10px}
 }
 
-.formula-card{display:none}@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+
 </style>
-<link rel="stylesheet" href="physics-duolingo-quiz.css?v=1">
+
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
 <body>
-<header><div class="nav"><a class="back" href="physics-home-fast.html" aria-label="Back to Physics Path">←</a><div class="brand">SkillUp<small>PHYSICS • EASY MODE</small></div><div class="xp">⭐ <span id="xp">0</span> XP</div><div class="streak" aria-live="polite">🔥 <span id="streak">0</span> streak</div></div></header>
-<main>
-<section class="hero"><h1>⚡ Capacitance</h1><p class="muted">Practise the meaning, units and dimensions of capacitance, isolated conductors, capacitor combinations, dielectrics, charge and stored energy.</p><div class="tags"><span class="tag">🌱 Easy Mode</span><span class="tag">🧠 30 questions</span><span class="tag">✨ Short explanations</span></div><div class="progress-row"><span id="progressText">Question 1 of 30</span><span id="percent">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></section>
+<header><div class="nav"><a class="back" href="physics-home-fast.html" aria-label="Back to Physics Path">←</a><div class="brand">SkillUp<small>PHYSICS</small></div><div class="xp">⭐ <span id="xp">0</span> XP</div><div class="streak" aria-live="polite">🔥 <span id="streak">0</span> streak</div></div></header>
+<main><h1 id="moduleTitle">Discharging Capacitor · Practice</h1><nav id="moduleNav" aria-label="Learning modules"></nav><section id="learnPanel" hidden><article class="study"><h2>1. Discharging an RC circuit</h2><p>A charged capacitor releases stored energy through a resistor after the supply is disconnected.</p><p class="ecFormula"><span class="ecMath" data-tex="R\frac{dQ}{dt}+\frac{Q}{C}=0"><span class="ecFallback">R dQ/dt + Q/C = 0</span></span></p><svg viewBox="0 0 320 140" role="img" aria-label="Closed resistor capacitor discharge circuit"><path d="M45 25H110L120 15L130 35L140 15L150 35L160 15L170 25H270V60M270 75V115H45V25" stroke="#666" stroke-width="2" fill="none"/><path d="M250 60H290M250 75H290" stroke="#3978b5" stroke-width="3"/><text x="140" y="12" text-anchor="middle">R</text><text x="295" y="70">C</text><path d="M85 115H145l-8 -5m8 5l-8 5" stroke="#527c65" fill="none"/></svg></article><article class="study"><h2>2. Discharge equations</h2><p>Separating variables and integrating from the initial charge Q₀ gives:</p><p class="ecFormula"><span class="ecMath" data-tex="\ln\frac{Q}{Q_0}=-\frac{t}{RC}"><span class="ecFallback">ln(Q/Q₀) = −t/(RC)</span></span></p><p class="ecFormula"><span class="ecMath" data-tex="Q=Q_0e^{-t/(RC)},\quad V_C=V_0e^{-t/(RC)}"><span class="ecFallback">Q = Q₀ exp(−t/RC); Vc = V₀ exp(−t/RC)</span></span></p><p class="ecFormula"><span class="ecMath" data-tex="|I|=\frac{V_0}{R}e^{-t/(RC)}"><span class="ecFallback">Current magnitude = (V₀/R) exp(−t/RC)</span></span></p></article><article class="study"><h2>3. Time constant and energy</h2><p class="ecFormula"><span class="ecMath" data-tex="\tau=RC,\quad U=U_0e^{-2t/(RC)}"><span class="ecFallback">τ = RC; U = U₀ exp(−2t/RC)</span></span></p><p>After one time constant, 36.8% of the initial charge remains. After five time constants, about 0.67% remains. Energy is dissipated as heat in the resistor.</p></article></section><section id="simPanel" hidden><article class="study"><h2>RC discharge laboratory</h2><label>Resistance (kΩ)<input id="ecA" type="range" min="1" max="20" value="10"></label><label>Capacitance (µF)<input id="ecR" type="range" min="10" max="200" step="10" value="100"></label><label>Initial voltage (V)<input id="ecV" type="range" min="1" max="12" value="6"></label><label>Elapsed time (multiples of τ)<input id="ecT" type="range" min="0" max="5" step="0.1" value="1"></label><svg viewBox="0 0 320 190" role="img" aria-label="Exponential capacitor voltage decay graph"><path d="M45 20V150H290" stroke="#666" fill="none"/><path id="ecCurve" stroke="#3978b5" stroke-width="2.5" fill="none"/><path id="ecGuide" stroke="#527c65" stroke-dasharray="3 3" fill="none"/><circle id="ecDot" r="4" fill="#527c65"/><text id="ecKind" x="40" y="15" font-size="11"/><text x="45" y="165" font-size="11">0</text><text x="270" y="165" font-size="11">5τ</text><text x="160" y="183" text-anchor="middle" font-size="11">Time</text></svg><div class="ecFormula"><strong>Step-by-step derivation</strong><p id="ecQuant"></p><p id="ecDerive"></p><p id="ecIntermediate"></p><p id="ecFinal" aria-live="polite"></p><p id="ecDetail"></p></div><button id="ecReset" type="button">Reset</button></article></section>
+<section class="hero"><div class="progress-row"><span id="progressText">Question 1 of 30</span><span id="percent">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></section>
 <section class="quiz" id="quiz"><div class="qmeta" id="qmeta">QUESTION 1</div><h2 class="question" id="question"></h2><div class="options" id="options"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="actions"><button class="btn check" id="check" disabled>Check answer</button><button class="btn continue" id="continue">Continue →</button></div></section>
 <div id="finishSlot"></div>
 </main>
 <script>
 (function(){
 'use strict';
-let index=0, chosen=null, locked=false, score=0, streak=0;
 const questions = [{"q":"A charged capacitor is allowed to discharge through a resistor. Its charge with time is…","o":["Q=Q₀e^(−t/RC)","Q=Q₀(1−e^(−t/RC))","Q=Q₀e^(t/RC)","Q=Q₀+t/RC"],"a":0,"e":"During discharge, charge decays exponentially: Q(t)=Q₀e^(−t/RC)."},{"q":"The time constant of a simple RC discharging circuit is…","o":["R/C","RC","1/RC","R+C"],"a":1,"e":"The time constant is τ=RC, measured in seconds."},{"q":"The capacitor voltage during discharge is…","o":["V₀e^(−t/RC)","V₀(1−e^(−t/RC))","V₀+t/RC","Constant at V₀"],"a":0,"e":"Since V=Q/C, voltage follows the same exponential decay as charge."},{"q":"At the instant discharge begins, the magnitude of current is…","o":["Zero","V₀/R","V₀C","Infinite"],"a":1,"e":"Initially the resistor has the full capacitor voltage V₀, so |I₀|=V₀/R."},{"q":"After a very long time, the charge remaining on the capacitor approaches…","o":["Q₀","Q₀/2","Zero","Infinity"],"a":2,"e":"As t→∞, e^(−t/RC)→0, so the capacitor becomes discharged."},{"q":"After one time constant, the remaining charge is approximately…","o":["63.2% of Q₀","36.8% of Q₀","50% of Q₀","10% of Q₀"],"a":1,"e":"Q/Q₀=e⁻¹≈0.368, so about 36.8% remains."},{"q":"After one time constant, the capacitor has lost approximately…","o":["36.8% of its initial charge","50% of its initial charge","63.2% of its initial charge","99% of its initial charge"],"a":2,"e":"The lost fraction is 1−e⁻¹≈0.632, or 63.2%."},{"q":"The magnitude of the discharge current at time t is…","o":["I₀e^(−t/RC)","I₀(1−e^(−t/RC))","I₀e^(t/RC)","Constant I₀"],"a":0,"e":"The current magnitude decays as |I|=I₀e^(−t/RC). Its signed direction depends on the chosen convention."},{"q":"If R is doubled and C stays constant, the time constant…","o":["Halves","Doubles","Is unchanged","Becomes four times"],"a":1,"e":"τ=RC, so doubling R doubles the time constant."},{"q":"If C is doubled while R stays constant, the time constant…","o":["Halves","Doubles","Is unchanged","Becomes zero"],"a":1,"e":"τ is directly proportional to capacitance."},{"q":"A 4 μF capacitor discharges through a 500 kΩ resistor. The time constant is…","o":["0.2 s","2 s","20 s","200 s"],"a":1,"e":"τ=RC=(500×10³)(4×10⁻⁶)=2 s."},{"q":"A 10 μF capacitor discharges through 100 kΩ. Its time constant is…","o":["0.01 s","0.1 s","1 s","10 s"],"a":2,"e":"τ=(100×10³)(10×10⁻⁶)=1 s."},{"q":"A 6 μF capacitor initially charged to 12 V has initial charge…","o":["0.5 μC","18 μC","72 μC","720 μC"],"a":2,"e":"Q₀=CV₀=6 μF×12 V=72 μC."},{"q":"A capacitor has initial voltage 10 V. After one time constant, its voltage is about…","o":["1.0 V","3.68 V","6.32 V","10 V"],"a":1,"e":"V=V₀e⁻¹≈0.368×10 V=3.68 V."},{"q":"If the initial current magnitude is 20 mA, after one time constant it is approximately…","o":["7.36 mA","12.64 mA","10 mA","20 mA"],"a":0,"e":"I=I₀e⁻¹≈0.368×20 mA=7.36 mA."},{"q":"After three time constants, the remaining charge is approximately…","o":["95%","50%","36.8%","5.0%"],"a":3,"e":"e⁻³≈0.0498, so about 5% of the initial charge remains."},{"q":"After five time constants, the remaining charge is approximately…","o":["36.8%","13.5%","0.67%","5%"],"a":2,"e":"e⁻⁵≈0.0067, or about 0.67%."},{"q":"The energy stored in a capacitor during discharge varies as…","o":["e^(−t/RC)","e^(−2t/RC)","e^(t/RC)","A constant"],"a":1,"e":"U=Q²/(2C); since Q∝e^(−t/RC), energy U∝e^(−2t/RC)."},{"q":"If the initial stored energy is 8 J, the energy after one time constant is approximately…","o":["2.94 J","1.08 J","4.00 J","5.06 J"],"a":1,"e":"U/U₀=e⁻²≈0.1353, so U≈8×0.1353=1.08 J."},{"q":"The SI unit of the RC time constant is…","o":["Farad","Ohm","Second","Coulomb"],"a":2,"e":"Ω·F=(V/A)(C/V)=C/A=s."},{"q":"Which graph best represents charge versus time during ideal RC discharge?","o":["A straight line to zero","An exponential decay approaching zero","A rising exponential","A constant horizontal line"],"a":1,"e":"Charge falls rapidly at first and then more slowly, following Q=Q₀e^(−t/RC)."},{"q":"During discharge, the magnitude of current decreases because…","o":["The resistor gets larger continuously","The capacitor voltage and charge decrease","The capacitance continuously increases","The capacitor gains charge"],"a":1,"e":"The driving voltage decreases as the capacitor loses charge, so current magnitude also decreases."},{"q":"A 2 mF capacitor discharges through a 3 kΩ resistor. The time constant is…","o":["0.006 s","0.6 s","6 s","6000 s"],"a":2,"e":"τ=3000×0.002=6 s."},{"q":"A capacitor starts with 100 μC. How much charge remains after one time constant approximately?","o":["63.2 μC","50 μC","36.8 μC","10 μC"],"a":2,"e":"Q=100e⁻¹ μC≈36.8 μC."},{"q":"For Q=Q₀e^(−t/RC), at t=0 the charge is…","o":["Zero","Q₀","Q₀/e","Infinite"],"a":1,"e":"At t=0, the exponential factor is e⁰=1, so Q=Q₀."},{"q":"For Q=Q₀e^(−t/RC), what happens as t→∞?","o":["Q→Q₀","Q→Q₀/e","Q→0","Q→∞"],"a":2,"e":"The exponential factor approaches zero at long times."},{"q":"If the resistance is reduced to half while C stays fixed, discharge becomes…","o":["Slower, with doubled τ","Faster, with halved τ","Unchanged","Impossible"],"a":1,"e":"Halving R halves τ=RC, so the capacitor discharges faster."},{"q":"A 5 μF capacitor is initially at 20 V and discharges through 2 MΩ. The initial current magnitude is…","o":["10 μA","100 μA","1 mA","4 μA"],"a":0,"e":"I₀=V₀/R=20/(2×10⁶)=10 μA."},{"q":"A 3 μF capacitor initially holds 30 μC. Its initial voltage is…","o":["0.1 V","10 V","90 V","30 V"],"a":1,"e":"V₀=Q₀/C=30 μC/3 μF=10 V."},{"q":"In a discharging RC circuit, after each equal time interval of one time constant, the remaining charge is multiplied by…","o":["e","1−e⁻¹","e⁻¹","2"],"a":2,"e":"Each interval τ multiplies the remaining charge by e⁻¹≈0.368."}];
 const originalQuestions=questions.slice();
-let wrongAttempts=[];
+let index=0,score=0,streak=0,chosen=null,locked=false,wrongAttempts=[],progress=null,restoring=false;
 const $=id=>document.getElementById(id);
-function typesetMath(){if(window.MathJax?.typesetPromise){window.MathJax.typesetPromise([$('question'),$('options'),$('feedback')].filter(Boolean)).catch(()=>{});}}
-window.addEventListener('load',typesetMath);
 function render(){
  chosen=null;locked=false;
  const item=questions[index];
@@ -99,44 +92,57 @@ function render(){
    const b=document.createElement('button');b.type='button';b.className='option';
    const letter=document.createElement('span');letter.className='letter';letter.textContent=String.fromCharCode(65+j);
    const label=document.createElement('span');label.textContent=text;b.append(letter,label);
-   b.addEventListener('click',()=>{if(locked)return;chosen=j;document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;});
+   b.addEventListener('click',()=>{if(locked||(progress&&!progress.isReady()&&!restoring))return;chosen=j;document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;if(!restoring)progress?.save();});
    $('options').appendChild(b);
  });
- typesetMath();
+ if(window.MathJax?.typesetPromise) MathJax.typesetPromise([$('question'),$('options')]).catch(()=>{});
 }
 $('check').addEventListener('click',()=>{
- if(chosen===null||locked)return;locked=true;const item=questions[index],buttons=[...document.querySelectorAll('.option')];
+ if(chosen===null||locked||(progress&&!progress.isReady()&&!restoring))return;locked=true;const item=questions[index],buttons=[...document.querySelectorAll('.option')];
  buttons.forEach((b,j)=>{b.disabled=true;if(j===item.a)b.classList.add('correct');});
  const f=$('feedback');
- if(chosen===item.a){score++;streak++;$('xp').textContent=score*10;$('streak').textContent=streak;f.className='feedback show good';f.textContent='✨ Correct! '+item.e; if(window.MathJax?.typesetPromise) MathJax.typesetPromise([f]).catch(()=>{});}
- else{streak=0;$('streak').textContent=streak;buttons[chosen].classList.add('wrong');wrongAttempts.push({q:item.q,chosen:item.o[chosen],answer:item.o[item.a],explanation:item.e});f.className='feedback show bad';f.textContent='Not quite. '+item.e+' Correct answer: '+item.o[item.a]+'.'; if(window.MathJax?.typesetPromise) MathJax.typesetPromise([f]).catch(()=>{});}
- $('check').style.display='none';$('continue').className='btn continue show';
+ if(chosen===item.a){score++;streak++;$('xp').textContent=score*10;$('streak').textContent=streak;f.className='feedback show good';f.textContent='✨ Correct! '+item.e;}
+ else{streak=0;$('streak').textContent=streak;buttons[chosen].classList.add('wrong');wrongAttempts.push({q:item.q,chosen:item.o[chosen],answer:item.o[item.a],explanation:item.e});f.className='feedback show bad';f.textContent='Not quite. '+item.e+' Correct answer: '+item.o[item.a]+'.';}
+ $('check').style.display='none';$('continue').className='btn continue show';if(window.MathJax?.typesetPromise) MathJax.typesetPromise([f]).catch(()=>{});if(!restoring)progress?.save();
 });
 $('continue').addEventListener('click',()=>{
- if(!locked)return;index++;
- if(index<questions.length){render();window.scrollTo({top:0,behavior:'smooth'});return;}
+ if(!locked||(progress&&!progress.isReady()&&!restoring))return;index++;
+ if(index<questions.length){render();progress?.save();window.scrollTo({top:0,behavior:'smooth'});return;}
  $('quiz').style.display='none';$('fill').style.width='100%';$('progressText').textContent='Quiz complete';$('percent').textContent='100%';
  const pct=Math.round(score/questions.length*100);
  const card=document.createElement('section');card.className='finish';
- card.innerHTML='<div class="trophy">🏆</div><h2>Capacitance Complete!</h2><div class="score">'+score+' / '+questions.length+'</div><p class="muted">'+pct+'% correct • '+(score*10)+' XP earned</p><div id="wrongReview" style="text-align:left;margin-top:18px"></div><button class="btn" id="retryWrong" style="display:'+(wrongAttempts.length?'inline-block':'none')+'">↻ Retry wrong answers ('+wrongAttempts.length+')</button><br><button class="btn" id="retry" style="margin-top:12px">Practice all questions again</button>';
+ card.innerHTML='<div class="trophy">🏆</div><h2>Discharging Capacitor Complete!</h2><div class="score">'+score+' / '+questions.length+'</div><p class="muted">'+pct+'% correct • '+(score*10)+' XP earned</p><div id="wrongReview" style="text-align:left;margin-top:18px"></div><button class="btn" id="retryWrong" style="display:'+(wrongAttempts.length?'inline-block':'none')+'">↻ Retry wrong answers ('+wrongAttempts.length+')</button><br><button class="btn" id="retry" style="margin-top:12px">Practice all questions again</button>';
  const review=card.querySelector('#wrongReview');
  if(wrongAttempts.length){
    review.innerHTML='<h3>🧠 Review your mistakes</h3>';
    wrongAttempts.forEach((w,n)=>{const item=document.createElement('article');item.style.cssText='padding:12px;margin:10px 0;border:2px solid #dce6ef;border-radius:14px;background:#fff';const q=document.createElement('p');q.style.fontWeight='800';q.textContent=(n+1)+'. '+w.q;const yours=document.createElement('p');yours.textContent='Your answer: '+w.chosen;yours.style.color='#a12b30';const correct=document.createElement('p');correct.textContent='Correct answer: '+w.answer;correct.style.color='#245b12';const why=document.createElement('p');why.textContent=w.explanation;why.className='muted';item.append(q,yours,correct,why);review.appendChild(item);});
-   if(window.MathJax?.typesetPromise) window.MathJax.typesetPromise([review]).catch(()=>{});
  }else{review.innerHTML='<p>🌟 Perfect score! No wrong answers to review.</p>';}
- $('finishSlot').replaceChildren(card);
+ $('finishSlot').replaceChildren(card);if(!restoring)progress?.save();
  function resetQuiz(onlyWrong){
    if(onlyWrong && wrongAttempts.length){
      const wrongQs=wrongAttempts.map(w=>originalQuestions.find(q=>q.q===w.q)).filter(Boolean);
      questions.splice(0,questions.length,...wrongQs);
    } else { questions.splice(0,questions.length,...originalQuestions); }
-   index=0;score=0;streak=0;wrongAttempts=[];$('xp').textContent='0';$('streak').textContent='0';$('quiz').style.display='block';$('finishSlot').replaceChildren();render();window.scrollTo({top:0,behavior:'smooth'});
+   index=0;score=0;streak=0;wrongAttempts=[];$('xp').textContent='0';$('streak').textContent='0';$('quiz').style.display='block';$('finishSlot').replaceChildren();render();progress?.save();window.scrollTo({top:0,behavior:'smooth'});
  }
  $('retry').addEventListener('click',()=>resetQuiz(false));
  $('retryWrong').addEventListener('click',()=>resetQuiz(true));
 });
 render();
+window.addEventListener('pageshow',()=>{if(index<questions.length&&!$('options').children.length)render();});
+window.addEventListener('load',()=>{
+ const auth=window.SkillUpAuth?.auth;if(!auth||!window.PhysicsQuizProgress)return;
+ const snapshot=()=>({v:2,index,score,streak,chosen,locked,wrongAttempts,ids:questions.map(q=>originalQuestions.indexOf(q))});
+ const valid=s=>s?.v===2&&Number.isFinite(s.updatedAt)&&Array.isArray(s.ids)&&s.ids.length>0&&s.ids.length<=originalQuestions.length&&new Set(s.ids).size===s.ids.length&&s.ids.every(i=>Number.isInteger(i)&&i>=0&&i<originalQuestions.length)&&Number.isInteger(s.index)&&s.index>=0&&s.index<=s.ids.length&&Number.isInteger(s.score)&&s.score>=0&&s.score<=s.ids.length&&Number.isInteger(s.streak)&&s.streak>=0&&s.streak<=s.score&&(s.chosen===null||[0,1,2,3].includes(s.chosen))&&typeof s.locked==='boolean'&&(!s.locked||s.chosen!==null)&&Array.isArray(s.wrongAttempts);
+ function apply(s){restoring=true;try{
+ questions.splice(0,questions.length,...s.ids.map(i=>originalQuestions[i]));
+ index=Math.min(s.index,questions.length-1);score=s.score;streak=s.streak;wrongAttempts=s.wrongAttempts;render();
+ if(s.chosen!==null){$('options').children[s.chosen].click();if(s.locked){const item=questions[index];locked=true;[...$('options').children].forEach((b,j)=>{b.disabled=true;if(j===item.a)b.classList.add('correct');});if(chosen!==item.a)$('options').children[chosen].classList.add('wrong');$('feedback').className='feedback show '+(chosen===item.a?'good':'bad');$('feedback').textContent=(chosen===item.a?'Correct! ':'Not quite. ')+item.e+(chosen===item.a?'':' Correct answer: '+item.o[item.a]+'.');$('check').style.display='none';$('continue').className='btn continue show';}}
+ $('xp').textContent=score*10;$('streak').textContent=streak;
+ if(s.index===questions.length){locked=true;$('continue').click();}else if(s.locked&&window.MathJax?.typesetPromise){MathJax.typesetPromise([$('feedback')]).catch(()=>{});}
+ }finally{restoring=false;}}
+ progress=PhysicsQuizProgress.mount({auth,db:window.SkillUpAuth.db,concept:'discharging-capacitor',storage:localStorage,valid,apply,snapshot,onReady:()=>{},onSwitch:()=>location.reload()});
+});
 })();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -145,8 +151,11 @@ render();
 <script src="central-config.js"></script>
 <script src="central-auth.js"></script>
 <script>(async function(){if(window.SkillUpAuth){await window.SkillUpAuth.requireAuth(location.href);}})();</script>
-<script src="/skillup-eye-shield.js?v=20261026-eye-shield-v1"></script>
-<script src="/shared-nav.js?v=20261125-central-design-system-v2"></script>
+<script src="/skillup-eye-shield.js?v=20261013-eye-shield-v1"></script>
+<script>/* Local monochrome module: retain PWA support without shared theme injection. */
+if(!document.querySelector('link[rel="manifest"]')){const link=document.createElement("link");link.rel="manifest";link.href="/manifest.webmanifest";document.head.appendChild(link);}
+if("serviceWorker" in navigator && location.protocol==="https:")navigator.serviceWorker.register("/service-worker.js",{scope:"/"}).catch(()=>{});
+</script>
 <script>
 /* This quiz intentionally has no floating audio controls. */
 (function(){
@@ -157,5 +166,64 @@ render();
   new MutationObserver(removeQuizAudio).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
-</body>
+<style>body,header,main,.hero,.quiz,.finish{background:#fff!important;color:#111!important}main{width:min(100% - 24px,720px);margin:12px auto;padding:0 0 24px}main [hidden]{display:none!important}#moduleTitle{font-size:clamp(18px,5vw,22px);line-height:1.3;color:#111}#moduleNav,#energyResults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}#moduleNav button,#energyReset,#energyM{background:#fff;color:#111;border:1px solid #ccc;border-radius:12px;min-height:44px;width:100%;font:inherit;padding:8px}.study{border:1px solid #ddd;border-radius:16px;padding:14px;margin:12px 0}.study h2{font-size:19px}.study p{line-height:1.55}.study svg,.study input{width:100%}.study input{accent-color:#333}.study label{display:block;font-weight:650}.formula,#energyResults span{background:#f4f5f6;padding:10px;border-radius:10px;overflow-wrap:anywhere}#energyResults strong{display:block;font-size:16px}</style><script>(function(){const q=id=>document.getElementById(id);function show(page){document.querySelector('main').dataset.energyPage=page;q('moduleTitle').textContent='Discharging Capacitor · '+page+' '+({Practice:'1/3',Learn:'2/3',Simulator:'3/3'}[page]);document.querySelector('.hero').hidden=q('quiz').hidden=q('finishSlot').hidden=page!=='Practice';q('learnPanel').hidden=page!=='Learn';q('simPanel').hidden=page!=='Simulator';q('moduleNav').replaceChildren();for(const name of ['Practice','Learn','Simulator'].filter(n=>n!==page)){const b=document.createElement('button');b.type='button';const icons={Practice:'<path d="M5 4h14v16H5zM8 9l2 2 4-4M8 15h8"/>',Learn:'<path d="M12 6C8 3 4 4 3 5v14c3-2 6-2 9 0 3-2 6-2 9 0V5c-3-2-6-2-9 1v13"/>',Simulator:'<path d="M9 3h6M10 3v7L4 19q0 2 2 2h12q2 0 2-2l-6-9V3M7 15h10"/>'};b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg><span>'+name+'</span>';b.dataset.module=name;b.onclick=()=>show(name);q('moduleNav').append(b)}window.scrollTo(0,0)}function draw(){const R=+q('ecA').value,C=+q('ecR').value,V=+q('ecV').value,n=+q('ecT').value,tau=R*C*.001,t=n*tau,vc=V*Math.exp(-n),I=vc/R,Q=C*vc,U=.5*C*vc*vc,x=45+235*n/5,y=150-125*vc/V;q('ecCurve').setAttribute('d',Array.from({length:101},(_,i)=>(i?'L':'M')+(45+235*i/100)+' '+(150-125*Math.exp(-5*i/100))).join(' '));q('ecDot').setAttribute('cx',x);q('ecDot').setAttribute('cy',y);q('ecGuide').setAttribute('d','M'+x+' 150V'+y+'H45');q('ecKind').textContent='Initial V₀ = '+V+' V';q('ecQuant').textContent='1. τ = RC = '+tau.toFixed(3)+' s; t = '+t.toFixed(3)+' s';q('ecDerive').textContent='2. Vc = V₀ exp(−t/τ)';q('ecIntermediate').textContent='3. Vc = '+V+' × exp(−'+n+')';q('ecFinal').textContent='4. Vc = '+vc.toFixed(4)+' V; Q = '+Q.toFixed(3)+' µC';q('ecDetail').textContent='Current magnitude = '+I.toFixed(4)+' mA; remaining charge = '+(100*vc/V).toFixed(2)+'%; stored energy = '+U.toFixed(4)+' µJ'}for(const id of ['ecA','ecR','ecV','ecT'])q(id).addEventListener('input',draw);q('ecReset').onclick=()=>{q('ecA').value=10;q('ecR').value=100;q('ecV').value=6;q('ecT').value=1;draw()};show('Practice');draw()})();</script><style id="kinetic-energy-monochrome">
+:root{--green:#222;--green-dark:#111;--blue:#333;--ink:#111;--muted:#555;--line:#ddd;--bg:#fff;--red:#555}
+body,header,main,.hero,.quiz,.finish,.study{background:#fff!important;color:#111!important}
+.hero,.quiz,.finish{border:1px solid #ddd!important;box-shadow:none!important}
+h1,h2,.brand,.back,.xp,.streak,.tag,.score,.letter,.qmeta,.muted{color:#111!important}
+.back,.xp,.streak,.tag,.track,.letter{background:#f5f5f5!important;border-color:#ddd!important}
+.option{background:#fff!important;color:#111!important;border-color:#ccc!important}
+.option.selected{background:#eee!important;border-color:#333!important}
+.option.correct{background:#e9e9e9!important;border-color:#111!important}
+.option.correct .letter::after{content:"✓"}
+.option.wrong{background:#f5f5f5!important;border:2px dashed #555!important}
+.option.wrong .letter::after{content:"×"}
+.feedback.good,.feedback.bad{background:#f5f5f5!important;border:1px solid #555!important;color:#111!important}
+.check,.continue,.finish .btn{background:#222!important;color:#fff!important;box-shadow:none!important}
+.option:focus-visible,.btn:focus-visible,.back:focus-visible,#moduleNav button:focus-visible{outline:2px solid #111!important;outline-offset:3px}
+.review-item p{color:#111!important}
+#moduleNav button{min-width:0;min-height:48px;font-weight:650}
+#energyResults span{min-width:0}
+html,body,body header,body header .nav,body main,body .hero,body .quiz,body .finish{background:#fff!important;color:#111!important;box-shadow:none!important}
+body .hero h1,body .hero>p,body .hero .tags{display:none!important}
+body .hero{padding:14px!important;margin:12px 0!important}
+body .hero .progress-row{margin:0 0 8px!important;color:#111!important}
+body .hero .track{background:#eee!important}
+body .hero .fill{background:#222!important}
+body header .back,body header .xp,body header .streak{background:#fff!important;color:#111!important;border:1px solid #ccc!important;box-shadow:none!important}
+body #options button.option{background:#fff!important;border:1px solid #ccc!important;color:#111!important;box-shadow:none!important}
+body #options button.option.selected{background:#eee!important;border:2px solid #333!important}
+body #options button.option.correct{background:#eee!important;border:2px solid #111!important;opacity:1!important}
+body #options button.option.wrong{background:#f5f5f5!important;border:2px dashed #555!important;opacity:1!important}
+body #options .letter{background:#fff!important;color:#111!important}
+body .question,body .brand small{color:#111!important}
+body .actions .btn{background:#222!important;color:#fff!important;box-shadow:none!important}
+
+</style><script src="physics-page-completion.js?v=unit8-pilot"></script><script src="physics-quiz-progress.js?v=unit8-cloud-v1"></script><script>(function(){const auth=window.SkillUpAuth?.auth;if(!auth||!window.PhysicsPageCompletion)return;const completion=PhysicsPageCompletion.mount({concept:'discharging-capacitor',combined:true,auth,storage:localStorage,reload:()=>location.reload()});const main=document.querySelector('main'),sim=document.getElementById('simPanel'),slot=document.getElementById('finishSlot');new MutationObserver(()=>{if(main.dataset.energyPage==='Learn')completion.complete('learn')}).observe(main,{attributes:true,attributeFilter:['data-energy-page']});for(const event of ['input','change'])sim.addEventListener(event,()=>{if(main.dataset.energyPage==='Simulator')completion.complete('sim')});new MutationObserver(()=>{if(slot.querySelector('.finish'))completion.complete('practice')}).observe(slot,{childList:true});})();</script><style id="energy-subtle-accents">
+body .hero .fill{background:#647e9c!important}
+body #options button.option.selected{background:#eef4fa!important;border-color:#647e9c!important}
+body #options button.option.correct{background:#edf7ef!important;border-color:#53835e!important}
+body #options button.option.wrong{background:#fff1f0!important;border-color:#b76a65!important}
+body .feedback.good{background:#edf7ef!important;border-color:#53835e!important}
+body .feedback.bad{background:#fff1f0!important;border-color:#b76a65!important}
+body #moduleNav button:first-child{border-color:#a5b8ce!important}
+body #moduleNav button:last-child{border-color:#b5a8ce!important}
+</style><style id="boltzmann-pastel-refinement">
+#learnPanel .study:nth-child(1) .formula{background:#eef4fa;color:#182c40}
+#learnPanel .study:nth-child(2) .formula{background:#f3f0fa;color:#29223c}
+#learnPanel .study:nth-child(3){border-left:3px solid #a6c6af}
+#energyResults span:nth-child(odd){background:#eef4fa}
+#energyResults span:nth-child(even){background:#edf7ef}
+#energyT{accent-color:#647e9c}
+#moduleNav button:first-child{background:#f7faff}
+#moduleNav button:last-child{background:#faf8fd}
+</style><style id="boltzmann-option-refinement">
+body #options button.option{min-height:56px;border-radius:12px;font-weight:600}
+body #options button.option.selected:not(.correct):not(.wrong){background:#eef4fa!important;border:2px solid #647e9c!important}
+body #options button.option.correct{background:#edf7ef!important;border:2px solid #53835e!important}
+body #options button.option.wrong{background:#fff1f0!important;border:2px solid #b76a65!important}
+body #options .option.selected .letter{background:#dce8f4!important}
+body #options .option.correct .letter{background:#d8eddd!important}
+body #options .option.wrong .letter{background:#f8dedd!important}
+</style><style>#moduleNav button{display:flex;align-items:center;justify-content:center;gap:8px}#moduleNav svg{width:24px;height:24px;flex:none}#moduleNav [data-module=Practice] svg{color:#42835c}#moduleNav [data-module=Learn] svg{color:#427db5}#moduleNav [data-module=Simulator] svg{color:#8664ae}.formula{color:#17212b!important;visibility:visible!important;font-weight:650}#energyDerivation p{padding:12px;background:#f5f8fc;border-radius:10px;overflow-wrap:anywhere;line-height:1.6}#energyDerivation h3{font-size:17px}</style><style id="monochrome-module-navigation">#moduleNav button[data-module]{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;background:#fff!important;color:#111!important;border:1px solid #ccc!important;min-width:0}#moduleNav button[data-module] svg{color:#111!important;stroke:currentColor;width:22px;height:22px;flex:0 0 22px}#moduleNav button[data-module] span{white-space:nowrap}@media(max-width:360px){#moduleNav button[data-module]{gap:5px;padding:6px;font-size:14px}#moduleNav button[data-module] svg{width:19px;height:19px;flex-basis:19px}}</style><style>body .hero{display:none!important}body #options button.option{border-color:#222!important}#moduleNav button[data-module]{border-color:#222!important}.ecFormula{background:#f4f6f8;padding:12px;border-radius:10px;overflow-wrap:anywhere}.ecFallback{display:inline!important;visibility:visible!important;color:#111!important}.ecMath mjx-container{max-width:100%;overflow-x:auto}#ecReset{width:100%;min-height:48px;border:1px solid #222;background:white;border-radius:12px}#simPanel label{margin:12px 0}#ecIntermediate,#ecFinal{background:white;padding:10px;border-radius:8px}</style><script>(function(){async function render(){if(!window.MathJax?.tex2chtmlPromise)return;for(const el of document.querySelectorAll('.ecMath')){if(el.closest('[hidden]')||el.dataset.busy||el.querySelector('mjx-container'))continue;el.dataset.busy='1';try{await MathJax.startup.promise;const node=await MathJax.tex2chtmlPromise(el.dataset.tex,{display:true});if(!node.querySelector('mjx-merror,[data-mjx-error]')&&!/Missing close brace|Undefined control sequence/i.test(node.textContent)){el.append(node);if(node.getBoundingClientRect().height>0)el.classList.add('math-ok')}}catch(e){}finally{delete el.dataset.busy}}}window.addEventListener('load',render);new MutationObserver(render).observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['hidden']});})();</script><style>html body,html body header,html body .nav{background:#fff!important}.ecFormula{overflow-x:auto;max-width:100%}.ecMath mjx-container{display:block!important;max-width:100%;overflow-x:auto;margin:8px 0!important}.ecFallback{display:block!important;color:#111!important}</style><style>.ecMath mjx-merror,.ecMath [data-mjx-error]{display:none!important}.ecMath.math-ok .ecFallback{display:block!important}.ecFraction{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;max-width:100%;font-size:clamp(12px,3.5vw,16px);margin:4px}.ecFraction>span:first-child{border-bottom:1px solid currentColor;padding:4px}.ecFraction>span:last-child{padding:4px}</style><style>html body,html body header,html body .nav{background:#fff!important}body #options button.option{background:#fff!important;border:1px solid #222!important;color:#111!important}body #options button.option.selected{border:2px solid #111!important}body #options button.option.correct{border:2px solid #111!important}body #options button.option.wrong{border:2px dashed #111!important}</style><style id="dipole-permanent-formula">html body #learnPanel .ecFormula,html body #learnPanel .ecMath,html body #learnPanel .ecFallback,html body #learnPanel .ecMath.math-ok .ecFallback{display:block!important;visibility:visible!important;opacity:1!important;color:#111!important;font-size:16px!important;line-height:1.6!important;height:auto!important;max-height:none!important;overflow:visible!important}html body #learnPanel .ecMath mjx-container{display:none!important}html body #learnPanel .ecMath.math-ok mjx-container:not(:has(mjx-merror)):not(:has([data-mjx-error])){display:block!important;visibility:visible!important;opacity:1!important}html body #learnPanel mjx-merror{display:none!important}</style></body>
 </html>

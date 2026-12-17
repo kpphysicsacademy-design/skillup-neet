@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Electric charge, quantization and conservation with 30 practice questions and interactive simulation.">
+<title>Electric Charge – Simulator | SkillUpEdu</title>
+<style>
+
+:root{--green:#58cc02;--green-dark:#46a302;--blue:#1cb0f6;--ink:#243447;--muted:#64748b;--line:#dce6ef;--bg:#f3f9ff;--red:#ff4b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.nav{max-width:720px;margin:auto;min-height:58px;padding:9px 14px;display:flex;align-items:center;gap:10px}
+.back{display:grid;place-items:center;width:40px;height:40px;border:2px solid var(--line);border-radius:13px;background:#f2f9ff;color:#174a78;text-decoration:none;font-size:20px}
+.brand{font-weight:950;color:#174a78}.brand small{display:block;font-size:9px;letter-spacing:.8px;color:var(--muted)}
+.xp{margin-left:auto;background:#fff4cf;border:1px solid #f4df9a;border-radius:99px;padding:7px 10px;font-weight:900;font-size:13px}
+main{max-width:720px;margin:auto;padding:18px 13px 48px}
+.hero,.quiz,.finish{background:#fff;border:2px solid #e2edf7;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 4px 0 #dce8f3}
+h1{margin:0 0 6px;font-size:clamp(24px,5vw,32px);line-height:1.2;color:#174a78}.muted{color:var(--muted);font-size:13px;line-height:1.45;margin:0}
+.tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.tag{border-radius:99px;background:#eef8ff;color:#23618a;padding:6px 10px;font-size:11px;font-weight:850}
+.progress-row{display:flex;justify-content:space-between;gap:10px;margin:16px 0 7px;font-size:12px;font-weight:900;color:var(--muted)}
+.track{height:11px;border-radius:99px;background:#e2edf7;overflow:hidden}.fill{height:100%;width:0;background:var(--green);border-radius:99px;transition:width .2s}
+.qmeta{font-size:12px;color:var(--muted);font-weight:900;text-transform:uppercase;letter-spacing:.4px}
+.question{font-size:clamp(20px,4.5vw,26px);line-height:1.35;margin:12px 0 18px;font-weight:850}
+.options{display:grid;gap:10px}.option{display:flex;gap:11px;align-items:center;width:100%;min-height:51px;padding:12px;text-align:left;background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:15px;color:var(--ink);font-size:15px;font-weight:750;line-height:1.35;cursor:pointer}
+.letter{flex:0 0 28px;height:28px;border:2px solid var(--line);border-radius:9px;display:grid;place-items:center;font-size:12px;color:#60758a}
+.option:hover:not(:disabled){border-color:var(--blue);background:#f0faff}.option.selected{border-color:var(--blue);background:#e8f7ff}.option.correct{border-color:var(--green);background:#efffe7}.option.wrong{border-color:var(--red);background:#fff0f0}.option:disabled{cursor:default}
+.feedback{display:none;margin-top:14px;padding:13px;border-radius:14px;font-size:14px;line-height:1.5}.feedback.show{display:block}.feedback.good{background:#efffe7;border:2px solid #c8f0b2}.feedback.bad{background:#fff0f0;border:2px solid #ffcaca}
+.actions{display:flex;gap:10px;margin-top:16px}.btn{flex:1;min-height:48px;border:0;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:900;cursor:pointer}.check{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}.continue{display:none;background:var(--blue);color:#fff;box-shadow:0 4px 0 #1596d0}.continue.show{display:block}.btn:disabled{opacity:.45;cursor:not-allowed}
+.finish{text-align:center;padding:26px 18px}.trophy{font-size:58px}.score{font-size:42px;font-weight:950;color:#174a78}.finish h2{margin:6px 0 10px}.finish .btn{margin-top:16px;max-width:260px;background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}
+@media(max-width:480px){main{padding:12px 10px 34px}.hero,.quiz,.finish{padding:15px;border-radius:18px}.option{font-size:14px;padding:11px}.question{font-size:21px}}
+.streak{background:#fff0e8;border:1px solid #ffd4bd;border-radius:99px;padding:7px 10px;font-size:12px;font-weight:900;color:#b94a17;white-space:nowrap}\n.option:focus-visible,.btn:focus-visible,.back:focus-visible{outline:3px solid #1cb0f6;outline-offset:3px}\n.option{min-height:56px;line-height:1.4}\n.feedback{font-weight:650}\n@media(max-width:480px){.nav{gap:7px}.xp,.streak{padding:6px 8px;font-size:11px}.streak{max-width:100px}}\n@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Mobile header refinement: keep branding, XP and streak on one balanced row */
+.nav{display:flex;align-items:center;gap:10px;min-height:72px;padding:10px 14px}
+.back{flex:0 0 42px;width:42px;height:42px}
+.brand{flex:1 1 auto;min-width:0;line-height:1.1;white-space:nowrap;font-size:clamp(16px,4.5vw,20px)}
+.brand small{margin-top:4px;font-size:9px;line-height:1.25;letter-spacing:.7px;white-space:normal}
+.xp,.streak{display:flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;white-space:nowrap;line-height:1.15}
+.xp{margin-left:0;padding:9px 11px;font-size:13px}
+.streak{padding:9px 11px;font-size:12px}
+@media(max-width:480px){
+  .nav{gap:7px;padding:9px 10px;min-height:68px}
+  .back{flex-basis:40px;width:40px;height:40px}
+  .brand{font-size:17px}
+  .brand small{font-size:8px;letter-spacing:.55px}
+  .xp{padding:8px 9px;font-size:12px}
+  .streak{padding:8px 9px;font-size:11px;max-width:none}
+}
+@media(max-width:360px){
+  .nav{gap:5px;padding-inline:7px}
+  .back{flex-basis:36px;width:36px;height:36px}
+  .brand{font-size:15px}
+  .brand small{font-size:7px;letter-spacing:.3px}
+  .xp{padding:7px;font-size:11px}
+  .streak{padding:7px;font-size:10px}
+}
+
+
+</style>
+
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header><div class="nav"><a class="back" href="physics-home-fast.html" aria-label="Back to Physics Path">←</a><div class="brand">SkillUp<small>PHYSICS</small></div><div class="xp">⭐ <span id="xp">0</span> XP</div><div class="streak" aria-live="polite">🔥 <span id="streak">0</span> streak</div></div></header>
+<main><h1 id="moduleTitle">Electric Charge · Practice</h1><nav id="moduleNav" aria-label="Learning modules"></nav><section id="learnPanel" hidden><article class="study"><h2>Types of charge</h2><p>Like charges repel and unlike charges attract. Neutral matter contains balanced positive and negative charges.</p><svg viewBox="0 0 320 100" role="img" aria-label="Repulsion and attraction"><rect width="320" height="100" rx="12" fill="#f3f6fa"/><g text-anchor="middle" font-size="22"><circle cx="50" cy="35" r="22" fill="#f4c4bd"/><circle cx="115" cy="35" r="22" fill="#f4c4bd"/><text x="50" y="42">+</text><text x="115" y="42">+</text><circle cx="205" cy="35" r="22" fill="#f4c4bd"/><circle cx="270" cy="35" r="22" fill="#bed9f4"/><text x="205" y="42">+</text><text x="270" y="42">−</text></g><g text-anchor="middle" font-size="14"><text x="82" y="85">← Repel →</text><text x="237" y="85">→ Attract ←</text></g></svg></article><article class="study"><h2>Quantization of charge</h2><p>Charge is a scalar measured in coulombs. Losing electrons makes a body positive; gaining electrons makes it negative.</p><p class="ecFormula"><span class="ecMath" data-tex="q=ne,\quad e=1.602176634\times10^{-19}\,\mathrm{C}"><span class="ecFallback">q = ne; e = 1.602176634 × 10⁻¹⁹ C</span></span></p><p>For n excess electrons, q = −ne; for n missing electrons, q = +ne. Three excess electrons give <span class="ecMath" data-tex="q=-4.8065\times10^{-19}\,\mathrm C"><span class="ecFallback">q = −4.8065 × 10⁻¹⁹ C</span></span>.</p></article><article class="study"><h2>Conservation of charge</h2><p>Total charge in an isolated system remains constant. Identical isolated conducting spheres carrying +6 C and −2 C have a total of +4 C. At equilibrium, symmetry gives equal charges, so each sphere carries +4 C / 2 = +2 C. Charge is transferred, not created or destroyed.</p><p class="ecFormula"><span class="ecMath" data-tex="Q_{\mathrm{before}}=Q_{\mathrm{after}},\quad q_f=+2\,\mathrm C"><span class="ecFallback">Q before = Q after; each sphere = +2 C</span></span></p></article></section><section id="simPanel" hidden><article class="study"><h2>Charge interaction laboratory</h2><label>Charge 1 (µC)<input id="ecA" type="range" min="-5" max="5" value="2"></label><label>Charge 2 (µC)<input id="ecB" type="range" min="-5" max="5" value="-2"></label><label>Separation (m)<input id="ecR" type="range" min="0.1" max="1" step="0.1" value="0.5"></label><svg viewBox="0 0 320 120" role="img" aria-label="Interactive point charges"><rect width="320" height="120" rx="12" fill="#eef4fa"/><circle id="ecC1" cy="45" r="23"/><circle id="ecC2" cy="45" r="23"/><g font-size="22" text-anchor="middle"><text id="ecS1" y="52"/><text id="ecS2" y="52"/></g><text id="ecKind" x="160" y="100" text-anchor="middle" font-size="15"/></svg><p id="ecResult" class="ecFormula" aria-live="polite"></p><p><span class="ecMath" data-tex="F=k\frac{|q_1q_2|}{r^2}"><span class="ecFallback">F = k |q₁q₂| / r² (ideal point charges in vacuum)</span></span></p><div class="ecFormula"><strong>Live formula derivation</strong><p>1. Convert µC to C: multiply each charge by 10⁻⁶.</p><p id="ecQuant"></p><p>2. Apply Coulomb’s law: F = k |q₁q₂| / r².</p><p>3. Substitute the converted charges and separation.</p><p id="ecDerive" aria-live="polite"></p><p>4. Calculate the numerator and squared separation.</p><p id="ecIntermediate"></p><p>5. Final answer and direction.</p><p id="ecFinal" aria-live="polite"></p></div><button id="ecReset" type="button">Reset</button></article></section>
+<section class="hero"><div class="progress-row"><span id="progressText">Question 1 of 30</span><span id="percent">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></section>
+<section class="quiz" id="quiz"><div class="qmeta" id="qmeta">QUESTION 1</div><h2 class="question" id="question"></h2><div class="options" id="options"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="actions"><button class="btn check" id="check" disabled>Check answer</button><button class="btn continue" id="continue">Continue →</button></div></section>
+<div id="finishSlot"></div>
+</main>
+<script>
+(function(){
+'use strict';
+const questions = [{"q":"Electric charge is a property of matter responsible for…","o":["Gravitational attraction only","Electric interactions","Nuclear mass only","Temperature"],"a":1,"e":"Electric charge is the property that causes matter to experience electric forces and interact electromagnetically."},{"q":"The SI unit of electric charge is the…","o":["Ampere","Volt","Coulomb","Ohm"],"a":2,"e":"Electric charge is measured in coulombs (C)."},{"q":"The two types of electric charge are called…","o":["Heavy and light","Positive and negative","North and south","Static and dynamic"],"a":1,"e":"Electric charge occurs in two types: positive and negative."},{"q":"Like charges…","o":["Attract each other","Repel each other","Always cancel","Have no force"],"a":1,"e":"Charges of the same sign repel, while opposite charges attract."},{"q":"Unlike charges…","o":["Repel each other","Attract each other","Always remain neutral","Have infinite separation"],"a":1,"e":"Positive and negative charges attract each other."},{"q":"The charge on an electron is…","o":["\\(+1.6\\times10^{-19}\\,\\text{C}\\)","\\(-1.6\\times10^{-19}\\,\\text{C}\\)","\\(0\\,\\text{C}\\)","\\(-1.6\\times10^{-9}\\,\\text{C}\\)"],"a":1,"e":"An electron carries charge \\(-e=-1.602\\times10^{-19}\\,\\text{C}\\), approximately."},{"q":"The charge on a proton is…","o":["Negative","Positive","Zero","Variable in ordinary conditions"],"a":1,"e":"A proton carries the positive elementary charge \\(+e\\)."},{"q":"The magnitude of the elementary charge is approximately…","o":["\\(1.6\\times10^{-19}\\,\\text{C}\\)","\\(1.6\\times10^{-9}\\,\\text{C}\\)","\\(9.1\\times10^{-31}\\,\\text{C}\\)","\\(6.02\\times10^{23}\\,\\text{C}\\)"],"a":0,"e":"The elementary charge magnitude is \\(e\\approx1.602\\times10^{-19}\\,\\text{C}\\)."},{"q":"The charge of an isolated body is quantized, meaning it is…","o":["Any real number","An integer multiple of e","Always positive","Always equal to zero"],"a":1,"e":"Charge quantization is expressed as \\(q=ne\\), where n is an integer."},{"q":"A body has an excess of electrons. It is electrically…","o":["Positive","Negative","Neutral","Uncharged but polarized only"],"a":1,"e":"Excess electrons give a net negative charge."},{"q":"A body loses electrons. Its net charge becomes…","o":["Negative","Positive","Always zero","Unchanged in every case"],"a":1,"e":"Losing negatively charged electrons leaves the body with a net positive charge."},{"q":"A neutral atom has…","o":["No protons","Equal numbers of protons and electrons","Only neutrons","More electrons than protons always"],"a":1,"e":"A neutral atom has equal total positive proton charge and negative electron charge."},{"q":"The charge of a neutron is…","o":["\\(+e\\)","\\(-e\\)","Zero","\\(+2e\\)"],"a":2,"e":"A neutron has zero net electric charge."},{"q":"A body carries charge \\(+3.2\\times10^{-19}\\,\\text{C}\\). How many elementary charges is this?","o":["1","2","3","4"],"a":1,"e":"\\(n=q/e=(3.2\\times10^{-19})/(1.6\\times10^{-19})=2\\)."},{"q":"A body has charge \\(-4.8\\times10^{-19}\\,\\text{C}\\). The number of excess electrons is…","o":["1","2","3","4"],"a":2,"e":"The magnitude gives \\(n=|q|/e=4.8/1.6=3\\) excess electrons."},{"q":"The principle of conservation of charge states that total charge in an isolated system…","o":["Can be created freely","Can be destroyed freely","Remains constant","Always becomes positive"],"a":2,"e":"Charge may transfer between objects, but total charge of an isolated system remains constant."},{"q":"Charging by friction generally involves transfer of…","o":["Protons between nuclei","Electrons between materials","Neutrons between atoms","Entire atoms only"],"a":1,"e":"In ordinary frictional charging, electrons are transferred from one material to another."},{"q":"A positively charged object has…","o":["An excess of electrons","A deficit of electrons","No protons","Only positive neutrons"],"a":1,"e":"A positive net charge usually means fewer electrons than protons."},{"q":"A negatively charged object has…","o":["A deficit of electrons","An excess of electrons","No electrons","Only neutrons"],"a":1,"e":"A negative net charge indicates excess electrons."},{"q":"The charge of a system containing \\(5\\) protons and \\(3\\) electrons is…","o":["\\(+2e\\)","\\(-2e\\)","\\(+8e\\)","Zero"],"a":0,"e":"Net charge is \\((5-3)e=+2e\\)."},{"q":"An object gains \\(10^{12}\\) electrons. Its charge becomes…","o":["\\(+1.6\\times10^{-7}\\,\\text{C}\\)","\\(-1.6\\times10^{-7}\\,\\text{C}\\)","\\(-1.6\\times10^{-19}\\,\\text{C}\\)","\\(+1.6\\times10^{-19}\\,\\text{C}\\)"],"a":1,"e":"\\(q=-ne=-(10^{12})(1.6\\times10^{-19})=-1.6\\times10^{-7}\\,\\text{C}\\)."},{"q":"An object loses \\(2\\times10^{10}\\) electrons. Its charge is…","o":["\\(-3.2\\times10^{-9}\\,\\text{C}\\)","\\(+3.2\\times10^{-9}\\,\\text{C}\\)","\\(+1.6\\times10^{-19}\\,\\text{C}\\)","Zero"],"a":1,"e":"Losing electrons leaves positive charge: \\(q=(2\\times10^{10})(1.6\\times10^{-19})=+3.2\\times10^{-9}\\,\\text{C}\\)."},{"q":"Which particle has the smallest magnitude of charge among these?","o":["Proton","Electron","Neutron","Proton and electron have equal magnitude"],"a":2,"e":"The neutron's net charge is zero; proton and electron charges have equal magnitude."},{"q":"When a charged rod attracts a neutral light object, one possible explanation is…","o":["The neutral object has no charges at all","Charge redistribution (polarization) in the neutral object","Charge conservation is violated","Gravity must be the only force"],"a":1,"e":"A charged object can induce polarization in a neutral object, leading to net attraction."},{"q":"A glass rod rubbed with silk is conventionally described as becoming…","o":["Negatively charged","Positively charged","Always neutral","A magnetic pole"],"a":1,"e":"In the conventional example, glass rubbed with silk loses electrons and becomes positively charged."},{"q":"If two identical conducting spheres carry charges \\(+6\\,\\text{C}\\) and \\(-2\\,\\text{C}\\), then touch and separate, each sphere has…","o":["\\(+2\\,\\text{C}\\)","\\(+4\\,\\text{C}\\)","\\(-2\\,\\text{C}\\)","\\(+8\\,\\text{C}\\)"],"a":0,"e":"Total charge is +4 C. Identical spheres share it equally, so each ends with +2 C."},{"q":"A body has charge \\(q=ne\\). If \\(n=-5\\), its charge is…","o":["\\(+5e\\)","\\(-5e\\)","\\(+e/5\\)","Zero"],"a":1,"e":"A negative n means the body's net charge is \\(-5e\\), corresponding to excess electrons."},{"q":"Which statement about electric charge is correct?","o":["Charge is a scalar quantity","Charge is always positive","Neutrons carry +e","Charge is measured in volts"],"a":0,"e":"Electric charge is a scalar quantity and is measured in coulombs."},{"q":"Two identical bodies have charges +8 C and 0 C. After touching and separating, each has…","o":["+8 C","+4 C","0 C","−4 C"],"a":1,"e":"Total charge +8 C is shared equally by identical conducting bodies, giving +4 C each."},{"q":"An object has net charge zero. This means it…","o":["Contains no charged particles","Has equal total positive and negative charge","Contains only neutrons","Cannot be attracted by a charged object"],"a":1,"e":"Neutrality means positive and negative charges balance; a neutral object can still be polarized and attracted."}];
+const originalQuestions=questions.slice();
+let index=0,score=0,streak=0,chosen=null,locked=false,wrongAttempts=[],progress=null,restoring=false;
+const $=id=>document.getElementById(id);
+function render(){
+ chosen=null;locked=false;
+ const item=questions[index];
+ $('progressText').textContent='Question '+(index+1)+' of '+questions.length;
+ $('percent').textContent=Math.round(index/questions.length*100)+'%';
+ $('fill').style.width=(index/questions.length*100)+'%';
+ $('qmeta').textContent='QUESTION '+(index+1);
+ $('question').textContent=item.q;
+ $('feedback').className='feedback';$('feedback').textContent='';
+ $('check').style.display='block';$('check').disabled=true;
+ $('continue').className='btn continue';$('continue').textContent=index===questions.length-1?'See results →':'Continue →';
+ $('options').replaceChildren();
+ item.o.forEach((text,j)=>{
+   const b=document.createElement('button');b.type='button';b.className='option';
+   const letter=document.createElement('span');letter.className='letter';letter.textContent=String.fromCharCode(65+j);
+   const label=document.createElement('span');label.textContent=text;b.append(letter,label);
+   b.addEventListener('click',()=>{if(locked||(progress&&!progress.isReady()&&!restoring))return;chosen=j;document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;if(!restoring)progress?.save();});
+   $('options').appendChild(b);
+ });
+ if(window.MathJax?.typesetPromise) MathJax.typesetPromise([$('question'),$('options')]).catch(()=>{});
+}
+$('check').addEventListener('click',()=>{
+ if(chosen===null||locked||(progress&&!progress.isReady()&&!restoring))return;locked=true;const item=questions[index],buttons=[...document.querySelectorAll('.option')];
+ buttons.forEach((b,j)=>{b.disabled=true;if(j===item.a)b.classList.add('correct');});
+ const f=$('feedback');
+ if(chosen===item.a){score++;streak++;$('xp').textContent=score*10;$('streak').textContent=streak;f.className='feedback show good';f.textContent='✨ Correct! '+item.e;}
+ else{streak=0;$('streak').textContent=streak;buttons[chosen].classList.add('wrong');wrongAttempts.push({q:item.q,chosen:item.o[chosen],answer:item.o[item.a],explanation:item.e});f.className='feedback show bad';f.textContent='Not quite. '+item.e+' Correct answer: '+item.o[item.a]+'.';}
+ $('check').style.display='none';$('continue').className='btn continue show';if(window.MathJax?.typesetPromise) MathJax.typesetPromise([f]).catch(()=>{});if(!restoring)progress?.save();
+});
+$('continue').addEventListener('click',()=>{
+ if(!locked||(progress&&!progress.isReady()&&!restoring))return;index++;
+ if(index<questions.length){render();progress?.save();window.scrollTo({top:0,behavior:'smooth'});return;}
+ $('quiz').style.display='none';$('fill').style.width='100%';$('progressText').textContent='Quiz complete';$('percent').textContent='100%';
+ const pct=Math.round(score/questions.length*100);
+ const card=document.createElement('section');card.className='finish';
+ card.innerHTML='<div class="trophy">🏆</div><h2>Electric Charge Complete!</h2><div class="score">'+score+' / '+questions.length+'</div><p class="muted">'+pct+'% correct • '+(score*10)+' XP earned</p><div id="wrongReview" style="text-align:left;margin-top:18px"></div><button class="btn" id="retryWrong" style="display:'+(wrongAttempts.length?'inline-block':'none')+'">↻ Retry wrong answers ('+wrongAttempts.length+')</button><br><button class="btn" id="retry" style="margin-top:12px">Practice all questions again</button>';
+ const review=card.querySelector('#wrongReview');
+ if(wrongAttempts.length){
+   review.innerHTML='<h3>🧠 Review your mistakes</h3>';
+   wrongAttempts.forEach((w,n)=>{const item=document.createElement('article');item.style.cssText='padding:12px;margin:10px 0;border:2px solid #dce6ef;border-radius:14px;background:#fff';const q=document.createElement('p');q.style.fontWeight='800';q.textContent=(n+1)+'. '+w.q;const yours=document.createElement('p');yours.textContent='Your answer: '+w.chosen;yours.style.color='#a12b30';const correct=document.createElement('p');correct.textContent='Correct answer: '+w.answer;correct.style.color='#245b12';const why=document.createElement('p');why.textContent=w.explanation;why.className='muted';item.append(q,yours,correct,why);review.appendChild(item);});
+ }else{review.innerHTML='<p>🌟 Perfect score! No wrong answers to review.</p>';}
+ $('finishSlot').replaceChildren(card);if(!restoring)progress?.save();
+ function resetQuiz(onlyWrong){
+   if(onlyWrong && wrongAttempts.length){
+     const wrongQs=wrongAttempts.map(w=>originalQuestions.find(q=>q.q===w.q)).filter(Boolean);
+     questions.splice(0,questions.length,...wrongQs);
+   } else { questions.splice(0,questions.length,...originalQuestions); }
+   index=0;score=0;streak=0;wrongAttempts=[];$('xp').textContent='0';$('streak').textContent='0';$('quiz').style.display='block';$('finishSlot').replaceChildren();render();progress?.save();window.scrollTo({top:0,behavior:'smooth'});
+ }
+ $('retry').addEventListener('click',()=>resetQuiz(false));
+ $('retryWrong').addEventListener('click',()=>resetQuiz(true));
+});
+render();
+window.addEventListener('load',()=>{
+ const auth=window.SkillUpAuth?.auth;if(!auth||!window.PhysicsQuizProgress)return;
+ const snapshot=()=>({v:2,index,score,streak,chosen,locked,wrongAttempts,ids:questions.map(q=>originalQuestions.indexOf(q))});
+ const valid=s=>s?.v===2&&Number.isFinite(s.updatedAt)&&Array.isArray(s.ids)&&s.ids.length>0&&s.ids.length<=originalQuestions.length&&new Set(s.ids).size===s.ids.length&&s.ids.every(i=>Number.isInteger(i)&&i>=0&&i<originalQuestions.length)&&Number.isInteger(s.index)&&s.index>=0&&s.index<=s.ids.length&&Number.isInteger(s.score)&&s.score>=0&&s.score<=s.ids.length&&Number.isInteger(s.streak)&&s.streak>=0&&s.streak<=s.score&&(s.chosen===null||[0,1,2,3].includes(s.chosen))&&typeof s.locked==='boolean'&&(!s.locked||s.chosen!==null)&&Array.isArray(s.wrongAttempts);
+ function apply(s){restoring=true;try{
+ questions.splice(0,questions.length,...s.ids.map(i=>originalQuestions[i]));
+ index=Math.min(s.index,questions.length-1);score=s.score;streak=s.streak;wrongAttempts=s.wrongAttempts;render();
+ if(s.chosen!==null){$('options').children[s.chosen].click();if(s.locked){const item=questions[index];locked=true;[...$('options').children].forEach((b,j)=>{b.disabled=true;if(j===item.a)b.classList.add('correct');});if(chosen!==item.a)$('options').children[chosen].classList.add('wrong');$('feedback').className='feedback show '+(chosen===item.a?'good':'bad');$('feedback').textContent=(chosen===item.a?'Correct! ':'Not quite. ')+item.e+(chosen===item.a?'':' Correct answer: '+item.o[item.a]+'.');$('check').style.display='none';$('continue').className='btn continue show';}}
+ $('xp').textContent=score*10;$('streak').textContent=streak;
+ if(s.index===questions.length){locked=true;$('continue').click();}else if(s.locked&&window.MathJax?.typesetPromise){MathJax.typesetPromise([$('feedback')]).catch(()=>{});}
+ }finally{restoring=false;}}
+ progress=PhysicsQuizProgress.mount({auth,db:window.SkillUpAuth.db,concept:'electric-charge',storage:localStorage,valid,apply,snapshot,onReady:()=>{},onSwitch:()=>location.reload()});
+});
+})();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="central-config.js"></script>
+<script src="central-auth.js"></script>
+<script>(async function(){if(window.SkillUpAuth){await window.SkillUpAuth.requireAuth(location.href);}})();</script>
+<script src="/skillup-eye-shield.js?v=20261013-eye-shield-v1"></script>
+<script>/* Local monochrome module: retain PWA support without shared theme injection. */
+if(!document.querySelector('link[rel="manifest"]')){const link=document.createElement("link");link.rel="manifest";link.href="/manifest.webmanifest";document.head.appendChild(link);}
+if("serviceWorker" in navigator && location.protocol==="https:")navigator.serviceWorker.register("/service-worker.js",{scope:"/"}).catch(()=>{});
+</script>
+<script>
+/* This quiz intentionally has no floating audio controls. */
+(function(){
+  function removeQuizAudio(){
+    document.querySelectorAll('#skillup-tts-panel,[id^="skillup-tts-"],[aria-label="Text to speech controls"]').forEach(function(el){el.remove();});
+  }
+  removeQuizAudio();
+  new MutationObserver(removeQuizAudio).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<style>body,header,main,.hero,.quiz,.finish{background:#fff!important;color:#111!important}main{width:min(100% - 24px,720px);margin:12px auto;padding:0 0 24px}main [hidden]{display:none!important}#moduleTitle{font-size:clamp(18px,5vw,22px);line-height:1.3;color:#111}#moduleNav,#energyResults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}#moduleNav button,#energyReset,#energyM{background:#fff;color:#111;border:1px solid #ccc;border-radius:12px;min-height:44px;width:100%;font:inherit;padding:8px}.study{border:1px solid #ddd;border-radius:16px;padding:14px;margin:12px 0}.study h2{font-size:19px}.study p{line-height:1.55}.study svg,.study input{width:100%}.study input{accent-color:#333}.study label{display:block;font-weight:650}.formula,#energyResults span{background:#f4f5f6;padding:10px;border-radius:10px;overflow-wrap:anywhere}#energyResults strong{display:block;font-size:16px}</style><script>(function(){const q=id=>document.getElementById(id);function show(page){document.querySelector('main').dataset.energyPage=page;q('moduleTitle').textContent='Electric Charge · '+page+' '+({Practice:'1/3',Learn:'2/3',Simulator:'3/3'}[page]);document.querySelector('.hero').hidden=q('quiz').hidden=q('finishSlot').hidden=page!=='Practice';q('learnPanel').hidden=page!=='Learn';q('simPanel').hidden=page!=='Simulator';q('moduleNav').replaceChildren();for(const name of ['Practice','Learn','Simulator'].filter(n=>n!==page)){const b=document.createElement('button');b.type='button';const icons={Practice:'<path d="M5 4h14v16H5zM8 9l2 2 4-4M8 15h8"/>',Learn:'<path d="M12 6C8 3 4 4 3 5v14c3-2 6-2 9 0 3-2 6-2 9 0V5c-3-2-6-2-9 1v13"/>',Simulator:'<path d="M9 3h6M10 3v7L4 19q0 2 2 2h12q2 0 2-2l-6-9V3M7 15h10"/>'};b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg><span>'+name+'</span>';b.dataset.module=name;b.onclick=()=>location.assign('physics-electric-charge-'+name.toLowerCase()+'.html');q('moduleNav').append(b)}if(page==='Learn'&&window.MathJax?.tex2chtmlPromise){for(const el of q('learnPanel').querySelectorAll('[data-tex]')){if(el.querySelector('mjx-container'))continue;MathJax.tex2chtmlPromise(el.dataset.tex.slice(2,-2)).then(node=>(()=>{node.setAttribute('aria-hidden','true');node.style.display='none';el.append(node)})()).catch(()=>{})}}window.scrollTo(0,0)}function draw(){const a=+q('ecA').value,b=+q('ecB').value,r=+q('ecR').value,f=8.9875517923e9*Math.abs(a*b)*1e-12/(r*r);for(const [i,v,x] of [[1,a,120-60*r],[2,b,200+60*r]]){q('ecC'+i).setAttribute('cx',x);q('ecC'+i).setAttribute('fill',v>0?'#f4c4bd':v<0?'#bed9f4':'#ddd');q('ecS'+i).setAttribute('x',x);q('ecS'+i).textContent=v>0?'+':v<0?'−':'0'}q('ecKind').textContent=a*b===0?'No point-charge force':a*b>0?'← Repulsion →':'→ Attraction ←';q('ecQuant').textContent='q₁ = '+a+' × 10⁻⁶ C; q₂ = '+b+' × 10⁻⁶ C';q('ecDerive').textContent='F = (8.98755 × 10⁹) × |'+a+' × '+b+'| × 10⁻¹² / '+r+'² = '+f.toPrecision(5)+' N';q('ecIntermediate').textContent='Numerator = '+(8.9875517923e9*Math.abs(a*b)*1e-12).toPrecision(5)+' N·m²; r² = '+(r*r).toFixed(4)+' m²';q('ecFinal').textContent='F = '+f.toPrecision(5)+' N; '+(a*b===0?'no point-charge force':a*b>0?'repulsive':'attractive');q('ecResult').textContent='q₁ = '+a+' µC; q₂ = '+b+' µC; r = '+r.toFixed(1)+' m; F = '+f.toFixed(4)+' N'}for(const id of ['ecA','ecB','ecR'])q(id).addEventListener('input',draw);q('ecReset').onclick=()=>{q('ecA').value=2;q('ecB').value=-2;q('ecR').value=.5;draw()};show('Simulator');draw()})();</script><style id="kinetic-energy-monochrome">
+:root{--green:#222;--green-dark:#111;--blue:#333;--ink:#111;--muted:#555;--line:#ddd;--bg:#fff;--red:#555}
+body,header,main,.hero,.quiz,.finish,.study{background:#fff!important;color:#111!important}
+.hero,.quiz,.finish{border:1px solid #ddd!important;box-shadow:none!important}
+h1,h2,.brand,.back,.xp,.streak,.tag,.score,.letter,.qmeta,.muted{color:#111!important}
+.back,.xp,.streak,.tag,.track,.letter{background:#f5f5f5!important;border-color:#ddd!important}
+.option{background:#fff!important;color:#111!important;border-color:#ccc!important}
+.option.selected{background:#eee!important;border-color:#333!important}
+.option.correct{background:#e9e9e9!important;border-color:#111!important}
+.option.correct .letter::after{content:"✓"}
+.option.wrong{background:#f5f5f5!important;border:2px dashed #555!important}
+.option.wrong .letter::after{content:"×"}
+.feedback.good,.feedback.bad{background:#f5f5f5!important;border:1px solid #555!important;color:#111!important}
+.check,.continue,.finish .btn{background:#222!important;color:#fff!important;box-shadow:none!important}
+.option:focus-visible,.btn:focus-visible,.back:focus-visible,#moduleNav button:focus-visible{outline:2px solid #111!important;outline-offset:3px}
+.review-item p{color:#111!important}
+#moduleNav button{min-width:0;min-height:48px;font-weight:650}
+#energyResults span{min-width:0}
+html,body,body header,body header .nav,body main,body .hero,body .quiz,body .finish{background:#fff!important;color:#111!important;box-shadow:none!important}
+body .hero h1,body .hero>p,body .hero .tags{display:none!important}
+body .hero{padding:14px!important;margin:12px 0!important}
+body .hero .progress-row{margin:0 0 8px!important;color:#111!important}
+body .hero .track{background:#eee!important}
+body .hero .fill{background:#222!important}
+body header .back,body header .xp,body header .streak{background:#fff!important;color:#111!important;border:1px solid #ccc!important;box-shadow:none!important}
+body #options button.option{background:#fff!important;border:1px solid #ccc!important;color:#111!important;box-shadow:none!important}
+body #options button.option.selected{background:#eee!important;border:2px solid #333!important}
+body #options button.option.correct{background:#eee!important;border:2px solid #111!important;opacity:1!important}
+body #options button.option.wrong{background:#f5f5f5!important;border:2px dashed #555!important;opacity:1!important}
+body #options .letter{background:#fff!important;color:#111!important}
+body .question,body .brand small{color:#111!important}
+body .actions .btn{background:#222!important;color:#fff!important;box-shadow:none!important}
+
+</style><script src="physics-page-completion.js?v=unit8-pilot"></script><script src="physics-quiz-progress.js?v=unit8-cloud-v1"></script><script>(function(){const auth=window.SkillUpAuth?.auth;if(!auth||!window.PhysicsPageCompletion)return;const completion=PhysicsPageCompletion.mount({concept:'electric-charge',combined:true,auth,storage:localStorage,reload:()=>location.reload()});const main=document.querySelector('main'),sim=document.getElementById('simPanel'),slot=document.getElementById('finishSlot');new MutationObserver(()=>{if(main.dataset.energyPage==='Learn')completion.complete('learn')}).observe(main,{attributes:true,attributeFilter:['data-energy-page']});for(const event of ['input','change'])sim.addEventListener(event,()=>{if(main.dataset.energyPage==='Simulator')completion.complete('sim')});new MutationObserver(()=>{if(slot.querySelector('.finish'))completion.complete('practice')}).observe(slot,{childList:true});})();</script><style id="energy-subtle-accents">
+body .hero .fill{background:#647e9c!important}
+body #options button.option.selected{background:#eef4fa!important;border-color:#647e9c!important}
+body #options button.option.correct{background:#edf7ef!important;border-color:#53835e!important}
+body #options button.option.wrong{background:#fff1f0!important;border-color:#b76a65!important}
+body .feedback.good{background:#edf7ef!important;border-color:#53835e!important}
+body .feedback.bad{background:#fff1f0!important;border-color:#b76a65!important}
+body #moduleNav button:first-child{border-color:#a5b8ce!important}
+body #moduleNav button:last-child{border-color:#b5a8ce!important}
+</style><style id="boltzmann-pastel-refinement">
+#learnPanel .study:nth-child(1) .formula{background:#eef4fa;color:#182c40}
+#learnPanel .study:nth-child(2) .formula{background:#f3f0fa;color:#29223c}
+#learnPanel .study:nth-child(3){border-left:3px solid #a6c6af}
+#energyResults span:nth-child(odd){background:#eef4fa}
+#energyResults span:nth-child(even){background:#edf7ef}
+#energyT{accent-color:#647e9c}
+#moduleNav button:first-child{background:#f7faff}
+#moduleNav button:last-child{background:#faf8fd}
+</style><style id="boltzmann-option-refinement">
+body #options button.option{min-height:56px;border-radius:12px;font-weight:600}
+body #options button.option.selected:not(.correct):not(.wrong){background:#eef4fa!important;border:2px solid #647e9c!important}
+body #options button.option.correct{background:#edf7ef!important;border:2px solid #53835e!important}
+body #options button.option.wrong{background:#fff1f0!important;border:2px solid #b76a65!important}
+body #options .option.selected .letter{background:#dce8f4!important}
+body #options .option.correct .letter{background:#d8eddd!important}
+body #options .option.wrong .letter{background:#f8dedd!important}
+</style><style>#moduleNav button{display:flex;align-items:center;justify-content:center;gap:8px}#moduleNav svg{width:24px;height:24px;flex:none}#moduleNav [data-module=Practice] svg{color:#42835c}#moduleNav [data-module=Learn] svg{color:#427db5}#moduleNav [data-module=Simulator] svg{color:#8664ae}.formula{color:#17212b!important;visibility:visible!important;font-weight:650}#energyDerivation p{padding:12px;background:#f5f8fc;border-radius:10px;overflow-wrap:anywhere;line-height:1.6}#energyDerivation h3{font-size:17px}</style><style id="monochrome-module-navigation">#moduleNav button[data-module]{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;background:#fff!important;color:#111!important;border:1px solid #ccc!important;min-width:0}#moduleNav button[data-module] svg{color:#111!important;stroke:currentColor;width:22px;height:22px;flex:0 0 22px}#moduleNav button[data-module] span{white-space:nowrap}@media(max-width:360px){#moduleNav button[data-module]{gap:5px;padding:6px;font-size:14px}#moduleNav button[data-module] svg{width:19px;height:19px;flex-basis:19px}}</style><style>body .hero{display:none!important}body #options button.option{border-color:#222!important}#moduleNav button[data-module]{border-color:#222!important}.ecFormula{background:#f4f6f8;padding:12px;border-radius:10px;overflow-wrap:anywhere}.ecFallback{display:inline!important;visibility:visible!important;color:#111!important}.ecMath mjx-container{max-width:100%;overflow-x:auto}#ecReset{width:100%;min-height:48px;border:1px solid #222;background:white;border-radius:12px}#simPanel label{margin:12px 0}#ecIntermediate,#ecFinal{background:white;padding:10px;border-radius:8px}</style><script>(function(){async function render(){if(!window.MathJax?.tex2chtmlPromise)return;for(const el of document.querySelectorAll('.ecMath')){if(el.closest('[hidden]')||el.dataset.busy||el.querySelector('mjx-container'))continue;el.dataset.busy='1';try{const node=await MathJax.tex2chtmlPromise(el.dataset.tex);if(!node.querySelector('mjx-merror'))el.append(node)}catch(e){}finally{delete el.dataset.busy}}}window.addEventListener('load',render);new MutationObserver(render).observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['hidden']});})();</script></body>
+</html>

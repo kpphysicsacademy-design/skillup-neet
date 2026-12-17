@@ -1,18 +1,19 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Practice Mutual Inductance with SkillUp Physics Easy Mode, 30 concept and numerical questions.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Mutual inductance, coupled coils and induced EMF simulator.">
 <title>SkillUp | Mutual Inductance — Easy Quiz</title>
 <style>
+
 :root{--green:#58cc02;--green-dark:#46a302;--blue:#1cb0f6;--ink:#243447;--muted:#64748b;--line:#dce6ef;--bg:#f3f9ff;--red:#ff4b4b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
-.nav{max-width:720px;margin:auto;min-height:68px;padding:9px 14px;display:flex;align-items:center;gap:10px}
-.back{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border:2px solid var(--line);border-radius:13px;background:#f2f9ff;color:#174a78;text-decoration:none;font-size:20px}
-.brand{flex:1 1 auto;min-width:0;font-weight:950;color:#174a78;white-space:nowrap;font-size:clamp(16px,4.5vw,20px)}.brand small{display:block;font-size:9px;letter-spacing:.8px;color:var(--muted)}
-.xp{background:#fff4cf;border:1px solid #f4df9a;border-radius:99px;padding:8px 10px;font-weight:900;font-size:13px;white-space:nowrap}
-.streak{background:#fff0e8;border:1px solid #ffd4bd;border-radius:99px;padding:8px 10px;font-size:12px;font-weight:900;color:#b94a17;white-space:nowrap}
+.nav{max-width:720px;margin:auto;min-height:58px;padding:9px 14px;display:flex;align-items:center;gap:10px}
+.back{display:grid;place-items:center;width:40px;height:40px;border:2px solid var(--line);border-radius:13px;background:#f2f9ff;color:#174a78;text-decoration:none;font-size:20px}
+.brand{font-weight:950;color:#174a78}.brand small{display:block;font-size:9px;letter-spacing:.8px;color:var(--muted)}
+.xp{margin-left:auto;background:#fff4cf;border:1px solid #f4df9a;border-radius:99px;padding:7px 10px;font-weight:900;font-size:13px}
 main{max-width:720px;margin:auto;padding:18px 13px 48px}
 .hero,.quiz,.finish{background:#fff;border:2px solid #e2edf7;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 4px 0 #dce8f3}
 h1{margin:0 0 6px;font-size:clamp(24px,5vw,32px);line-height:1.2;color:#174a78}.muted{color:var(--muted);font-size:13px;line-height:1.45;margin:0}
@@ -21,158 +22,208 @@ h1{margin:0 0 6px;font-size:clamp(24px,5vw,32px);line-height:1.2;color:#174a78}.
 .track{height:11px;border-radius:99px;background:#e2edf7;overflow:hidden}.fill{height:100%;width:0;background:var(--green);border-radius:99px;transition:width .2s}
 .qmeta{font-size:12px;color:var(--muted);font-weight:900;text-transform:uppercase;letter-spacing:.4px}
 .question{font-size:clamp(20px,4.5vw,26px);line-height:1.35;margin:12px 0 18px;font-weight:850}
-.options{display:grid;gap:10px}.option{display:flex;gap:11px;align-items:center;width:100%;min-height:56px;padding:12px;text-align:left;background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:15px;color:var(--ink);font-size:15px;font-weight:750;line-height:1.4;cursor:pointer}
+.options{display:grid;gap:10px}.option{display:flex;gap:11px;align-items:center;width:100%;min-height:51px;padding:12px;text-align:left;background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:15px;color:var(--ink);font-size:15px;font-weight:750;line-height:1.35;cursor:pointer}
 .letter{flex:0 0 28px;height:28px;border:2px solid var(--line);border-radius:9px;display:grid;place-items:center;font-size:12px;color:#60758a}
 .option:hover:not(:disabled){border-color:var(--blue);background:#f0faff}.option.selected{border-color:var(--blue);background:#e8f7ff}.option.correct{border-color:var(--green);background:#efffe7}.option.wrong{border-color:var(--red);background:#fff0f0}.option:disabled{cursor:default}
-.feedback{display:none;margin-top:14px;padding:13px;border-radius:14px;font-size:14px;line-height:1.5;font-weight:650}.feedback.show{display:block}.feedback.good{background:#efffe7;border:2px solid #c8f0b2}.feedback.bad{background:#fff0f0;border:2px solid #ffcaca}
+.feedback{display:none;margin-top:14px;padding:13px;border-radius:14px;font-size:14px;line-height:1.5}.feedback.show{display:block}.feedback.good{background:#efffe7;border:2px solid #c8f0b2}.feedback.bad{background:#fff0f0;border:2px solid #ffcaca}
 .actions{display:flex;gap:10px;margin-top:16px}.btn{flex:1;min-height:48px;border:0;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:900;cursor:pointer}.check{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}.continue{display:none;background:var(--blue);color:#fff;box-shadow:0 4px 0 #1596d0}.continue.show{display:block}.btn:disabled{opacity:.45;cursor:not-allowed}
-.finish{text-align:center;padding:26px 18px}.trophy{font-size:58px}.score{font-size:42px;font-weight:950;color:#174a78}.finish h2{margin:6px 0 10px}.finish .btn{margin-top:16px;max-width:280px;background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}
-.review{padding:12px;margin:10px 0;border:2px solid var(--line);border-radius:14px;background:#fff;text-align:left}.review p{margin:6px 0;line-height:1.45}.review .your{color:#a12b30}.review .right{color:#245b12}
-@media(max-width:480px){main{padding:12px 10px 34px}.hero,.quiz,.finish{padding:15px;border-radius:18px}.option{font-size:14px;padding:11px}.question{font-size:21px}.nav{gap:7px;padding:9px 10px}.xp,.streak{padding:7px 8px;font-size:11px}.brand{font-size:16px}.brand small{font-size:8px}}
-@media(max-width:360px){.nav{gap:5px;padding-inline:7px}.back{flex-basis:36px;width:36px;height:36px}.brand{font-size:14px}.xp,.streak{padding:6px;font-size:10px}}
-.option:focus-visible,.btn:focus-visible,.back:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
-<style>
+.finish{text-align:center;padding:26px 18px}.trophy{font-size:58px}.score{font-size:42px;font-weight:950;color:#174a78}.finish h2{margin:6px 0 10px}.finish .btn{margin-top:16px;max-width:260px;background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}
+@media(max-width:480px){main{padding:12px 10px 34px}.hero,.quiz,.finish{padding:15px;border-radius:18px}.option{font-size:14px;padding:11px}.question{font-size:21px}}
+.streak{background:#fff0e8;border:1px solid #ffd4bd;border-radius:99px;padding:7px 10px;font-size:12px;font-weight:900;color:#b94a17;white-space:nowrap}\n.option:focus-visible,.btn:focus-visible,.back:focus-visible{outline:3px solid #1cb0f6;outline-offset:3px}\n.option{min-height:56px;line-height:1.4}\n.feedback{font-weight:650}\n@media(max-width:480px){.nav{gap:7px}.xp,.streak{padding:6px 8px;font-size:11px}.streak{max-width:100px}}\n@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-:root{--green:#58cc02;--gd:#46a302;--blue:#1cb0f6;--ink:#243447;--muted:#64748b;--line:#dce6ef;--bg:#f3f9ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}.nav{max-width:720px;margin:auto;min-height:62px;padding:9px 14px;display:flex;align-items:center;gap:10px}
-.back{display:grid;place-items:center;width:40px;height:40px;border:2px solid var(--line);border-radius:13px;background:#f2f9ff;color:#174a78;text-decoration:none;font-size:20px}
-.brand{font-weight:950;color:#174a78;flex:1}.brand small{display:block;font-size:9px;letter-spacing:.8px;color:var(--muted)}
-.xp,.streak{padding:8px 10px;border-radius:99px;font-weight:900;font-size:12px;white-space:nowrap}.xp{background:#fff4cf;border:1px solid #f4df9a}.streak{background:#fff0e8;border:1px solid #ffd4bd;color:#b94a17}
-main{max-width:720px;margin:auto;padding:16px 13px 42px}.hero,.learn-card{background:#fff;border:2px solid #e2edf7;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 4px 0 #dce8f3}
-h1{margin:0 0 7px;font-size:clamp(24px,5vw,32px);line-height:1.2;color:#174a78}.muted{color:var(--muted);font-size:14px;line-height:1.55;margin:0}
-.tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.tag{border-radius:99px;background:#eef8ff;color:#23618a;padding:6px 10px;font-size:11px;font-weight:850}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px;background:#eaf3fb;border-radius:15px;margin:0 0 14px}.tab{display:block;text-align:center;border:0;border-radius:11px;padding:12px;font-weight:900;color:#42617a;background:transparent;text-decoration:none;cursor:pointer}.tab.active{background:#fff;color:#174a78;box-shadow:0 2px 5px #d5e3ef}
-.learn-card h2{margin:0 0 9px;color:#174a78;font-size:19px}.learn-card h3{font-size:15px;color:#245b78;margin:13px 0 6px}.learn-card p,.learn-card li{font-size:14px;line-height:1.65;color:#40566b}.learn-card ul,.learn-card ol{padding-left:21px}.learn-card li{margin:5px 0}
-.formula{padding:13px;border-radius:13px;background:#efffe7;border:1px solid #c8f0b2;text-align:center;font-weight:900;color:#245b12;font-size:18px;margin:10px 0}.formula small{display:block;font-size:12px;font-weight:650;color:#56724a;margin-top:5px}
-.tip{background:#eef8ff;border-left:4px solid var(--blue);padding:11px 13px;border-radius:9px;font-size:13px;line-height:1.55;color:#285878;margin-top:10px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.mini{background:#f6fbff;border:1px solid var(--line);border-radius:13px;padding:11px;font-size:13px;color:#40566b}.mini b{display:block;color:#174a78}
-.example{background:#fffdf5;border:2px solid #f4df9a;border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 4px 0 #f4edcf}.example h2{margin:0 0 9px;color:#174a78;font-size:19px}.example h3{font-size:15px;color:#245b78;margin:13px 0 6px}.example p{font-size:14px;line-height:1.65;color:#40566b}.steps{background:#fff;border:1px solid #f0e4b7;border-radius:12px;padding:12px;margin:8px 0 12px;font-size:14px;line-height:1.7;color:#40566b}
-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}th,td{padding:10px;text-align:left;border-bottom:1px solid var(--line)}th{background:#f1f8ff;color:#174a78}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}.btn{display:inline-flex;justify-content:center;align-items:center;min-height:49px;padding:12px 17px;border:0;border-radius:14px;text-decoration:none;font-size:14px;font-weight:900}.primary{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--gd)}.secondary{background:#e8f7ff;color:#17618e;border:2px solid #bfe6fa}
-.foot{text-align:center;color:#8291a0;font-size:12px;margin-top:20px}
-button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-@media(max-width:480px){main{padding:12px 10px 34px}.hero,.learn-card,.example{padding:15px;border-radius:18px}.grid{grid-template-columns:1fr}.nav{gap:6px;padding-inline:9px}.xp,.streak{font-size:10px;padding:7px}table{font-size:12px}th,td{padding:8px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Mobile header refinement: keep branding, XP and streak on one balanced row */
+.nav{display:flex;align-items:center;gap:10px;min-height:72px;padding:10px 14px}
+.back{flex:0 0 42px;width:42px;height:42px}
+.brand{flex:1 1 auto;min-width:0;line-height:1.1;white-space:nowrap;font-size:clamp(16px,4.5vw,20px)}
+.brand small{margin-top:4px;font-size:9px;line-height:1.25;letter-spacing:.7px;white-space:normal}
+.xp,.streak{display:flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;white-space:nowrap;line-height:1.15}
+.xp{margin-left:0;padding:9px 11px;font-size:13px}
+.streak{padding:9px 11px;font-size:12px}
+@media(max-width:480px){
+  .nav{gap:7px;padding:9px 10px;min-height:68px}
+  .back{flex-basis:40px;width:40px;height:40px}
+  .brand{font-size:17px}
+  .brand small{font-size:8px;letter-spacing:.55px}
+  .xp{padding:8px 9px;font-size:12px}
+  .streak{padding:8px 9px;font-size:11px;max-width:none}
+}
+@media(max-width:360px){
+  .nav{gap:5px;padding-inline:7px}
+  .back{flex-basis:36px;width:36px;height:36px}
+  .brand{font-size:15px}
+  .brand small{font-size:7px;letter-spacing:.3px}
+  .xp{padding:7px;font-size:11px}
+  .streak{padding:7px;font-size:10px}
+}
+
 
 </style>
-<link rel="stylesheet" href="physics-duolingo-quiz.css?v=1">
+
+<script>window.MathJax={svg:{fontCache:'none'},tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
 </head>
 <body>
-<header><div class="nav"><a class="back" href="physics-home-fast.html" aria-label="Back to Physics Path">←</a><div class="brand">SkillUp<small>PHYSICS • EASY MODE</small></div><div class="xp">⭐ <span id="xp">0</span> XP</div><div class="streak">🔥 <span id="streak">0</span> streak</div></div></header>
-<main>
-<section class="hero"><h1>🧲 Mutual Inductance</h1><p class="muted">Understand mutual induction, flux linkage, coupling and transformer applications, then practise with 30 explained questions.</p><div class="tags"><span class="tag">🌱 Easy Mode</span><span class="tag">🧠 30 questions</span><span class="tag">✨ Explanations</span></div><div class="progress-row"><span id="progressText">Question 1 of 30</span><span id="percent">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></section>
-<div class="tabs" role="tablist" aria-label="Lesson and practice"><button class="tab active" id="learnTab" role="tab" aria-selected="true" aria-controls="learnPanel">📘 Learn</button><button class="tab" id="practiceTab" role="tab" aria-selected="false" aria-controls="quiz">🧠 Practice · 30 MCQs</button></div>
-<section id="learnPanel" aria-label="Learn mutual inductance">
-<article class="learn-card"><h2>1. Mutual induction</h2><p>Consider two coils placed close to each other. The first is the <b>primary coil</b> and the second is the <b>secondary coil</b>. When current in the primary changes, the magnetic field it produces also changes. The changing magnetic flux linked with the secondary induces an emf in it. This phenomenon is called <b>mutual induction</b>.</p><div class="formula">Changing primary current → changing flux → induced emf</div><h3>Sequence of events</h3><ol><li>Current in the primary coil changes.</li><li>The magnetic field and flux produced by it change.</li><li>Some of this changing flux links the secondary coil.</li><li>An emf is induced in the secondary coil.</li></ol><div class="tip"><b>Remember:</b> Current does not travel from one coil to the other. The changing magnetic field links the coils and induces emf.</div></article>
-<article class="learn-card"><h2>2. Magnetic flux linkage</h2><p>Magnetic flux through one turn is Φ. If a coil has N turns and the same flux passes through each turn, its flux linkage is NΦ.</p><div class="formula">Flux linkage = NΦ<small>N = number of turns; Φ = magnetic flux through one turn</small></div><p>Φ₂₁ represents the flux through each turn of coil 2 due to current in coil 1. The flux linkage of coil 2 is N₂Φ₂₁.</p></article>
-<article class="learn-card"><h2>3. Coefficient of mutual inductance (M)</h2><p>Mutual inductance measures how effectively a changing current in one coil produces flux linkage in the other coil.</p><div class="formula">M = N₂Φ₂₁ / I₁<small>For a linear magnetic system with fixed coil arrangement</small></div><p>The induced emf in coil 2 due to changing current in coil 1 is:</p><div class="formula">ε₂ = −M (dI₁/dt)<small>Magnitude: |ε₂| = M |dI₁/dt|</small></div><p>The negative sign represents <b>Lenz's law</b>: the induced emf opposes the change that produces it.</p><div class="grid"><div class="mini"><b>SI unit</b>Henry (H)</div><div class="mini"><b>Dimensional formula</b>[ML²T⁻²A⁻²]</div></div></article>
-<article class="learn-card"><h2>4. Meaning of one henry</h2><p>Two coils have mutual inductance 1 H if a current changing at 1 A s⁻¹ in one coil induces an emf of magnitude 1 V in the other coil.</p><div class="formula">1 H = 1 V per (A s⁻¹)</div></article>
-<article class="learn-card"><h2>5. Factors affecting mutual inductance</h2><ul><li><b>Number of turns:</b> More turns generally increase flux linkage.</li><li><b>Coil area and shape:</b> Affect the magnetic flux produced and captured.</li><li><b>Separation:</b> Closer coils generally have stronger coupling.</li><li><b>Orientation:</b> Alignment changes how much flux links the second coil.</li><li><b>Core material:</b> A high-permeability core can increase linked flux.</li><li><b>Leakage flux:</b> Flux that does not link the other coil reduces coupling.</li></ul></article>
-<article class="learn-card"><h2>6. Coefficient of coupling (k)</h2><p>The coefficient of coupling describes the fraction of magnetic flux produced by one coil that links the other coil. Its value lies between zero and one.</p><div class="formula">M = k√(L₁L₂)<small>0 ≤ k ≤ 1; L₁ and L₂ are self-inductances</small></div><div class="grid"><div class="mini"><b>k = 0</b>No mutual flux linkage in the ideal limiting case.</div><div class="mini"><b>k = 1</b>Perfect coupling; all relevant flux links the other coil.</div></div></article>
-<article class="example"><h2>7. Worked examples</h2><h3>Example 1 — induced emf</h3><p>M = 0.5 H and primary current changes at 4 A s⁻¹. Find induced emf magnitude.</p><div class="steps">|ε₂| = M |dI₁/dt| = 0.5 × 4 = <b>2 V</b></div><h3>Example 2 — mutual inductance</h3><p>L₁ = 4 H, L₂ = 9 H and k = 0.5. Find M.</p><div class="steps">M = k√(L₁L₂) = 0.5 × √(4 × 9) = 0.5 × 6 = <b>3 H</b></div><h3>Example 3 — current change over time</h3><p>M = 0.2 H and current changes by 3 A in 0.1 s.</p><div class="steps">ΔI/Δt = 3/0.1 = 30 A s⁻¹<br>|ε₂| = 0.2 × 30 = <b>6 V</b></div></article>
-<article class="learn-card"><h2>8. Transformer application</h2><p>A transformer transfers electrical energy between two windings using mutual induction. Alternating current in the primary creates changing magnetic flux in the core; this flux links the secondary and induces an alternating emf.</p><div class="formula">Vₛ / Vₚ = Nₛ / Nₚ<small>For an ideal transformer, voltage ratio equals turns ratio</small></div><table><thead><tr><th>Type</th><th>Turns</th><th>Effect</th></tr></thead><tbody><tr><td>Step-up</td><td>Nₛ &gt; Nₚ</td><td>Raises voltage</td></tr><tr><td>Step-down</td><td>Nₛ &lt; Nₚ</td><td>Lowers voltage</td></tr></tbody></table><p>Steady DC does not produce continuing induced emf after the switching transient because the magnetic flux becomes constant. Laminated transformer cores reduce eddy-current losses.</p></article>
-<article class="learn-card"><h2>⭐ Quick revision</h2><ul><li>Changing current in one coil induces emf in another coupled coil.</li><li>Flux linkage = NΦ.</li><li>Induced emf: ε₂ = −M(dI₁/dt).</li><li>Magnitude: |ε₂| = M|dI₁/dt|.</li><li>Coupling relation: M = k√(L₁L₂), where 0 ≤ k ≤ 1.</li><li>SI unit of mutual inductance: henry (H).</li><li>Transformers work on mutual induction.</li></ul><div class="tip">Finish the lesson, then test your understanding with 30 questions. Incorrect answers can be reviewed at the end of the quiz.</div><div class="actions"><a class="btn primary" href="physics-mutual-inductance.html">Start 30-question quiz →</a><a class="btn secondary" href="physics-home-fast.html">Physics home</a></div></article>
-</section>
-<section class="quiz" id="quiz" style="display:none" aria-label="Mutual inductance practice quiz"><div class="qmeta" id="qmeta">QUESTION 1</div><h2 class="question" id="question"></h2><div class="options" id="options"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="actions"><button class="btn check" id="check" disabled>Check answer</button><button class="btn continue" id="continue">Continue →</button></div></section>
-<div id="finishSlot"></div><p class="foot">SkillUp Physics · Understand · Practise · Improve</p>
+<header><div class="nav"><a class="back" href="physics-home-fast.html" aria-label="Back to Physics Path">←</a><div class="brand">SkillUp<small>PHYSICS</small></div><div class="xp">⭐ <span id="xp">0</span> XP</div><div class="streak" aria-live="polite">🔥 <span id="streak">0</span> streak</div></div></header>
+<main><h1 id="moduleTitle">Mutual Inductance · Practice</h1><nav id="moduleNav" aria-label="Learning modules"></nav><section id="learnPanel" hidden><article class="study"><h2>1. Mutual inductance</h2><p>A changing current in the primary coil changes the magnetic flux linked with a nearby secondary coil, inducing an EMF even if the secondary is open.</p><svg class="skillDiagram" viewBox="0 0 320 140" role="img" aria-label="Two coupled coils"><rect x="35" y="45" width="250" height="45" rx="8" fill="#dce5ed"/><ellipse cx="50" cy="67" rx="10" ry="40" fill="none" stroke="#3978b5" stroke-width="3"/><ellipse cx="180" cy="67" rx="10" ry="40" fill="none" stroke="#527c65" stroke-width="3"/><ellipse cx="65" cy="67" rx="10" ry="40" fill="none" stroke="#3978b5" stroke-width="3"/><ellipse cx="195" cy="67" rx="10" ry="40" fill="none" stroke="#527c65" stroke-width="3"/><ellipse cx="80" cy="67" rx="10" ry="40" fill="none" stroke="#3978b5" stroke-width="3"/><ellipse cx="210" cy="67" rx="10" ry="40" fill="none" stroke="#527c65" stroke-width="3"/><ellipse cx="95" cy="67" rx="10" ry="40" fill="none" stroke="#3978b5" stroke-width="3"/><ellipse cx="225" cy="67" rx="10" ry="40" fill="none" stroke="#527c65" stroke-width="3"/><ellipse cx="110" cy="67" rx="10" ry="40" fill="none" stroke="#3978b5" stroke-width="3"/><ellipse cx="240" cy="67" rx="10" ry="40" fill="none" stroke="#527c65" stroke-width="3"/><ellipse cx="125" cy="67" rx="10" ry="40" fill="none" stroke="#3978b5" stroke-width="3"/><ellipse cx="255" cy="67" rx="10" ry="40" fill="none" stroke="#527c65" stroke-width="3"/><ellipse cx="140" cy="67" rx="10" ry="40" fill="none" stroke="#3978b5" stroke-width="3"/><ellipse cx="270" cy="67" rx="10" ry="40" fill="none" stroke="#527c65" stroke-width="3"/><text x="95" y="125" text-anchor="middle" font-size="12">Primary N₁</text><text x="225" y="125" text-anchor="middle" font-size="12">Secondary N₂</text></svg><p>For linear magnetic coupling, with fixed geometry and consistent winding orientation:</p><p class="ecFormula"><span class="safeEquation">N₂Φ₂₁ = MI₁</span><span class="safeMathJax" data-equation="N_2\Phi_{21}=MI_1" hidden></span></p><p class="ecFormula"><span class="safeEquation">M = <span class="ecFraction"><span>N₂Φ₂₁</span><span>I₁</span></span></span><span class="safeMathJax" data-equation="M=\frac{N_2\Phi_{21}}{I_1}" hidden></span></p><p>SI unit: henry (H).</p></article><article class="study"><h2>2. Detailed derivation</h2><p>Apply Faraday’s law to the secondary flux linkage. For constant M:</p><p class="ecFormula"><span class="safeEquation">ε₂ = −<span class="ecFraction"><span>d(MI₁)</span><span>dt</span></span> = −M <span class="ecFraction"><span>dI₁</span><span>dt</span></span></span><span class="safeMathJax" data-equation="\varepsilon_2=-\frac{d(MI_1)}{dt}=-M\frac{dI_1}{dt}" hidden></span></p><p>For two long coaxial solenoids sharing length ℓ and common linked area A, neglect leakage and end effects. The primary field is:</p><p class="ecFormula"><span class="safeEquation">B₁ = <span class="ecFraction"><span>μN₁I₁</span><span>ℓ</span></span></span><span class="safeMathJax" data-equation="B_1=\frac{\mu N_1I_1}{\ell}" hidden></span></p><p>Each secondary turn links flux B₁A. Multiply by N₂ and divide by I₁:</p><p class="ecFormula"><span class="safeEquation">N₂Φ₂₁ = <span class="ecFraction"><span>μN₁N₂I₁A</span><span>ℓ</span></span></span><span class="safeMathJax" data-equation="N_2\Phi_{21}=\frac{\mu N_1N_2I_1A}{\ell}" hidden></span></p><p class="ecFormula"><span class="safeEquation">M = <span class="ecFraction"><span>μN₁N₂A</span><span>ℓ</span></span></span><span class="safeMathJax" data-equation="\boxed{M=\frac{\mu N_1N_2A}{\ell}}" hidden></span></p><p>For general coupled coils, the magnitude of mutual inductance is:</p><p class="ecFormula"><span class="safeEquation">|M| = k√(L₁L₂), 0 ≤ k ≤ 1</span><span class="safeMathJax" data-equation="|M|=k\sqrt{L_1L_2},\quad 0\le k\le1" hidden></span></p><div class="skillTip"><strong>Exam skill</strong><p>Mutual inductance depends on geometry, permeability and coupling. A steady primary current produces no secondary EMF. Distinguish self-inductance (same coil) from mutual inductance (different coils).</p></div></article><article class="study"><h2>3. Worked example</h2><p>M = 0.4 H. Primary current rises from 1 A to 3 A in 0.2 s.</p><p class="ecFormula"><span class="safeEquation">ε₂ = −0.4 × <span class="ecFraction"><span>3 − 1</span><span>0.2</span></span> = −4 V</span><span class="safeMathJax" data-equation="\varepsilon_2=-0.4\frac{3-1}{0.2}=-4\,\mathrm V" hidden></span></p><p>The sign follows the chosen winding orientation and Lenz’s law.</p></article></section><section id="simPanel" hidden><article class="study"><h2>Coupled coil laboratory</h2><label>Mutual inductance (H)<input id="ecA" type="range" min="0" max="2" step="0.1" value="0.4"></label><label>Primary current change (A)<input id="ecR" type="range" min="-5" max="5" step="0.5" value="2"></label><label>Time interval (s)<input id="ecN" type="range" min="0.1" max="2" step="0.1" value="0.2"></label><svg class="skillDiagram" viewBox="0 0 320 140" role="img" aria-label="Two coupled coils"><rect x="35" y="45" width="250" height="45" rx="8" fill="#dce5ed"/><ellipse cx="50" cy="67" rx="10" ry="40" fill="none" stroke="#3978b5" stroke-width="3"/><ellipse cx="180" cy="67" rx="10" ry="40" fill="none" stroke="#527c65" stroke-width="3"/><ellipse cx="65" cy="67" rx="10" ry="40" fill="none" stroke="#3978b5" stroke-width="3"/><ellipse cx="195" cy="67" rx="10" ry="40" fill="none" stroke="#527c65" stroke-width="3"/><ellipse cx="80" cy="67" rx="10" ry="40" fill="none" stroke="#3978b5" stroke-width="3"/><ellipse cx="210" cy="67" rx="10" ry="40" fill="none" stroke="#527c65" stroke-width="3"/><ellipse cx="95" cy="67" rx="10" ry="40" fill="none" stroke="#3978b5" stroke-width="3"/><ellipse cx="225" cy="67" rx="10" ry="40" fill="none" stroke="#527c65" stroke-width="3"/><ellipse cx="110" cy="67" rx="10" ry="40" fill="none" stroke="#3978b5" stroke-width="3"/><ellipse cx="240" cy="67" rx="10" ry="40" fill="none" stroke="#527c65" stroke-width="3"/><ellipse cx="125" cy="67" rx="10" ry="40" fill="none" stroke="#3978b5" stroke-width="3"/><ellipse cx="255" cy="67" rx="10" ry="40" fill="none" stroke="#527c65" stroke-width="3"/><ellipse cx="140" cy="67" rx="10" ry="40" fill="none" stroke="#3978b5" stroke-width="3"/><ellipse cx="270" cy="67" rx="10" ry="40" fill="none" stroke="#527c65" stroke-width="3"/><text x="95" y="125" text-anchor="middle" font-size="12">Primary N₁</text><text x="225" y="125" text-anchor="middle" font-size="12">Secondary N₂</text></svg><p id="ecKind" aria-live="polite"></p><p>Fixed coupling and uniform primary current change; secondary open circuit.</p><div class="ecFormula"><strong>Step-by-step calculation</strong><p id="ecQuant"></p><p id="ecDerive"></p><p id="ecIntermediate"></p><p id="ecFinal" aria-live="polite"></p></div><button id="ecReset" type="button">Reset</button></article></section>
+<section class="hero"><div class="progress-row"><span id="progressText">Question 1 of 30</span><span id="percent">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></section>
+<section class="quiz" id="quiz"><div class="qmeta" id="qmeta">QUESTION 1</div><h2 class="question" id="question"></h2><div class="options" id="options"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="actions"><button class="btn check" id="check" disabled>Check answer</button><button class="btn continue" id="continue">Continue →</button></div></section>
+<div id="finishSlot"></div>
 </main>
 <script>
 (function(){
 'use strict';
-const questions = [
-["Mutual induction is the phenomenon in which a changing current in one coil induces emf in:",["The same coil only","A nearby coupled coil","An insulating plate","A stationary charge"],1,"A changing magnetic flux from one coil links the second coil and induces emf in it."],
-["The SI unit of mutual inductance is:",["Weber","Tesla","Henry","Farad"],2,"Mutual inductance is measured in henry (H)."],
-["The magnitude of induced emf in coil 2 is:",["M × |dI₁/dt|","M × I₁","I₁/M","M × resistance"],0,"From e₂ = −M(dI₁/dt), the magnitude is M|dI₁/dt|."],
-["The negative sign in the mutual induction equation represents:",["Ohm’s law","Lenz’s law","Coulomb’s law","Joule’s law"],1,"The induced emf opposes the change in flux that produces it."],
-["If M = 0.5 H and the primary current changes at 4 A s⁻¹, induced emf magnitude is:",["0.125 V","2 V","4 V","8 V"],1,"|e| = 0.5 × 4 = 2 V."],
-["Mutual inductance depends on:",["Only the current value","Only wire resistance","Coil geometry, turns and magnetic coupling","Only battery emf"],2,"Turns, shape, area, orientation, separation and core permeability affect M."],
-["For two coils, the relation among M, L₁, L₂ and coupling coefficient k is:",["M = k√(L₁L₂)","M = L₁ + L₂","M = kL₁L₂","M = √(L₁/L₂)"],0,"M = k√(L₁L₂), where 0 ≤ k ≤ 1."],
-["If L₁ = 4 H, L₂ = 9 H and k = 0.5, M is:",["1 H","2 H","3 H","6 H"],2,"M = 0.5√(4 × 9) = 0.5 × 6 = 3 H."],
-["If the current in the primary coil is steady, the induced emf in the secondary is:",["Zero","Maximum","Infinite","Equal to primary current"],0,"Steady current produces steady flux, so dI/dt = 0 and induced emf is zero."],
-["One henry of mutual inductance produces 1 V when current changes at:",["1 A","1 A s⁻¹","1 C s⁻¹","1 Wb s⁻¹"],1,"By definition, 1 H gives 1 V for a current-change rate of 1 A per second."],
-["If M = 0.2 H and current changes by 3 A in 0.1 s, induced emf magnitude is:",["0.6 V","3 V","6 V","60 V"],2,"Rate = 3/0.1 = 30 A s⁻¹; emf = 0.2 × 30 = 6 V."],
-["The coefficient of coupling k for two coils can have values in the range:",["k < 0 only","0 to 1","1 to 2","Any value above 1"],1,"The fraction of flux linked is between zero and one."],
-["For perfect magnetic coupling, the coefficient of coupling is:",["0","0.5","1","2"],2,"Perfect coupling means all relevant flux links the other coil, so k = 1."],
-["If L₁ = 2 H, L₂ = 8 H and M = 2 H, the coefficient k is:",["0.25","0.5","0.75","1"],1,"k = M/√(L₁L₂) = 2/√16 = 0.5."],
-["The flux linkage of coil 2 due to current I₁ in coil 1 is:",["N₂Φ₂₁","N₁I₁","I₁/N₂","Φ₂₁/I₁"],0,"Flux linkage is number of turns multiplied by flux through each turn."],
-["A transformer works mainly on the principle of:",["Self-induction alone","Mutual induction","Electrostatic induction","Thermoelectric effect"],1,"Changing flux produced by the primary links the secondary and induces emf."],
-["A transformer normally cannot operate on steady DC because:",["DC has no voltage","The flux does not continuously change","The core has no permeability","The secondary has no turns"],1,"After the switching transient, steady DC gives constant flux and no continuing induced emf."],
-["In an ideal step-up transformer:",["Nₛ < Nₚ","Nₛ = Nₚ","Nₛ > Nₚ","Nₛ = 0"],2,"A step-up transformer has more secondary turns than primary turns."],
-["For an ideal transformer, the voltage ratio is:",["Vₛ/Vₚ = Nₛ/Nₚ","Vₛ/Vₚ = Nₚ/Nₛ","VₛVₚ = Nₛ + Nₚ","Vₛ = Vₚ always"],0,"The induced voltage ratio equals the turns ratio in an ideal transformer."],
-["If primary current changes from 1 A to 5 A in 2 s and M = 0.3 H, emf magnitude is:",["0.3 V","0.6 V","1.2 V","2.4 V"],1,"Rate = (5 − 1)/2 = 2 A s⁻¹; emf = 0.3 × 2 = 0.6 V."],
-["Which change generally increases mutual inductance?",["Increasing magnetic coupling","Increasing coil separation greatly","Turning coils perpendicular","Removing a high-permeability core"],0,"Stronger coupling increases the flux from one coil linking the other."],
-["Leakage flux is the part of magnetic flux that:",["Links both coils","Does not link the other coil","Is always zero","Exists only in vacuum"],1,"Leakage flux fails to link the coupled winding."],
-["The dimensional formula of inductance is:",["[ML²T⁻²A⁻²]","[MLT⁻²A⁻¹]","[M⁰L²T⁻¹A⁻¹]","[ML²T⁻¹A⁻²]"],0,"Henry = volt-second per ampere, giving [ML²T⁻²A⁻²]."],
-["If M = 1.5 H and |dI/dt| = 2 A s⁻¹, induced emf magnitude is:",["0.75 V","1.5 V","3 V","4.5 V"],2,"|e| = 1.5 × 2 = 3 V."],
-["The mutual inductance of two coils is affected by their relative:",["Colour","Orientation","Insulation colour","Terminal labels only"],1,"Relative orientation changes how much magnetic flux links the second coil."],
-["In M = N₂Φ₂₁/I₁, Φ₂₁ represents:",["Flux through coil 1 due to coil 2","Flux through each turn of coil 2 due to current in coil 1","Electric field in coil 2","Flux independent of current"],1,"The subscripts indicate flux in coil 2 caused by current in coil 1."],
-["If the rate of change of primary current doubles while M stays constant, induced emf magnitude:",["Halves","Doubles","Becomes zero","Remains unchanged"],1,"Induced emf magnitude is directly proportional to |dI₁/dt|."],
-["Two coils have L₁ = 1 H, L₂ = 16 H and k = 0.75. Their M is:",["1 H","2 H","3 H","4 H"],2,"M = 0.75√16 = 0.75 × 4 = 3 H."],
-["The core of a transformer is commonly laminated mainly to reduce:",["Mutual inductance","Eddy-current losses","Number of turns","Frequency"],1,"Thin insulated laminations increase resistance to circulating eddy currents."],
-["Which statement correctly compares self and mutual induction?",["Both induce emf only in a separate coil","Self induction acts in the same coil; mutual induction acts in another coupled coil","Mutual induction needs no changing flux","Self induction occurs only in transformers"],1,"Self-induced emf is in the changing-current coil; mutual-induced emf is in a coupled second coil."]
-];
+const questions = [{"q":"Mutual induction is the phenomenon in which a changing current in one coil induces emf in:","o":["The same coil only","A nearby coupled coil","An insulating plate","A stationary charge"],"a":1,"e":"A changing magnetic flux from one coil links the second coil and induces emf in it."},{"q":"The SI unit of mutual inductance is:","o":["Weber","Tesla","Henry","Farad"],"a":2,"e":"Mutual inductance is measured in henry (H)."},{"q":"The magnitude of induced emf in coil 2 is:","o":["M × |dI₁/dt|","M × I₁","I₁/M","M × resistance"],"a":0,"e":"From e₂ = −M(dI₁/dt), the magnitude is M|dI₁/dt|."},{"q":"The negative sign in the mutual induction equation represents:","o":["Ohm’s law","Lenz’s law","Coulomb’s law","Joule’s law"],"a":1,"e":"The induced emf opposes the change in flux that produces it."},{"q":"If M = 0.5 H and the primary current changes at 4 A s⁻¹, induced emf magnitude is:","o":["0.125 V","2 V","4 V","8 V"],"a":1,"e":"|e| = 0.5 × 4 = 2 V."},{"q":"Mutual inductance depends on:","o":["Only the current value","Only wire resistance","Coil geometry, turns and magnetic coupling","Only battery emf"],"a":2,"e":"Turns, shape, area, orientation, separation and core permeability affect M."},{"q":"For two coils, the relation among M, L₁, L₂ and coupling coefficient k is:","o":["M = k√(L₁L₂)","M = L₁ + L₂","M = kL₁L₂","M = √(L₁/L₂)"],"a":0,"e":"M = k√(L₁L₂), where 0 ≤ k ≤ 1."},{"q":"If L₁ = 4 H, L₂ = 9 H and k = 0.5, M is:","o":["1 H","2 H","3 H","6 H"],"a":2,"e":"M = 0.5√(4 × 9) = 0.5 × 6 = 3 H."},{"q":"If the current in the primary coil is steady, the induced emf in the secondary is:","o":["Zero","Maximum","Infinite","Equal to primary current"],"a":0,"e":"Steady current produces steady flux, so dI/dt = 0 and induced emf is zero."},{"q":"One henry of mutual inductance produces 1 V when current changes at:","o":["1 A","1 A s⁻¹","1 C s⁻¹","1 Wb s⁻¹"],"a":1,"e":"By definition, 1 H gives 1 V for a current-change rate of 1 A per second."},{"q":"If M = 0.2 H and current changes by 3 A in 0.1 s, induced emf magnitude is:","o":["0.6 V","3 V","6 V","60 V"],"a":2,"e":"Rate = 3/0.1 = 30 A s⁻¹; emf = 0.2 × 30 = 6 V."},{"q":"The coefficient of coupling k for two coils can have values in the range:","o":["k < 0 only","0 to 1","1 to 2","Any value above 1"],"a":1,"e":"The fraction of flux linked is between zero and one."},{"q":"For perfect magnetic coupling, the coefficient of coupling is:","o":["0","0.5","1","2"],"a":2,"e":"Perfect coupling means all relevant flux links the other coil, so k = 1."},{"q":"If L₁ = 2 H, L₂ = 8 H and M = 2 H, the coefficient k is:","o":["0.25","0.5","0.75","1"],"a":1,"e":"k = M/√(L₁L₂) = 2/√16 = 0.5."},{"q":"The flux linkage of coil 2 due to current I₁ in coil 1 is:","o":["N₂Φ₂₁","N₁I₁","I₁/N₂","Φ₂₁/I₁"],"a":0,"e":"Flux linkage is number of turns multiplied by flux through each turn."},{"q":"A transformer works mainly on the principle of:","o":["Self-induction alone","Mutual induction","Electrostatic induction","Thermoelectric effect"],"a":1,"e":"Changing flux produced by the primary links the secondary and induces emf."},{"q":"A transformer normally cannot operate on steady DC because:","o":["DC has no voltage","The flux does not continuously change","The core has no permeability","The secondary has no turns"],"a":1,"e":"After the switching transient, steady DC gives constant flux and no continuing induced emf."},{"q":"In an ideal step-up transformer:","o":["Nₛ < Nₚ","Nₛ = Nₚ","Nₛ > Nₚ","Nₛ = 0"],"a":2,"e":"A step-up transformer has more secondary turns than primary turns."},{"q":"For an ideal transformer, the voltage ratio is:","o":["Vₛ/Vₚ = Nₛ/Nₚ","Vₛ/Vₚ = Nₚ/Nₛ","VₛVₚ = Nₛ + Nₚ","Vₛ = Vₚ always"],"a":0,"e":"The induced voltage ratio equals the turns ratio in an ideal transformer."},{"q":"If primary current changes from 1 A to 5 A in 2 s and M = 0.3 H, emf magnitude is:","o":["0.3 V","0.6 V","1.2 V","2.4 V"],"a":1,"e":"Rate = (5 − 1)/2 = 2 A s⁻¹; emf = 0.3 × 2 = 0.6 V."},{"q":"Which change generally increases mutual inductance?","o":["Increasing magnetic coupling","Increasing coil separation greatly","Turning coils perpendicular","Removing a high-permeability core"],"a":0,"e":"Stronger coupling increases the flux from one coil linking the other."},{"q":"Leakage flux is the part of magnetic flux that:","o":["Links both coils","Does not link the other coil","Is always zero","Exists only in vacuum"],"a":1,"e":"Leakage flux fails to link the coupled winding."},{"q":"The dimensional formula of inductance is:","o":["[ML²T⁻²A⁻²]","[MLT⁻²A⁻¹]","[M⁰L²T⁻¹A⁻¹]","[ML²T⁻¹A⁻²]"],"a":0,"e":"Henry = volt-second per ampere, giving [ML²T⁻²A⁻²]."},{"q":"If M = 1.5 H and |dI/dt| = 2 A s⁻¹, induced emf magnitude is:","o":["0.75 V","1.5 V","3 V","4.5 V"],"a":2,"e":"|e| = 1.5 × 2 = 3 V."},{"q":"The mutual inductance of two coils is affected by their relative:","o":["Colour","Orientation","Insulation colour","Terminal labels only"],"a":1,"e":"Relative orientation changes how much magnetic flux links the second coil."},{"q":"In M = N₂Φ₂₁/I₁, Φ₂₁ represents:","o":["Flux through coil 1 due to coil 2","Flux through each turn of coil 2 due to current in coil 1","Electric field in coil 2","Flux independent of current"],"a":1,"e":"The subscripts indicate flux in coil 2 caused by current in coil 1."},{"q":"If the rate of change of primary current doubles while M stays constant, induced emf magnitude:","o":["Halves","Doubles","Becomes zero","Remains unchanged"],"a":1,"e":"Induced emf magnitude is directly proportional to |dI₁/dt|."},{"q":"Two coils have L₁ = 1 H, L₂ = 16 H and k = 0.75. Their M is:","o":["1 H","2 H","3 H","4 H"],"a":2,"e":"M = 0.75√16 = 0.75 × 4 = 3 H."},{"q":"The core of a transformer is commonly laminated mainly to reduce:","o":["Mutual inductance","Eddy-current losses","Number of turns","Frequency"],"a":1,"e":"Thin insulated laminations increase resistance to circulating eddy currents."},{"q":"Which statement correctly compares self and mutual induction?","o":["Both induce emf only in a separate coil","Self induction acts in the same coil; mutual induction acts in another coupled coil","Mutual induction needs no changing flux","Self induction occurs only in transformers"],"a":1,"e":"Self-induced emf is in the changing-current coil; mutual-induced emf is in a coupled second coil."}];
 const originalQuestions=questions.slice();
-let index=0,score=0,streak=0,chosen=null,locked=false,wrongAttempts=[];
+let index=0,score=0,streak=0,chosen=null,locked=false,wrongAttempts=[],progress=null,restoring=false;
 const $=id=>document.getElementById(id);
 function render(){
- chosen=null;locked=false;const item=questions[index];
+ chosen=null;locked=false;
+ const item=questions[index];
  $('progressText').textContent='Question '+(index+1)+' of '+questions.length;
  $('percent').textContent=Math.round(index/questions.length*100)+'%';
- $('fill').style.width=(index/questions.length*100)+'%';$('qmeta').textContent='QUESTION '+(index+1);
- $('question').textContent=item[0];$('feedback').className='feedback';$('feedback').textContent='';
+ $('fill').style.width=(index/questions.length*100)+'%';
+ $('qmeta').textContent='QUESTION '+(index+1);
+ $('question').textContent=item.q;
+ $('feedback').className='feedback';$('feedback').textContent='';
  $('check').style.display='block';$('check').disabled=true;
  $('continue').className='btn continue';$('continue').textContent=index===questions.length-1?'See results →':'Continue →';
  $('options').replaceChildren();
- item[1].forEach((text,j)=>{const b=document.createElement('button');b.type='button';b.className='option';
- const letter=document.createElement('span');letter.className='letter';letter.textContent=String.fromCharCode(65+j);
- const label=document.createElement('span');label.textContent=text;b.append(letter,label);
- b.addEventListener('click',()=>{if(locked)return;chosen=j;document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;});
- $('options').appendChild(b);});
+ item.o.forEach((text,j)=>{
+   const b=document.createElement('button');b.type='button';b.className='option';
+   const letter=document.createElement('span');letter.className='letter';letter.textContent=String.fromCharCode(65+j);
+   const label=document.createElement('span');label.textContent=text;b.append(letter,label);
+   b.addEventListener('click',()=>{if(locked||(progress&&!progress.isReady()&&!restoring))return;chosen=j;document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;if(!restoring)progress?.save();});
+   $('options').appendChild(b);
+ });
+ if(window.MathJax?.typesetPromise) MathJax.typesetPromise([$('question'),$('options')]).catch(()=>{});
 }
 $('check').addEventListener('click',()=>{
- if(chosen===null||locked)return;locked=true;const item=questions[index],buttons=[...document.querySelectorAll('.option')];
- buttons.forEach((b,j)=>{b.disabled=true;if(j===item[2])b.classList.add('correct');});
+ if(chosen===null||locked||(progress&&!progress.isReady()&&!restoring))return;locked=true;const item=questions[index],buttons=[...document.querySelectorAll('.option')];
+ buttons.forEach((b,j)=>{b.disabled=true;if(j===item.a)b.classList.add('correct');});
  const f=$('feedback');
- if(chosen===item[2]){score++;streak++;$('xp').textContent=score*10;$('streak').textContent=streak;f.className='feedback show good';f.textContent='✨ Correct! '+item[3];}
- else{streak=0;$('streak').textContent=streak;buttons[chosen].classList.add('wrong');wrongAttempts.push({q:item[0],chosen:item[1][chosen],answer:item[1][item[2]],explanation:item[3]});f.className='feedback show bad';f.textContent='Not quite. '+item[3]+' Correct answer: '+item[1][item[2]]+'.';}
- $('check').style.display='none';$('continue').className='btn continue show';
+ if(chosen===item.a){score++;streak++;$('xp').textContent=score*10;$('streak').textContent=streak;f.className='feedback show good';f.textContent='✨ Correct! '+item.e;}
+ else{streak=0;$('streak').textContent=streak;buttons[chosen].classList.add('wrong');wrongAttempts.push({q:item.q,chosen:item.o[chosen],answer:item.o[item.a],explanation:item.e});f.className='feedback show bad';f.textContent='Not quite. '+item.e+' Correct answer: '+item.o[item.a]+'.';}
+ $('check').style.display='none';$('continue').className='btn continue show';if(window.MathJax?.typesetPromise) MathJax.typesetPromise([f]).catch(()=>{});if(!restoring)progress?.save();
 });
 $('continue').addEventListener('click',()=>{
- if(!locked)return;index++;
- if(index<questions.length){render();window.scrollTo({top:0,behavior:'smooth'});return;}
+ if(!locked||(progress&&!progress.isReady()&&!restoring))return;index++;
+ if(index<questions.length){render();progress?.save();window.scrollTo({top:0,behavior:'smooth'});return;}
  $('quiz').style.display='none';$('fill').style.width='100%';$('progressText').textContent='Quiz complete';$('percent').textContent='100%';
- const pct=Math.round(score/questions.length*100),card=document.createElement('section');card.className='finish';
+ const pct=Math.round(score/questions.length*100);
+ const card=document.createElement('section');card.className='finish';
  card.innerHTML='<div class="trophy">🏆</div><h2>Mutual Inductance Complete!</h2><div class="score">'+score+' / '+questions.length+'</div><p class="muted">'+pct+'% correct • '+(score*10)+' XP earned</p><div id="wrongReview" style="text-align:left;margin-top:18px"></div><button class="btn" id="retryWrong" style="display:'+(wrongAttempts.length?'inline-block':'none')+'">↻ Retry wrong answers ('+wrongAttempts.length+')</button><br><button class="btn" id="retry" style="margin-top:12px">Practice all questions again</button>';
  const review=card.querySelector('#wrongReview');
- if(wrongAttempts.length){review.innerHTML='<h3>🧠 Review your mistakes</h3>';wrongAttempts.forEach((w,n)=>{const item=document.createElement('article');item.className='review';const q=document.createElement('p');q.style.fontWeight='800';q.textContent=(n+1)+'. '+w.q;const yours=document.createElement('p');yours.className='your';yours.textContent='Your answer: '+w.chosen;const correct=document.createElement('p');correct.className='right';correct.textContent='Correct answer: '+w.answer;const why=document.createElement('p');why.className='muted';why.textContent=w.explanation;item.append(q,yours,correct,why);review.appendChild(item);});}
- else{review.innerHTML='<p>🌟 Perfect score! No wrong answers to review.</p>';}
- $('finishSlot').replaceChildren(card);
+ if(wrongAttempts.length){
+   review.innerHTML='<h3>🧠 Review your mistakes</h3>';
+   wrongAttempts.forEach((w,n)=>{const item=document.createElement('article');item.style.cssText='padding:12px;margin:10px 0;border:2px solid #dce6ef;border-radius:14px;background:#fff';const q=document.createElement('p');q.style.fontWeight='800';q.textContent=(n+1)+'. '+w.q;const yours=document.createElement('p');yours.textContent='Your answer: '+w.chosen;yours.style.color='#a12b30';const correct=document.createElement('p');correct.textContent='Correct answer: '+w.answer;correct.style.color='#245b12';const why=document.createElement('p');why.textContent=w.explanation;why.className='muted';item.append(q,yours,correct,why);review.appendChild(item);});
+ }else{review.innerHTML='<p>🌟 Perfect score! No wrong answers to review.</p>';}
+ $('finishSlot').replaceChildren(card);if(!restoring)progress?.save();
  function resetQuiz(onlyWrong){
-  if(onlyWrong&&wrongAttempts.length){const wrongQs=wrongAttempts.map(w=>originalQuestions.find(q=>q[0]===w.q)).filter(Boolean);questions.splice(0,questions.length,...wrongQs);}
-  else questions.splice(0,questions.length,...originalQuestions);
-  index=0;score=0;streak=0;wrongAttempts=[];$('xp').textContent='0';$('streak').textContent='0';$('quiz').style.display='block';$('finishSlot').replaceChildren();render();window.scrollTo({top:0,behavior:'smooth'});
+   if(onlyWrong && wrongAttempts.length){
+     const wrongQs=wrongAttempts.map(w=>originalQuestions.find(q=>q.q===w.q)).filter(Boolean);
+     questions.splice(0,questions.length,...wrongQs);
+   } else { questions.splice(0,questions.length,...originalQuestions); }
+   index=0;score=0;streak=0;wrongAttempts=[];$('xp').textContent='0';$('streak').textContent='0';$('quiz').style.display='block';$('finishSlot').replaceChildren();render();progress?.save();window.scrollTo({top:0,behavior:'smooth'});
  }
- $('retry').addEventListener('click',()=>resetQuiz(false));$('retryWrong').addEventListener('click',()=>resetQuiz(true));
+ $('retry').addEventListener('click',()=>resetQuiz(false));
+ $('retryWrong').addEventListener('click',()=>resetQuiz(true));
 });
 render();
-function setTab(which){
- const isLearn=which==='learn';
- $('learnPanel').style.display=isLearn?'block':'none';
- $('quiz').style.display=isLearn?'none':'block';
- $('learnTab').classList.toggle('active',isLearn);
- $('practiceTab').classList.toggle('active',!isLearn);
- $('learnTab').setAttribute('aria-selected',String(isLearn));
- $('practiceTab').setAttribute('aria-selected',String(!isLearn));
- window.scrollTo({top:0,behavior:'smooth'});
-}
-$('learnTab').addEventListener('click',()=>setTab('learn'));
-$('practiceTab').addEventListener('click',()=>setTab('practice'));
-$('learnPanel').style.display='block';
+window.addEventListener('pageshow',()=>{if(index<questions.length&&!$('options').children.length)render();});
+window.addEventListener('load',()=>{
+ const auth=window.SkillUpAuth?.auth;if(!auth||!window.PhysicsQuizProgress)return;
+ const snapshot=()=>({v:2,index,score,streak,chosen,locked,wrongAttempts,ids:questions.map(q=>originalQuestions.indexOf(q))});
+ const valid=s=>s?.v===2&&Number.isFinite(s.updatedAt)&&Array.isArray(s.ids)&&s.ids.length>0&&s.ids.length<=originalQuestions.length&&new Set(s.ids).size===s.ids.length&&s.ids.every(i=>Number.isInteger(i)&&i>=0&&i<originalQuestions.length)&&Number.isInteger(s.index)&&s.index>=0&&s.index<=s.ids.length&&Number.isInteger(s.score)&&s.score>=0&&s.score<=s.ids.length&&Number.isInteger(s.streak)&&s.streak>=0&&s.streak<=s.score&&(s.chosen===null||[0,1,2,3].includes(s.chosen))&&typeof s.locked==='boolean'&&(!s.locked||s.chosen!==null)&&Array.isArray(s.wrongAttempts);
+ function apply(s){restoring=true;try{
+ questions.splice(0,questions.length,...s.ids.map(i=>originalQuestions[i]));
+ index=Math.min(s.index,questions.length-1);score=s.score;streak=s.streak;wrongAttempts=s.wrongAttempts;render();
+ if(s.chosen!==null){$('options').children[s.chosen].click();if(s.locked){const item=questions[index];locked=true;[...$('options').children].forEach((b,j)=>{b.disabled=true;if(j===item.a)b.classList.add('correct');});if(chosen!==item.a)$('options').children[chosen].classList.add('wrong');$('feedback').className='feedback show '+(chosen===item.a?'good':'bad');$('feedback').textContent=(chosen===item.a?'Correct! ':'Not quite. ')+item.e+(chosen===item.a?'':' Correct answer: '+item.o[item.a]+'.');$('check').style.display='none';$('continue').className='btn continue show';}}
+ $('xp').textContent=score*10;$('streak').textContent=streak;
+ if(s.index===questions.length){locked=true;$('continue').click();}else if(s.locked&&window.MathJax?.typesetPromise){MathJax.typesetPromise([$('feedback')]).catch(()=>{});}
+ }finally{restoring=false;}}
+ progress=PhysicsQuizProgress.mount({auth,db:window.SkillUpAuth.db,concept:'mutual-inductance',storage:localStorage,valid,apply,snapshot,onReady:()=>{},onSwitch:()=>location.reload()});
+});
 })();
 </script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="central-config.js"></script>
+<script src="central-auth.js"></script>
+<script>(async function(){if(window.SkillUpAuth){await window.SkillUpAuth.requireAuth(location.href);}})();</script>
 <script src="/skillup-eye-shield.js?v=20261013-eye-shield-v1"></script>
-<script src="/shared-nav.js?v=20261125-central-design-system-v2"></script>
-</body></html>
+<script>/* Local monochrome module: retain PWA support without shared theme injection. */
+if(!document.querySelector('link[rel="manifest"]')){const link=document.createElement("link");link.rel="manifest";link.href="/manifest.webmanifest";document.head.appendChild(link);}
+if("serviceWorker" in navigator && location.protocol==="https:")navigator.serviceWorker.register("/service-worker.js",{scope:"/"}).catch(()=>{});
+</script>
+<script>
+/* This quiz intentionally has no floating audio controls. */
+(function(){
+  function removeQuizAudio(){
+    document.querySelectorAll('#skillup-tts-panel,[id^="skillup-tts-"],[aria-label="Text to speech controls"]').forEach(function(el){el.remove();});
+  }
+  removeQuizAudio();
+  new MutationObserver(removeQuizAudio).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<style>body,header,main,.hero,.quiz,.finish{background:#fff!important;color:#111!important}main{width:min(100% - 24px,720px);margin:12px auto;padding:0 0 24px}main [hidden]{display:none!important}#moduleTitle{font-size:clamp(18px,5vw,22px);line-height:1.3;color:#111}#moduleNav,#energyResults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}#moduleNav button,#energyReset,#energyM{background:#fff;color:#111;border:1px solid #ccc;border-radius:12px;min-height:44px;width:100%;font:inherit;padding:8px}.study{border:1px solid #ddd;border-radius:16px;padding:14px;margin:12px 0}.study h2{font-size:19px}.study p{line-height:1.55}.study svg,.study input{width:100%}.study input{accent-color:#333}.study label{display:block;font-weight:650}.formula,#energyResults span{background:#f4f5f6;padding:10px;border-radius:10px;overflow-wrap:anywhere}#energyResults strong{display:block;font-size:16px}</style><script>(function(){const q=id=>document.getElementById(id);function show(page){document.querySelector('main').dataset.energyPage=page;q('moduleTitle').textContent='Mutual Inductance · '+page+' '+({Practice:'1/3',Learn:'2/3',Simulator:'3/3'}[page]);document.querySelector('.hero').hidden=q('quiz').hidden=q('finishSlot').hidden=page!=='Practice';q('learnPanel').hidden=page!=='Learn';q('simPanel').hidden=page!=='Simulator';q('moduleNav').replaceChildren();for(const name of ['Practice','Learn','Simulator'].filter(n=>n!==page)){const b=document.createElement('button');b.type='button';const icons={Practice:'<path d="M5 4h14v16H5zM8 9l2 2 4-4M8 15h8"/>',Learn:'<path d="M12 6C8 3 4 4 3 5v14c3-2 6-2 9 0 3-2 6-2 9 0V5c-3-2-6-2-9 1v13"/>',Simulator:'<path d="M9 3h6M10 3v7L4 19q0 2 2 2h12q2 0 2-2l-6-9V3M7 15h10"/>'};b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg><span>'+name+'</span>';b.dataset.module=name;b.onclick=()=>show(name);q('moduleNav').append(b)}window.scrollTo(0,0)}function draw(){const M=+q('ecA').value,d=+q('ecR').value,t=+q('ecN').value,E=-M*d/t,fmt=x=>Number(x.toPrecision(5));q('ecKind').textContent=E<0?'Negative secondary EMF':E>0?'Positive secondary EMF':'No induced EMF';q('ecQuant').innerHTML='<strong>Given</strong><span>M = '+M+' H; ΔI₁ = '+d+' A</span><span>Δt = '+t+' s</span>';q('ecDerive').innerHTML='<strong>1. Primary current change rate</strong><span class="simEq"><span class="ecFraction"><span>ΔI₁</span><span>Δt</span></span> = <span class="ecFraction"><span>'+d+'</span><span>'+t+'</span></span> = '+fmt(d/t)+' A/s</span>';q('ecIntermediate').innerHTML='<strong>2. Secondary induced EMF</strong><span class="simEq">ε₂ = −M <span class="ecFraction"><span>ΔI₁</span><span>Δt</span></span></span><span class="simEq">ε₂ = −'+M+' × ('+fmt(d/t)+')</span>';q('ecFinal').innerHTML='<strong>Result</strong><span class="simEq">ε₂ = '+fmt(E)+' V</span>'}for(const id of ['ecA','ecR','ecN'])q(id).addEventListener('input',draw);q('ecReset').onclick=()=>{q('ecA').value=.4;q('ecR').value=2;q('ecN').value=.2;draw()};show('Practice');draw()})();</script><style id="kinetic-energy-monochrome">
+:root{--green:#222;--green-dark:#111;--blue:#333;--ink:#111;--muted:#555;--line:#ddd;--bg:#fff;--red:#555}
+body,header,main,.hero,.quiz,.finish,.study{background:#fff!important;color:#111!important}
+.hero,.quiz,.finish{border:1px solid #ddd!important;box-shadow:none!important}
+h1,h2,.brand,.back,.xp,.streak,.tag,.score,.letter,.qmeta,.muted{color:#111!important}
+.back,.xp,.streak,.tag,.track,.letter{background:#f5f5f5!important;border-color:#ddd!important}
+.option{background:#fff!important;color:#111!important;border-color:#ccc!important}
+.option.selected{background:#eee!important;border-color:#333!important}
+.option.correct{background:#e9e9e9!important;border-color:#111!important}
+.option.correct .letter::after{content:"✓"}
+.option.wrong{background:#f5f5f5!important;border:2px dashed #555!important}
+.option.wrong .letter::after{content:"×"}
+.feedback.good,.feedback.bad{background:#f5f5f5!important;border:1px solid #555!important;color:#111!important}
+.check,.continue,.finish .btn{background:#222!important;color:#fff!important;box-shadow:none!important}
+.option:focus-visible,.btn:focus-visible,.back:focus-visible,#moduleNav button:focus-visible{outline:2px solid #111!important;outline-offset:3px}
+.review-item p{color:#111!important}
+#moduleNav button{min-width:0;min-height:48px;font-weight:650}
+#energyResults span{min-width:0}
+html,body,body header,body header .nav,body main,body .hero,body .quiz,body .finish{background:#fff!important;color:#111!important;box-shadow:none!important}
+body .hero h1,body .hero>p,body .hero .tags{display:none!important}
+body .hero{padding:14px!important;margin:12px 0!important}
+body .hero .progress-row{margin:0 0 8px!important;color:#111!important}
+body .hero .track{background:#eee!important}
+body .hero .fill{background:#222!important}
+body header .back,body header .xp,body header .streak{background:#fff!important;color:#111!important;border:1px solid #ccc!important;box-shadow:none!important}
+body #options button.option{background:#fff!important;border:1px solid #ccc!important;color:#111!important;box-shadow:none!important}
+body #options button.option.selected{background:#eee!important;border:2px solid #333!important}
+body #options button.option.correct{background:#eee!important;border:2px solid #111!important;opacity:1!important}
+body #options button.option.wrong{background:#f5f5f5!important;border:2px dashed #555!important;opacity:1!important}
+body #options .letter{background:#fff!important;color:#111!important}
+body .question,body .brand small{color:#111!important}
+body .actions .btn{background:#222!important;color:#fff!important;box-shadow:none!important}
+
+</style><script src="physics-page-completion.js?v=unit8-pilot"></script><script src="physics-quiz-progress.js?v=unit8-cloud-v1"></script><script>(function(){const auth=window.SkillUpAuth?.auth;if(!auth||!window.PhysicsPageCompletion)return;const completion=PhysicsPageCompletion.mount({concept:'mutual-inductance',combined:true,auth,storage:localStorage,reload:()=>location.reload()});const main=document.querySelector('main'),sim=document.getElementById('simPanel'),slot=document.getElementById('finishSlot');new MutationObserver(()=>{if(main.dataset.energyPage==='Learn')completion.complete('learn')}).observe(main,{attributes:true,attributeFilter:['data-energy-page']});for(const event of ['input','change'])sim.addEventListener(event,()=>{if(main.dataset.energyPage==='Simulator')completion.complete('sim')});new MutationObserver(()=>{if(slot.querySelector('.finish'))completion.complete('practice')}).observe(slot,{childList:true});})();</script><style id="energy-subtle-accents">
+body .hero .fill{background:#647e9c!important}
+body #options button.option.selected{background:#eef4fa!important;border-color:#647e9c!important}
+body #options button.option.correct{background:#edf7ef!important;border-color:#53835e!important}
+body #options button.option.wrong{background:#fff1f0!important;border-color:#b76a65!important}
+body .feedback.good{background:#edf7ef!important;border-color:#53835e!important}
+body .feedback.bad{background:#fff1f0!important;border-color:#b76a65!important}
+body #moduleNav button:first-child{border-color:#a5b8ce!important}
+body #moduleNav button:last-child{border-color:#b5a8ce!important}
+</style><style id="boltzmann-pastel-refinement">
+#learnPanel .study:nth-child(1) .formula{background:#eef4fa;color:#182c40}
+#learnPanel .study:nth-child(2) .formula{background:#f3f0fa;color:#29223c}
+#learnPanel .study:nth-child(3){border-left:3px solid #a6c6af}
+#energyResults span:nth-child(odd){background:#eef4fa}
+#energyResults span:nth-child(even){background:#edf7ef}
+#energyT{accent-color:#647e9c}
+#moduleNav button:first-child{background:#f7faff}
+#moduleNav button:last-child{background:#faf8fd}
+</style><style id="boltzmann-option-refinement">
+body #options button.option{min-height:56px;border-radius:12px;font-weight:600}
+body #options button.option.selected:not(.correct):not(.wrong){background:#eef4fa!important;border:2px solid #647e9c!important}
+body #options button.option.correct{background:#edf7ef!important;border:2px solid #53835e!important}
+body #options button.option.wrong{background:#fff1f0!important;border:2px solid #b76a65!important}
+body #options .option.selected .letter{background:#dce8f4!important}
+body #options .option.correct .letter{background:#d8eddd!important}
+body #options .option.wrong .letter{background:#f8dedd!important}
+</style><style>#moduleNav button{display:flex;align-items:center;justify-content:center;gap:8px}#moduleNav svg{width:24px;height:24px;flex:none}#moduleNav [data-module=Practice] svg{color:#42835c}#moduleNav [data-module=Learn] svg{color:#427db5}#moduleNav [data-module=Simulator] svg{color:#8664ae}.formula{color:#17212b!important;visibility:visible!important;font-weight:650}#energyDerivation p{padding:12px;background:#f5f8fc;border-radius:10px;overflow-wrap:anywhere;line-height:1.6}#energyDerivation h3{font-size:17px}</style><style id="monochrome-module-navigation">#moduleNav button[data-module]{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;background:#fff!important;color:#111!important;border:1px solid #ccc!important;min-width:0}#moduleNav button[data-module] svg{color:#111!important;stroke:currentColor;width:22px;height:22px;flex:0 0 22px}#moduleNav button[data-module] span{white-space:nowrap}@media(max-width:360px){#moduleNav button[data-module]{gap:5px;padding:6px;font-size:14px}#moduleNav button[data-module] svg{width:19px;height:19px;flex-basis:19px}}</style><style>body .hero{display:none!important}body #options button.option{border-color:#222!important}#moduleNav button[data-module]{border-color:#222!important}.ecFormula{background:#f4f6f8;padding:12px;border-radius:10px;overflow-wrap:anywhere}.ecFallback{display:inline!important;visibility:visible!important;color:#111!important}.ecMath mjx-container{max-width:100%;overflow-x:auto}#ecReset{width:100%;min-height:48px;border:1px solid #222;background:white;border-radius:12px}#simPanel label{margin:12px 0}#ecIntermediate,#ecFinal{background:white;padding:10px;border-radius:8px}</style><script>(function(){async function render(){if(!window.MathJax?.tex2chtmlPromise)return;for(const el of document.querySelectorAll('.ecMath')){if(el.closest('[hidden]')||el.dataset.busy||el.querySelector('mjx-container'))continue;el.dataset.busy='1';try{await MathJax.startup.promise;const node=await MathJax.tex2chtmlPromise(el.dataset.tex,{display:true});if(!node.querySelector('mjx-merror,[data-mjx-error]')&&!/Missing close brace|Undefined control sequence/i.test(node.textContent)){el.append(node);if(node.getBoundingClientRect().height>0)el.classList.add('math-ok')}}catch(e){}finally{delete el.dataset.busy}}}window.addEventListener('load',render);new MutationObserver(render).observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['hidden']});})();</script><style>html body,html body header,html body .nav{background:#fff!important}.ecFormula{overflow-x:auto;max-width:100%}.ecMath mjx-container{display:block!important;max-width:100%;overflow-x:auto;margin:8px 0!important}.ecFallback{display:block!important;color:#111!important}</style><style>.ecMath mjx-merror,.ecMath [data-mjx-error]{display:none!important}.ecMath.math-ok .ecFallback{display:block!important}.ecFraction{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;max-width:100%;font-size:clamp(12px,3.5vw,16px);margin:4px}.ecFraction>span:first-child{border-bottom:1px solid currentColor;padding:4px}.ecFraction>span:last-child{padding:4px}</style><style>html body,html body header,html body .nav{background:#fff!important}body #options button.option{background:#fff!important;border:1px solid #222!important;color:#111!important}body #options button.option.selected{border:2px solid #111!important}body #options button.option.correct{border:2px solid #111!important}body #options button.option.wrong{border:2px dashed #111!important}</style><style>#learnPanel .safeEquation{display:block!important;color:#111!important;visibility:visible!important;opacity:1!important;font-size:17px;line-height:1.7}#learnPanel .safeMathJax[hidden]{display:none!important}#simPanel svg.forceDiagram{display:block!important;width:100%!important;height:auto!important;min-height:160px;visibility:visible!important;opacity:1!important}</style><script>(function(){async function typeset(){try{await window.MathJax.startup.promise;for(const el of document.querySelectorAll('.safeMathJax')){try{const node=await MathJax.tex2svgPromise(el.dataset.equation,{display:true});if(!node.querySelector('svg path')||node.querySelector('[data-mjx-error]'))continue;el.replaceChildren(node);el.hidden=false;el.closest('.ecFormula').classList.add('svgReady')}catch(e){}}}catch(e){}}window.addEventListener('load',typeset)})();</script><style>#learnPanel .ecFormula{background:#f7f9fb;border:1px solid #e0e5eb;padding:12px 8px;margin:10px 0;text-align:center;overflow-x:auto}#learnPanel .safeMathJax:not([hidden]){display:block!important;color:#111!important}#learnPanel .safeMathJax mjx-container{display:block!important;margin:0!important;color:#111!important}#learnPanel .safeMathJax svg{display:inline-block!important;max-width:100%;height:auto;visibility:visible!important;opacity:1!important}#learnPanel .svgReady .safeEquation{display:none!important}#learnPanel .study p{line-height:1.55;margin:10px 0}#learnPanel .skillTip{background:#eef5ef;border-left:3px solid #527c65;padding:12px;border-radius:6px}#learnPanel .skillDiagram{display:block;width:100%;height:auto}</style><style>#simPanel .ecFormula{padding:12px;background:#f7f9fb;border:1px solid #e0e5eb;border-radius:12px}#simPanel #ecQuant,#simPanel #ecDerive,#simPanel #ecIntermediate,#simPanel #ecFinal{display:grid;gap:7px;margin:10px 0;padding:10px;background:white;border:1px solid #e0e5eb;border-radius:8px;font-size:15px;line-height:1.45;overflow-wrap:anywhere}#simPanel .simEq{display:block;text-align:center;font-family:Georgia,serif;font-size:19px;line-height:1.65}#simPanel #ecFinal{background:#eef5ef;border-color:#c9dfce}#simPanel #ecReset{margin-top:12px}#simPanel .ecFraction{vertical-align:middle}</style></body>
+</html>

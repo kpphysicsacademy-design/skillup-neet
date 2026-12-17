@@ -1,133 +1,229 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Learn torque on a current loop with a 30-question interactive SkillUp Physics quiz.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Torque on a current loop, derivation and interactive simulator.">
 <title>SkillUp | Torque on Current Loop — Easy Quiz</title>
 <style>
+
 :root{--green:#58cc02;--green-dark:#46a302;--blue:#1cb0f6;--ink:#243447;--muted:#64748b;--line:#dce6ef;--bg:#f3f9ff;--red:#ff4b4b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
-.nav{max-width:720px;margin:auto;min-height:68px;padding:9px 12px;display:flex;align-items:center;gap:9px}
-.back{flex:0 0 40px;display:grid;place-items:center;width:40px;height:40px;border:2px solid var(--line);border-radius:13px;background:#f2f9ff;color:#174a78;text-decoration:none;font-size:20px}
-.brand{flex:1;min-width:0;font-weight:950;color:#174a78;font-size:18px}.brand small{display:block;font-size:8px;letter-spacing:.7px;color:var(--muted);margin-top:4px}
-.xp,.streak{display:flex;align-items:center;white-space:nowrap;border-radius:99px;padding:8px 10px;font-size:12px;font-weight:900}.xp{background:#fff4cf;border:1px solid #f4df9a}.streak{background:#fff0e8;border:1px solid #ffd4bd;color:#b94a17}
-main{max-width:720px;margin:auto;padding:18px 13px 48px}.hero,.quiz,.finish{background:#fff;border:2px solid #e2edf7;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 4px 0 #dce8f3}
-h1{margin:0 0 6px;font-size:clamp(24px,5vw,32px);line-height:1.2;color:#174a78}.muted{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
+.nav{max-width:720px;margin:auto;min-height:58px;padding:9px 14px;display:flex;align-items:center;gap:10px}
+.back{display:grid;place-items:center;width:40px;height:40px;border:2px solid var(--line);border-radius:13px;background:#f2f9ff;color:#174a78;text-decoration:none;font-size:20px}
+.brand{font-weight:950;color:#174a78}.brand small{display:block;font-size:9px;letter-spacing:.8px;color:var(--muted)}
+.xp{margin-left:auto;background:#fff4cf;border:1px solid #f4df9a;border-radius:99px;padding:7px 10px;font-weight:900;font-size:13px}
+main{max-width:720px;margin:auto;padding:18px 13px 48px}
+.hero,.quiz,.finish{background:#fff;border:2px solid #e2edf7;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 4px 0 #dce8f3}
+h1{margin:0 0 6px;font-size:clamp(24px,5vw,32px);line-height:1.2;color:#174a78}.muted{color:var(--muted);font-size:13px;line-height:1.45;margin:0}
 .tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.tag{border-radius:99px;background:#eef8ff;color:#23618a;padding:6px 10px;font-size:11px;font-weight:850}
-.progress-row{display:flex;justify-content:space-between;gap:10px;margin:16px 0 7px;font-size:12px;font-weight:900;color:var(--muted)}.track{height:11px;border-radius:99px;background:#e2edf7;overflow:hidden}.fill{height:100%;width:0;background:var(--green);border-radius:99px;transition:width .2s}
-.qmeta{font-size:12px;color:var(--muted);font-weight:900;text-transform:uppercase;letter-spacing:.4px}.question{font-size:clamp(20px,4.5vw,26px);line-height:1.4;margin:12px 0 18px;font-weight:850}
-.options{display:grid;gap:10px}.option{display:flex;gap:11px;align-items:center;width:100%;min-height:54px;padding:12px;text-align:left;background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:15px;color:var(--ink);font-size:15px;font-weight:750;line-height:1.4;cursor:pointer}
-.letter{flex:0 0 28px;height:28px;border:2px solid var(--line);border-radius:9px;display:grid;place-items:center;font-size:12px;color:#60758a}.option:hover:not(:disabled){border-color:var(--blue);background:#f0faff}.option.selected{border-color:var(--blue);background:#e8f7ff}.option.correct{border-color:var(--green);background:#efffe7}.option.wrong{border-color:var(--red);background:#fff0f0}.option:disabled{cursor:default}
-.feedback{display:none;margin-top:14px;padding:13px;border-radius:14px;font-size:14px;line-height:1.5;font-weight:650}.feedback.show{display:block}.feedback.good{background:#efffe7;border:2px solid #c8f0b2}.feedback.bad{background:#fff0f0;border:2px solid #ffcaca}
+.progress-row{display:flex;justify-content:space-between;gap:10px;margin:16px 0 7px;font-size:12px;font-weight:900;color:var(--muted)}
+.track{height:11px;border-radius:99px;background:#e2edf7;overflow:hidden}.fill{height:100%;width:0;background:var(--green);border-radius:99px;transition:width .2s}
+.qmeta{font-size:12px;color:var(--muted);font-weight:900;text-transform:uppercase;letter-spacing:.4px}
+.question{font-size:clamp(20px,4.5vw,26px);line-height:1.35;margin:12px 0 18px;font-weight:850}
+.options{display:grid;gap:10px}.option{display:flex;gap:11px;align-items:center;width:100%;min-height:51px;padding:12px;text-align:left;background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:15px;color:var(--ink);font-size:15px;font-weight:750;line-height:1.35;cursor:pointer}
+.letter{flex:0 0 28px;height:28px;border:2px solid var(--line);border-radius:9px;display:grid;place-items:center;font-size:12px;color:#60758a}
+.option:hover:not(:disabled){border-color:var(--blue);background:#f0faff}.option.selected{border-color:var(--blue);background:#e8f7ff}.option.correct{border-color:var(--green);background:#efffe7}.option.wrong{border-color:var(--red);background:#fff0f0}.option:disabled{cursor:default}
+.feedback{display:none;margin-top:14px;padding:13px;border-radius:14px;font-size:14px;line-height:1.5}.feedback.show{display:block}.feedback.good{background:#efffe7;border:2px solid #c8f0b2}.feedback.bad{background:#fff0f0;border:2px solid #ffcaca}
 .actions{display:flex;gap:10px;margin-top:16px}.btn{flex:1;min-height:48px;border:0;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:900;cursor:pointer}.check{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}.continue{display:none;background:var(--blue);color:#fff;box-shadow:0 4px 0 #1596d0}.continue.show{display:block}.btn:disabled{opacity:.45;cursor:not-allowed}
-.finish{text-align:center;padding:26px 18px}.trophy{font-size:58px}.score{font-size:42px;font-weight:950;color:#174a78}.finish h2{margin:6px 0 10px}.finish .btn{margin-top:16px;max-width:280px;background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}
-.review-item{text-align:left;padding:12px;margin:10px 0;border:2px solid var(--line);border-radius:14px;background:#fff}.review-item p{margin:5px 0}.correct-text{color:#245b12;font-weight:800}.wrong-text{color:#a12b30;font-weight:800}
-@media(max-width:480px){main{padding:12px 10px 34px}.hero,.quiz,.finish{padding:15px;border-radius:18px}.option{font-size:14px;padding:11px}.question{font-size:21px}.nav{gap:6px;padding-inline:8px}.brand{font-size:16px}.xp,.streak{padding:7px;font-size:11px}}
-@media(max-width:360px){.back{flex-basis:35px;width:35px;height:35px}.brand{font-size:14px}.xp,.streak{font-size:10px;padding:6px}}
-.option:focus-visible,.btn:focus-visible,.back:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.finish{text-align:center;padding:26px 18px}.trophy{font-size:58px}.score{font-size:42px;font-weight:950;color:#174a78}.finish h2{margin:6px 0 10px}.finish .btn{margin-top:16px;max-width:260px;background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}
+@media(max-width:480px){main{padding:12px 10px 34px}.hero,.quiz,.finish{padding:15px;border-radius:18px}.option{font-size:14px;padding:11px}.question{font-size:21px}}
+.streak{background:#fff0e8;border:1px solid #ffd4bd;border-radius:99px;padding:7px 10px;font-size:12px;font-weight:900;color:#b94a17;white-space:nowrap}\n.option:focus-visible,.btn:focus-visible,.back:focus-visible{outline:3px solid #1cb0f6;outline-offset:3px}\n.option{min-height:56px;line-height:1.4}\n.feedback{font-weight:650}\n@media(max-width:480px){.nav{gap:7px}.xp,.streak{padding:6px 8px;font-size:11px}.streak{max-width:100px}}\n@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-.learn{background:#fff;border:2px solid #e2edf7;border-radius:22px;padding:19px;margin-bottom:15px;box-shadow:0 4px 0 #dce8f3}
-.learn h1{margin:0 0 7px}.learn h2{color:#174a78;font-size:19px;margin:20px 0 8px}.learn p,.learn li{font-size:14px;line-height:1.65;color:#40546a}.learn ul{padding-left:21px}.formula{margin:12px 0;padding:15px;border:2px solid #cfeeff;background:#f0faff;border-radius:15px;text-align:center;font-size:19px;font-weight:850;color:#174a78}.learn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.learn-tip{padding:12px;border-radius:14px;background:#f3f9ff;border:1px solid #dce6ef}.learn-tip b{display:block;color:#174a78;margin-bottom:4px}.learn-start{width:100%;margin-top:18px;background:var(--green);color:white;box-shadow:0 4px 0 var(--green-dark)}.lesson-step{border-left:4px solid var(--blue);padding:3px 0 3px 13px;margin:12px 0}.lesson-hidden{display:none!important}@media(max-width:480px){.learn{padding:15px;border-radius:18px}.learn-grid{grid-template-columns:1fr}.formula{font-size:16px}}
+/* Mobile header refinement: keep branding, XP and streak on one balanced row */
+.nav{display:flex;align-items:center;gap:10px;min-height:72px;padding:10px 14px}
+.back{flex:0 0 42px;width:42px;height:42px}
+.brand{flex:1 1 auto;min-width:0;line-height:1.1;white-space:nowrap;font-size:clamp(16px,4.5vw,20px)}
+.brand small{margin-top:4px;font-size:9px;line-height:1.25;letter-spacing:.7px;white-space:normal}
+.xp,.streak{display:flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;white-space:nowrap;line-height:1.15}
+.xp{margin-left:0;padding:9px 11px;font-size:13px}
+.streak{padding:9px 11px;font-size:12px}
+@media(max-width:480px){
+  .nav{gap:7px;padding:9px 10px;min-height:68px}
+  .back{flex-basis:40px;width:40px;height:40px}
+  .brand{font-size:17px}
+  .brand small{font-size:8px;letter-spacing:.55px}
+  .xp{padding:8px 9px;font-size:12px}
+  .streak{padding:8px 9px;font-size:11px;max-width:none}
+}
+@media(max-width:360px){
+  .nav{gap:5px;padding-inline:7px}
+  .back{flex-basis:36px;width:36px;height:36px}
+  .brand{font-size:15px}
+  .brand small{font-size:7px;letter-spacing:.3px}
+  .xp{padding:7px;font-size:11px}
+  .streak{padding:7px;font-size:10px}
+}
+
 
 </style>
-<link rel="stylesheet" href="physics-duolingo-quiz.css?v=1">
+
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
 <body>
-<header><div class="nav"><a class="back" href="physics-home-fast.html" aria-label="Back to Physics Path">←</a><div class="brand">SkillUp<small>PHYSICS • EASY MODE</small></div><div class="xp">⭐ <span id="xp">0</span> XP</div><div class="streak">🔥 <span id="streak">0</span> streak</div></div></header>
-<main>
-<section class="learn" id="learnPage">
-<h1>📘 Learn: Torque on a Current Loop</h1>
-<p class="muted">Understand the concept first, then test your knowledge in the 30-question practice quiz.</p>
-<div class="tags"><span class="tag">Concept notes</span><span class="tag">Key formulas</span><span class="tag">Worked example</span></div>
-<h2>1. What happens to a current loop in a magnetic field?</h2>
-<p>A current-carrying loop behaves like a tiny bar magnet. When placed in a uniform magnetic field, magnetic forces act on opposite sides of the loop. The net force on the complete loop is zero, but these forces form a couple that can rotate the loop.</p>
-<div class="lesson-step"><b>Key idea:</b> A current loop experiences a turning effect called <b>magnetic torque</b>.</div>
-<h2>2. Magnetic dipole moment</h2>
-<p>The magnetic dipole moment tells us the strength and orientation of the current loop as a magnetic dipole.</p>
-<div class="formula">m = NIA</div>
-<ul><li><b>N</b> = number of turns</li><li><b>I</b> = current through the coil (ampere)</li><li><b>A</b> = area enclosed by one turn (m²)</li><li>SI unit of m = A m²</li></ul>
-<p>Its direction is perpendicular to the plane of the coil, given by the right-hand thumb rule: curl your fingers in the direction of current; your thumb points along m.</p>
-<h2>3. Torque on a current loop</h2>
-<div class="formula">τ = NIAB sin θ = mB sin θ</div>
-<p>Here, <b>B</b> is magnetic field strength and <b>θ</b> is the angle between the magnetic moment vector m and the magnetic field B (not the angle between the plane and B).</p>
-<div class="learn-grid"><div class="learn-tip"><b>Maximum torque</b><span>θ = 90°; τ<sub>max</sub> = NIAB</span><p class="muted">The plane of the coil is parallel to B.</p></div><div class="learn-tip"><b>Zero torque</b><span>θ = 0° or 180°</span><p class="muted">The plane of the coil is perpendicular to B.</p></div></div>
-<h2>4. Direction and equilibrium</h2>
-<p>The torque tends to rotate the magnetic moment m into alignment with B. The parallel orientation is stable because the magnetic potential energy is minimum.</p>
-<div class="formula">U = −mB cos θ</div>
-<ul><li>Stable equilibrium: m parallel to B (θ = 0°), U = −mB.</li><li>Unstable equilibrium: m antiparallel to B (θ = 180°), U = +mB.</li></ul>
-<h2>5. Worked example</h2>
-<p>A coil has 10 turns, area 0.02 m² and current 2 A. It is placed in a 0.5 T magnetic field with its magnetic moment perpendicular to the field. Find the torque.</p>
-<div class="formula">τ = NIAB sin 90°</div>
-<div class="formula">= 10 × 2 × 0.02 × 0.5 × 1 = 0.2 N m</div>
-<p><b>Answer:</b> The torque is 0.2 N m.</p>
-<h2>6. Quick revision</h2>
-<ul><li>Torque is proportional to N, I, A and B.</li><li>Torque depends on sin θ.</li><li>A uniform magnetic field produces zero net force on a closed current loop, but it can produce torque.</li><li>Increasing the number of turns or current increases magnetic moment and torque proportionally.</li></ul>
-<button class="btn learn-start" id="startPractice">I understand — Start 30-question practice →</button>
-</section>
-<section class="hero lesson-hidden" id="quizHero"><h1>🧲 Torque on Current Loop</h1><p class="muted">Master magnetic torque, magnetic dipole moment, coil orientation and numerical applications through 30 progressive questions.</p><div class="tags"><span class="tag">🌱 Easy Mode</span><span class="tag">🧠 30 questions</span><span class="tag">✨ Explanations</span></div><div class="progress-row"><span id="progressText">Question 1 of 30</span><span id="percent">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></section>
-<section class="quiz lesson-hidden" id="quiz"><div class="qmeta" id="qmeta">QUESTION 1</div><h2 class="question" id="question"></h2><div class="options" id="options"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="actions"><button class="btn check" id="check" disabled>Check answer</button><button class="btn continue" id="continue">Continue →</button></div></section><div id="finishSlot"></div>
+<header><div class="nav"><a class="back" href="physics-home-fast.html" aria-label="Back to Physics Path">←</a><div class="brand">SkillUp<small>PHYSICS</small></div><div class="xp">⭐ <span id="xp">0</span> XP</div><div class="streak" aria-live="polite">🔥 <span id="streak">0</span> streak</div></div></header>
+<main><h1 id="moduleTitle">Torque on Current Loop · Practice</h1><nav id="moduleNav" aria-label="Learning modules"></nav><section id="learnPanel" hidden><article class="study"><h2>1. Magnetic torque</h2><p>Equal and opposite magnetic forces on a loop can form a couple. The net force is zero in a uniform field.</p><p class="ecFormula"><span class="safeEquation"><b>τ</b> = <b>m</b> × <b>B</b></span><span class="safeMathJax" data-equation="\vec\tau=\vec m\times\vec B" hidden></span></p><p>Magnetic moment m = NIA is normal to the loop.</p></article><article class="study"><h2>2. Simple derivation</h2><p>For a rectangular loop of sides l and w, the active sides of length l are perpendicular to B. Each experiences force BIl. The perpendicular separation of their force lines is w sin θ, where θ is the angle between the normal and field.</p><p class="ecFormula"><span class="safeEquation">τ = BIl × w sin θ</span><span class="safeMathJax" data-equation="\tau=(BIl)(w\sin\theta)" hidden></span></p><p>Since A = lw, for N turns:</p><p class="ecFormula"><span class="safeEquation">τ = NIAB sin θ</span><span class="safeMathJax" data-equation="\tau=NIAB\sin\theta" hidden></span></p><p>Maximum at 90°, zero at 0° and 180°.</p></article><article class="study"><h2>3. Worked example</h2><p>N = 10, I = 2 A, A = 0.01 m², B = 0.5 T, θ = 90°.</p><p class="ecFormula"><span class="safeEquation">τ = 10 × 2 × 0.01 × 0.5 = 0.1 N·m</span><span class="safeMathJax" data-equation="\tau=10\times2\times0.01\times0.5=0.1\,\mathrm{N\,m}" hidden></span></p></article></section><section id="simPanel" hidden><article class="study"><h2>Current loop torque laboratory</h2><label>Current (A)<input id="ecA" type="range" min="0" max="5" step="0.5" value="2"></label><label>Turns<input id="ecR" type="range" min="1" max="50" value="10"></label><label>Area (cm²)<input id="ecP" type="range" min="10" max="200" step="10" value="100"></label><label>Field (T)<input id="ecB" type="range" min="0" max="1" step="0.1" value="0.5"></label><label>Normal-field angle (degrees)<input id="ecAngle" type="range" min="0" max="180" value="90"></label><svg class="forceDiagram" xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220" role="img" aria-label="Loop edge and magnetic moment"><g id="ecField" stroke="#3978b5" stroke-width="2" fill="none"><path d="M20 100H300l-9 -5m9 5l-9 5"/><path d="M20 45H300l-9 -5m9 5l-9 5M20 155H300l-9 -5m9 5l-9 5"/></g><g id="ecCoil"><path d="M160 40V160" stroke="#527c65" stroke-width="7" stroke-linecap="round"/><path id="ecMoment" d="M160 100H245l-9 -5m9 5l-9 5" stroke="#a66b30" stroke-width="3" fill="none"/></g><text x="285" y="88" fill="#3978b5">B</text><text id="ecKind" x="160" y="205" text-anchor="middle" font-size="12"/></svg><p>Green line: loop plane seen edge-on. Orange arrow: magnetic moment normal to loop. Blue arrows: field.</p><div class="ecFormula"><strong>Step-by-step calculation</strong><p id="ecQuant"></p><p id="ecDerive"></p><p id="ecIntermediate"></p><p id="ecFinal" aria-live="polite"></p></div><button id="ecReset" type="button">Reset</button></article></section>
+<section class="hero"><div class="progress-row"><span id="progressText">Question 1 of 30</span><span id="percent">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></section>
+<section class="quiz" id="quiz"><div class="qmeta" id="qmeta">QUESTION 1</div><h2 class="question" id="question"></h2><div class="options" id="options"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="actions"><button class="btn check" id="check" disabled>Check answer</button><button class="btn continue" id="continue">Continue →</button></div></section>
+<div id="finishSlot"></div>
 </main>
 <script>
 (function(){
 'use strict';
-const originalQuestions=[
-{q:"The magnitude of torque on a current loop of N turns in a uniform magnetic field is:",o:["NIAB sin θ","NIB/A","NAB/I","BI/N"],a:0,e:"The torque is τ = NIAB sin θ, where N is turns, I is current, A is area and θ is the angle between the magnetic moment and magnetic field."},
-{q:"The magnetic dipole moment of a coil having N turns, current I and area A is:",o:["NIA","NI/A","NA/I","IA/N"],a:0,e:"The magnetic dipole moment magnitude is m = NIA. Its direction is normal to the plane of the coil."},
-{q:"The SI unit of magnetic dipole moment is:",o:["N m","A m²","T m","A/m"],a:1,e:"Since m = NIA, its SI unit is ampere square metre (A m²)."},
-{q:"The vector relation for torque on a current loop is:",o:["τ = B × m","τ = m × B","τ = m · B","τ = m + B"],a:1,e:"Torque is the vector product τ = m × B; its magnitude is mB sin θ."},
-{q:"In the torque formula, θ is the angle between:",o:["the plane of the coil and B","current and B","magnetic moment m and B","the coil axis and its plane"],a:2,e:"The magnetic moment vector is perpendicular to the plane of the coil. θ is measured between m and B."},
-{q:"Torque on a current loop is maximum when the angle between m and B is:",o:["0°","30°","90°","180°"],a:2,e:"Because τ = mB sin θ, torque is maximum when sin θ = 1, at 90°."},
-{q:"Torque on a current loop is zero when m is:",o:["perpendicular to B","parallel or antiparallel to B","at 45° to B","at 60° to B"],a:1,e:"Torque vanishes when sin θ = 0, i.e. θ = 0° or 180°."},
-{q:"If the plane of a coil is parallel to the magnetic field, the torque is:",o:["zero","maximum","half maximum","independent of angle"],a:1,e:"The coil's magnetic moment is normal to its plane, hence perpendicular to B. Therefore torque is maximum."},
-{q:"If the plane of a coil is perpendicular to B, the torque is:",o:["maximum","zero","half maximum","infinite"],a:1,e:"The magnetic moment is normal to the coil plane and therefore parallel to B. Thus τ = 0."},
-{q:"A current loop tends to align its magnetic moment:",o:["perpendicular to B","parallel to B","at 45° to B","opposite to its own normal"],a:1,e:"The stable equilibrium has m parallel to B, which gives minimum potential energy."},
-{q:"The potential energy of a magnetic dipole in a uniform magnetic field is:",o:["mB sin θ","−mB cos θ","mB cos θ","−mB sin θ"],a:1,e:"Magnetic potential energy is U = −m · B = −mB cos θ."},
-{q:"The stable equilibrium orientation of a current loop has potential energy:",o:["maximum","minimum","zero for every field","undefined"],a:1,e:"For m parallel to B, θ = 0° and U = −mB, the minimum value."},
-{q:"The unstable equilibrium orientation of a current loop has m:",o:["parallel to B","antiparallel to B","perpendicular to B","at 30° to B"],a:1,e:"At θ = 180°, m is antiparallel to B and U = +mB, the maximum potential energy."},
-{q:"A 10-turn coil of area 0.02 m² carries 2 A in a 0.5 T field. Its maximum torque is:",o:["0.02 N m","0.1 N m","0.2 N m","2 N m"],a:2,e:"τmax = NIAB = 10 × 2 × 0.02 × 0.5 = 0.2 N m."},
-{q:"A single-turn loop has I = 3 A and A = 0.04 m². Its magnetic moment is:",o:["0.012 A m²","0.12 A m²","1.2 A m²","12 A m²"],a:1,e:"m = IA = 3 × 0.04 = 0.12 A m²."},
-{q:"A 20-turn coil carries 0.5 A and has area 10 cm². Its magnetic moment is:",o:["0.001 A m²","0.01 A m²","0.1 A m²","1 A m²"],a:1,e:"Convert area: 10 cm² = 10⁻³ m². Then m = NIA = 20 × 0.5 × 10⁻³ = 0.01 A m²."},
-{q:"A loop has magnetic moment 0.4 A m² in a 2 T field at 30°. Torque is:",o:["0.2 N m","0.4 N m","0.8 N m","1.6 N m"],a:1,e:"τ = mB sin 30° = 0.4 × 2 × 0.5 = 0.4 N m."},
-{q:"A coil experiences torque 0.6 N m when m = 0.5 A m² and B = 2 T. The angle θ is:",o:["30°","37° approximately","53° approximately","90°"],a:2,e:"sin θ = τ/(mB) = 0.6/(0.5 × 2) = 0.6. Thus θ ≈ 36.9° or 143.1°. Among the listed choices, the intended acute solution is about 37°."},
-{q:"If current through a coil is doubled while other quantities remain fixed, torque:",o:["halves","doubles","quadruples","remains unchanged"],a:1,e:"Torque is directly proportional to current: τ ∝ I."},
-{q:"If the number of turns is tripled, torque becomes:",o:["one-third","three times","six times","nine times"],a:1,e:"For fixed I, A, B and θ, torque is directly proportional to N."},
-{q:"If the area of a loop is doubled, its magnetic moment:",o:["halves","doubles","quadruples","does not change"],a:1,e:"Magnetic moment m = NIA, so it is directly proportional to area."},
-{q:"If magnetic field strength is doubled, torque on the same loop:",o:["halves","doubles","quadruples","is unchanged"],a:1,e:"Torque τ = mB sin θ is directly proportional to B."},
-{q:"A rectangular coil has length 8 cm and breadth 5 cm. Its area is:",o:["13 cm²","26 cm²","40 cm²","80 cm²"],a:2,e:"Area = length × breadth = 8 × 5 = 40 cm²."},
-{q:"A 50-turn coil of area 4 × 10⁻³ m² carries 1 A in a 0.2 T field. Maximum torque is:",o:["0.004 N m","0.02 N m","0.04 N m","0.4 N m"],a:2,e:"τmax = NIAB = 50 × 1 × 4 × 10⁻³ × 0.2 = 0.04 N m."},
-{q:"A current loop in a uniform magnetic field experiences:",o:["a nonzero net force always","zero net force but may experience torque","neither force nor torque in every orientation","a force proportional to its resistance"],a:1,e:"For a closed loop in a uniform field, the net magnetic force is zero, but the couple can produce torque."},
-{q:"The direction of magnetic moment of a current loop is determined by:",o:["Fleming's left-hand rule","right-hand thumb rule","Lenz's law only","Coulomb's law"],a:1,e:"Curl the fingers of the right hand in the current direction; the thumb gives the magnetic moment direction."},
-{q:"For a coil with m = 0.3 A m² in B = 4 T, maximum torque is:",o:["0.075 N m","0.3 N m","1.2 N m","4.3 N m"],a:2,e:"τmax = mB = 0.3 × 4 = 1.2 N m."},
-{q:"A loop has torque 0.5 N m at 90°. At 30° with the same m and B, torque is:",o:["0.125 N m","0.25 N m","0.5 N m","1 N m"],a:1,e:"Torque scales with sin θ. At 30°, τ = τmax × 1/2 = 0.25 N m."},
-{q:"The work required to rotate a magnetic dipole slowly from 0° to 90° in a field is:",o:["zero","mB","−mB","2mB"],a:1,e:"U(0°) = −mB and U(90°) = 0. The increase in potential energy, and hence external work, is mB."},
-{q:"For a current loop, the torque tends to:",o:["increase its magnetic potential energy in stable equilibrium","rotate m toward alignment with B","reverse the current automatically","change the magnitude of m"],a:1,e:"The magnetic torque tends to align m with B. It changes orientation, not the magnitude of the magnetic moment for a rigid loop with fixed current."},
-{q:"Which change does NOT alter the magnetic moment of a rigid coil if current remains constant?",o:["increasing number of turns","increasing enclosed area","changing coil orientation in the same current","increasing current"],a:2,e:"The magnitude m = NIA depends on N, I and A, not on the coil's orientation in space."}
-];
-let questions=originalQuestions.slice(),index=0,score=0,streak=0,chosen=null,locked=false,wrongAttempts=[];
+const questions = [{"q":"The magnitude of torque on a current loop of N turns in a uniform magnetic field is:","o":["NIAB sin θ","NIB/A","NAB/I","BI/N"],"a":0,"e":"The torque is τ = NIAB sin θ, where N is turns, I is current, A is area and θ is the angle between the magnetic moment and magnetic field."},{"q":"The magnetic dipole moment of a coil having N turns, current I and area A is:","o":["NIA","NI/A","NA/I","IA/N"],"a":0,"e":"The magnetic dipole moment magnitude is m = NIA. Its direction is normal to the plane of the coil."},{"q":"The SI unit of magnetic dipole moment is:","o":["N m","A m²","T m","A/m"],"a":1,"e":"Since m = NIA, its SI unit is ampere square metre (A m²)."},{"q":"The vector relation for torque on a current loop is:","o":["τ = B × m","τ = m × B","τ = m · B","τ = m + B"],"a":1,"e":"Torque is the vector product τ = m × B; its magnitude is mB sin θ."},{"q":"In the torque formula, θ is the angle between:","o":["the plane of the coil and B","current and B","magnetic moment m and B","the coil axis and its plane"],"a":2,"e":"The magnetic moment vector is perpendicular to the plane of the coil. θ is measured between m and B."},{"q":"Torque on a current loop is maximum when the angle between m and B is:","o":["0°","30°","90°","180°"],"a":2,"e":"Because τ = mB sin θ, torque is maximum when sin θ = 1, at 90°."},{"q":"Torque on a current loop is zero when m is:","o":["perpendicular to B","parallel or antiparallel to B","at 45° to B","at 60° to B"],"a":1,"e":"Torque vanishes when sin θ = 0, i.e. θ = 0° or 180°."},{"q":"If the plane of a coil is parallel to the magnetic field, the torque is:","o":["zero","maximum","half maximum","independent of angle"],"a":1,"e":"The coil's magnetic moment is normal to its plane, hence perpendicular to B. Therefore torque is maximum."},{"q":"If the plane of a coil is perpendicular to B, the torque is:","o":["maximum","zero","half maximum","infinite"],"a":1,"e":"The magnetic moment is normal to the coil plane and therefore parallel to B. Thus τ = 0."},{"q":"A current loop tends to align its magnetic moment:","o":["perpendicular to B","parallel to B","at 45° to B","opposite to its own normal"],"a":1,"e":"The stable equilibrium has m parallel to B, which gives minimum potential energy."},{"q":"The potential energy of a magnetic dipole in a uniform magnetic field is:","o":["mB sin θ","−mB cos θ","mB cos θ","−mB sin θ"],"a":1,"e":"Magnetic potential energy is U = −m · B = −mB cos θ."},{"q":"The stable equilibrium orientation of a current loop has potential energy:","o":["maximum","minimum","zero for every field","undefined"],"a":1,"e":"For m parallel to B, θ = 0° and U = −mB, the minimum value."},{"q":"The unstable equilibrium orientation of a current loop has m:","o":["parallel to B","antiparallel to B","perpendicular to B","at 30° to B"],"a":1,"e":"At θ = 180°, m is antiparallel to B and U = +mB, the maximum potential energy."},{"q":"A 10-turn coil of area 0.02 m² carries 2 A in a 0.5 T field. Its maximum torque is:","o":["0.02 N m","0.1 N m","0.2 N m","2 N m"],"a":2,"e":"τmax = NIAB = 10 × 2 × 0.02 × 0.5 = 0.2 N m."},{"q":"A single-turn loop has I = 3 A and A = 0.04 m². Its magnetic moment is:","o":["0.012 A m²","0.12 A m²","1.2 A m²","12 A m²"],"a":1,"e":"m = IA = 3 × 0.04 = 0.12 A m²."},{"q":"A 20-turn coil carries 0.5 A and has area 10 cm². Its magnetic moment is:","o":["0.001 A m²","0.01 A m²","0.1 A m²","1 A m²"],"a":1,"e":"Convert area: 10 cm² = 10⁻³ m². Then m = NIA = 20 × 0.5 × 10⁻³ = 0.01 A m²."},{"q":"A loop has magnetic moment 0.4 A m² in a 2 T field at 30°. Torque is:","o":["0.2 N m","0.4 N m","0.8 N m","1.6 N m"],"a":1,"e":"τ = mB sin 30° = 0.4 × 2 × 0.5 = 0.4 N m."},{"q":"A coil experiences torque 0.6 N m when m = 0.5 A m² and B = 2 T. The angle θ is:","o":["30°","37° approximately","53° approximately","90°"],"a":2,"e":"sin θ = τ/(mB) = 0.6/(0.5 × 2) = 0.6. Thus θ ≈ 36.9° or 143.1°. Among the listed choices, the intended acute solution is about 37°."},{"q":"If current through a coil is doubled while other quantities remain fixed, torque:","o":["halves","doubles","quadruples","remains unchanged"],"a":1,"e":"Torque is directly proportional to current: τ ∝ I."},{"q":"If the number of turns is tripled, torque becomes:","o":["one-third","three times","six times","nine times"],"a":1,"e":"For fixed I, A, B and θ, torque is directly proportional to N."},{"q":"If the area of a loop is doubled, its magnetic moment:","o":["halves","doubles","quadruples","does not change"],"a":1,"e":"Magnetic moment m = NIA, so it is directly proportional to area."},{"q":"If magnetic field strength is doubled, torque on the same loop:","o":["halves","doubles","quadruples","is unchanged"],"a":1,"e":"Torque τ = mB sin θ is directly proportional to B."},{"q":"A rectangular coil has length 8 cm and breadth 5 cm. Its area is:","o":["13 cm²","26 cm²","40 cm²","80 cm²"],"a":2,"e":"Area = length × breadth = 8 × 5 = 40 cm²."},{"q":"A 50-turn coil of area 4 × 10⁻³ m² carries 1 A in a 0.2 T field. Maximum torque is:","o":["0.004 N m","0.02 N m","0.04 N m","0.4 N m"],"a":2,"e":"τmax = NIAB = 50 × 1 × 4 × 10⁻³ × 0.2 = 0.04 N m."},{"q":"A current loop in a uniform magnetic field experiences:","o":["a nonzero net force always","zero net force but may experience torque","neither force nor torque in every orientation","a force proportional to its resistance"],"a":1,"e":"For a closed loop in a uniform field, the net magnetic force is zero, but the couple can produce torque."},{"q":"The direction of magnetic moment of a current loop is determined by:","o":["Fleming's left-hand rule","right-hand thumb rule","Lenz's law only","Coulomb's law"],"a":1,"e":"Curl the fingers of the right hand in the current direction; the thumb gives the magnetic moment direction."},{"q":"For a coil with m = 0.3 A m² in B = 4 T, maximum torque is:","o":["0.075 N m","0.3 N m","1.2 N m","4.3 N m"],"a":2,"e":"τmax = mB = 0.3 × 4 = 1.2 N m."},{"q":"A loop has torque 0.5 N m at 90°. At 30° with the same m and B, torque is:","o":["0.125 N m","0.25 N m","0.5 N m","1 N m"],"a":1,"e":"Torque scales with sin θ. At 30°, τ = τmax × 1/2 = 0.25 N m."},{"q":"The work required to rotate a magnetic dipole slowly from 0° to 90° in a field is:","o":["zero","mB","−mB","2mB"],"a":1,"e":"U(0°) = −mB and U(90°) = 0. The increase in potential energy, and hence external work, is mB."},{"q":"For a current loop, the torque tends to:","o":["increase its magnetic potential energy in stable equilibrium","rotate m toward alignment with B","reverse the current automatically","change the magnitude of m"],"a":1,"e":"The magnetic torque tends to align m with B. It changes orientation, not the magnitude of the magnetic moment for a rigid loop with fixed current."},{"q":"Which change does NOT alter the magnetic moment of a rigid coil if current remains constant?","o":["increasing number of turns","increasing enclosed area","changing coil orientation in the same current","increasing current"],"a":2,"e":"The magnitude m = NIA depends on N, I and A, not on the coil's orientation in space."}];
+const originalQuestions=questions.slice();
+let index=0,score=0,streak=0,chosen=null,locked=false,wrongAttempts=[],progress=null,restoring=false;
 const $=id=>document.getElementById(id);
 function render(){
- chosen=null;locked=false;const item=questions[index];
- $('progressText').textContent='Question '+(index+1)+' of '+questions.length;$('percent').textContent=Math.round(index/questions.length*100)+'%';$('fill').style.width=(index/questions.length*100)+'%';$('qmeta').textContent='QUESTION '+(index+1);$('question').textContent=item.q;$('feedback').className='feedback';$('feedback').textContent='';$('check').style.display='block';$('check').disabled=true;$('continue').className='btn continue';$('continue').textContent=index===questions.length-1?'See results →':'Continue →';$('options').replaceChildren();
- item.o.forEach((text,j)=>{const b=document.createElement('button');b.type='button';b.className='option';const letter=document.createElement('span');letter.className='letter';letter.textContent=String.fromCharCode(65+j);const label=document.createElement('span');label.textContent=text;b.append(letter,label);b.addEventListener('click',()=>{if(locked)return;chosen=j;document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;});$('options').appendChild(b);});
+ chosen=null;locked=false;
+ const item=questions[index];
+ $('progressText').textContent='Question '+(index+1)+' of '+questions.length;
+ $('percent').textContent=Math.round(index/questions.length*100)+'%';
+ $('fill').style.width=(index/questions.length*100)+'%';
+ $('qmeta').textContent='QUESTION '+(index+1);
+ $('question').textContent=item.q;
+ $('feedback').className='feedback';$('feedback').textContent='';
+ $('check').style.display='block';$('check').disabled=true;
+ $('continue').className='btn continue';$('continue').textContent=index===questions.length-1?'See results →':'Continue →';
+ $('options').replaceChildren();
+ item.o.forEach((text,j)=>{
+   const b=document.createElement('button');b.type='button';b.className='option';
+   const letter=document.createElement('span');letter.className='letter';letter.textContent=String.fromCharCode(65+j);
+   const label=document.createElement('span');label.textContent=text;b.append(letter,label);
+   b.addEventListener('click',()=>{if(locked||(progress&&!progress.isReady()&&!restoring))return;chosen=j;document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;if(!restoring)progress?.save();});
+   $('options').appendChild(b);
+ });
+ if(window.MathJax?.typesetPromise) MathJax.typesetPromise([$('question'),$('options')]).catch(()=>{});
 }
-$('check').addEventListener('click',()=>{if(chosen===null||locked)return;locked=true;const item=questions[index],buttons=[...document.querySelectorAll('.option')];buttons.forEach((b,j)=>{b.disabled=true;if(j===item.a)b.classList.add('correct');});const f=$('feedback');if(chosen===item.a){score++;streak++;$('xp').textContent=score*10;$('streak').textContent=streak;f.className='feedback show good';f.textContent='✨ Correct! '+item.e;}else{streak=0;$('streak').textContent=streak;buttons[chosen].classList.add('wrong');wrongAttempts.push({q:item.q,chosen:item.o[chosen],answer:item.o[item.a],explanation:item.e});f.className='feedback show bad';f.textContent='Not quite. '+item.e+' Correct answer: '+item.o[item.a]+'.';}if(window.MathJax?.typesetPromise)MathJax.typesetPromise([f]).catch(()=>{});$('check').style.display='none';$('continue').className='btn continue show';});
-$('continue').addEventListener('click',()=>{if(!locked)return;index++;if(index<questions.length){render();window.scrollTo({top:0,behavior:'smooth'});return;}$('quiz').style.display='none';$('fill').style.width='100%';$('progressText').textContent='Quiz complete';$('percent').textContent='100%';const pct=Math.round(score/questions.length*100),card=document.createElement('section');card.className='finish';card.innerHTML='<div class="trophy">🏆</div><h2>Torque on Current Loop Complete!</h2><div class="score">'+score+' / '+questions.length+'</div><p class="muted">'+pct+'% correct • '+(score*10)+' XP earned</p><div id="wrongReview" style="margin-top:18px"></div><button class="btn" id="retryWrong" style="display:'+(wrongAttempts.length?'inline-block':'none')+'">↻ Retry wrong answers ('+wrongAttempts.length+')</button><br><button class="btn" id="retry" style="margin-top:12px">Practice all questions again</button>';const review=card.querySelector('#wrongReview');if(wrongAttempts.length){review.innerHTML='<h3>🧠 Review your mistakes</h3>';wrongAttempts.forEach((w,n)=>{const item=document.createElement('article');item.className='review-item';const q=document.createElement('p');q.style.fontWeight='850';q.textContent=(n+1)+'. '+w.q;const yours=document.createElement('p');yours.className='wrong-text';yours.textContent='Your answer: '+w.chosen;const correct=document.createElement('p');correct.className='correct-text';correct.textContent='Correct answer: '+w.answer;const why=document.createElement('p');why.className='muted';why.textContent=w.explanation;item.append(q,yours,correct,why);review.appendChild(item);});}else review.innerHTML='<p>🌟 Perfect score! No wrong answers to review.</p>';$('finishSlot').replaceChildren(card);
-function reset(onlyWrong){if(onlyWrong&&wrongAttempts.length){const wrongQs=wrongAttempts.map(w=>originalQuestions.find(q=>q.q===w.q)).filter(Boolean);questions.splice(0,questions.length,...wrongQs);}else questions.splice(0,questions.length,...originalQuestions);index=0;score=0;streak=0;wrongAttempts=[];$('xp').textContent='0';$('streak').textContent='0';$('quiz').style.display='block';$('finishSlot').replaceChildren();render();window.scrollTo({top:0,behavior:'smooth'});}
-$('retry').addEventListener('click',()=>reset(false));$('retryWrong').addEventListener('click',()=>reset(true));});
+$('check').addEventListener('click',()=>{
+ if(chosen===null||locked||(progress&&!progress.isReady()&&!restoring))return;locked=true;const item=questions[index],buttons=[...document.querySelectorAll('.option')];
+ buttons.forEach((b,j)=>{b.disabled=true;if(j===item.a)b.classList.add('correct');});
+ const f=$('feedback');
+ if(chosen===item.a){score++;streak++;$('xp').textContent=score*10;$('streak').textContent=streak;f.className='feedback show good';f.textContent='✨ Correct! '+item.e;}
+ else{streak=0;$('streak').textContent=streak;buttons[chosen].classList.add('wrong');wrongAttempts.push({q:item.q,chosen:item.o[chosen],answer:item.o[item.a],explanation:item.e});f.className='feedback show bad';f.textContent='Not quite. '+item.e+' Correct answer: '+item.o[item.a]+'.';}
+ $('check').style.display='none';$('continue').className='btn continue show';if(window.MathJax?.typesetPromise) MathJax.typesetPromise([f]).catch(()=>{});if(!restoring)progress?.save();
+});
+$('continue').addEventListener('click',()=>{
+ if(!locked||(progress&&!progress.isReady()&&!restoring))return;index++;
+ if(index<questions.length){render();progress?.save();window.scrollTo({top:0,behavior:'smooth'});return;}
+ $('quiz').style.display='none';$('fill').style.width='100%';$('progressText').textContent='Quiz complete';$('percent').textContent='100%';
+ const pct=Math.round(score/questions.length*100);
+ const card=document.createElement('section');card.className='finish';
+ card.innerHTML='<div class="trophy">🏆</div><h2>Torque on Current Loop Complete!</h2><div class="score">'+score+' / '+questions.length+'</div><p class="muted">'+pct+'% correct • '+(score*10)+' XP earned</p><div id="wrongReview" style="text-align:left;margin-top:18px"></div><button class="btn" id="retryWrong" style="display:'+(wrongAttempts.length?'inline-block':'none')+'">↻ Retry wrong answers ('+wrongAttempts.length+')</button><br><button class="btn" id="retry" style="margin-top:12px">Practice all questions again</button>';
+ const review=card.querySelector('#wrongReview');
+ if(wrongAttempts.length){
+   review.innerHTML='<h3>🧠 Review your mistakes</h3>';
+   wrongAttempts.forEach((w,n)=>{const item=document.createElement('article');item.style.cssText='padding:12px;margin:10px 0;border:2px solid #dce6ef;border-radius:14px;background:#fff';const q=document.createElement('p');q.style.fontWeight='800';q.textContent=(n+1)+'. '+w.q;const yours=document.createElement('p');yours.textContent='Your answer: '+w.chosen;yours.style.color='#a12b30';const correct=document.createElement('p');correct.textContent='Correct answer: '+w.answer;correct.style.color='#245b12';const why=document.createElement('p');why.textContent=w.explanation;why.className='muted';item.append(q,yours,correct,why);review.appendChild(item);});
+ }else{review.innerHTML='<p>🌟 Perfect score! No wrong answers to review.</p>';}
+ $('finishSlot').replaceChildren(card);if(!restoring)progress?.save();
+ function resetQuiz(onlyWrong){
+   if(onlyWrong && wrongAttempts.length){
+     const wrongQs=wrongAttempts.map(w=>originalQuestions.find(q=>q.q===w.q)).filter(Boolean);
+     questions.splice(0,questions.length,...wrongQs);
+   } else { questions.splice(0,questions.length,...originalQuestions); }
+   index=0;score=0;streak=0;wrongAttempts=[];$('xp').textContent='0';$('streak').textContent='0';$('quiz').style.display='block';$('finishSlot').replaceChildren();render();progress?.save();window.scrollTo({top:0,behavior:'smooth'});
+ }
+ $('retry').addEventListener('click',()=>resetQuiz(false));
+ $('retryWrong').addEventListener('click',()=>resetQuiz(true));
+});
 render();
-const startButton=document.getElementById('startPractice');
-startButton.addEventListener('click',()=>{document.getElementById('learnPage').classList.add('lesson-hidden');document.getElementById('quizHero').classList.remove('lesson-hidden');document.getElementById('quiz').classList.remove('lesson-hidden');window.scrollTo({top:0,behavior:'smooth'});if(window.MathJax?.typesetPromise)MathJax.typesetPromise([document.getElementById('learnPage')]).catch(()=>{});});
+window.addEventListener('pageshow',()=>{if(index<questions.length&&!$('options').children.length)render();});
+window.addEventListener('load',()=>{
+ const auth=window.SkillUpAuth?.auth;if(!auth||!window.PhysicsQuizProgress)return;
+ const snapshot=()=>({v:2,index,score,streak,chosen,locked,wrongAttempts,ids:questions.map(q=>originalQuestions.indexOf(q))});
+ const valid=s=>s?.v===2&&Number.isFinite(s.updatedAt)&&Array.isArray(s.ids)&&s.ids.length>0&&s.ids.length<=originalQuestions.length&&new Set(s.ids).size===s.ids.length&&s.ids.every(i=>Number.isInteger(i)&&i>=0&&i<originalQuestions.length)&&Number.isInteger(s.index)&&s.index>=0&&s.index<=s.ids.length&&Number.isInteger(s.score)&&s.score>=0&&s.score<=s.ids.length&&Number.isInteger(s.streak)&&s.streak>=0&&s.streak<=s.score&&(s.chosen===null||[0,1,2,3].includes(s.chosen))&&typeof s.locked==='boolean'&&(!s.locked||s.chosen!==null)&&Array.isArray(s.wrongAttempts);
+ function apply(s){restoring=true;try{
+ questions.splice(0,questions.length,...s.ids.map(i=>originalQuestions[i]));
+ index=Math.min(s.index,questions.length-1);score=s.score;streak=s.streak;wrongAttempts=s.wrongAttempts;render();
+ if(s.chosen!==null){$('options').children[s.chosen].click();if(s.locked){const item=questions[index];locked=true;[...$('options').children].forEach((b,j)=>{b.disabled=true;if(j===item.a)b.classList.add('correct');});if(chosen!==item.a)$('options').children[chosen].classList.add('wrong');$('feedback').className='feedback show '+(chosen===item.a?'good':'bad');$('feedback').textContent=(chosen===item.a?'Correct! ':'Not quite. ')+item.e+(chosen===item.a?'':' Correct answer: '+item.o[item.a]+'.');$('check').style.display='none';$('continue').className='btn continue show';}}
+ $('xp').textContent=score*10;$('streak').textContent=streak;
+ if(s.index===questions.length){locked=true;$('continue').click();}else if(s.locked&&window.MathJax?.typesetPromise){MathJax.typesetPromise([$('feedback')]).catch(()=>{});}
+ }finally{restoring=false;}}
+ progress=PhysicsQuizProgress.mount({auth,db:window.SkillUpAuth.db,concept:'torque-on-current-loop',storage:localStorage,valid,apply,snapshot,onReady:()=>{},onSwitch:()=>location.reload()});
+});
 })();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="central-config.js"></script><script src="central-auth.js"></script>
+<script src="central-config.js"></script>
+<script src="central-auth.js"></script>
 <script>(async function(){if(window.SkillUpAuth){await window.SkillUpAuth.requireAuth(location.href);}})();</script>
-<script src="/skillup-eye-shield.js?v=20261026-eye-shield-v1"></script><script src="/shared-nav.js?v=20261125-central-design-system-v2"></script>
-<script>(function(){function removeQuizAudio(){document.querySelectorAll('#skillup-tts-panel,[id^="skillup-tts-"],[aria-label="Text to speech controls"]').forEach(el=>el.remove());}removeQuizAudio();new MutationObserver(removeQuizAudio).observe(document.documentElement,{childList:true,subtree:true});})();</script>
-</body></html>
+<script src="/skillup-eye-shield.js?v=20261013-eye-shield-v1"></script>
+<script>/* Local monochrome module: retain PWA support without shared theme injection. */
+if(!document.querySelector('link[rel="manifest"]')){const link=document.createElement("link");link.rel="manifest";link.href="/manifest.webmanifest";document.head.appendChild(link);}
+if("serviceWorker" in navigator && location.protocol==="https:")navigator.serviceWorker.register("/service-worker.js",{scope:"/"}).catch(()=>{});
+</script>
+<script>
+/* This quiz intentionally has no floating audio controls. */
+(function(){
+  function removeQuizAudio(){
+    document.querySelectorAll('#skillup-tts-panel,[id^="skillup-tts-"],[aria-label="Text to speech controls"]').forEach(function(el){el.remove();});
+  }
+  removeQuizAudio();
+  new MutationObserver(removeQuizAudio).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<style>body,header,main,.hero,.quiz,.finish{background:#fff!important;color:#111!important}main{width:min(100% - 24px,720px);margin:12px auto;padding:0 0 24px}main [hidden]{display:none!important}#moduleTitle{font-size:clamp(18px,5vw,22px);line-height:1.3;color:#111}#moduleNav,#energyResults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}#moduleNav button,#energyReset,#energyM{background:#fff;color:#111;border:1px solid #ccc;border-radius:12px;min-height:44px;width:100%;font:inherit;padding:8px}.study{border:1px solid #ddd;border-radius:16px;padding:14px;margin:12px 0}.study h2{font-size:19px}.study p{line-height:1.55}.study svg,.study input{width:100%}.study input{accent-color:#333}.study label{display:block;font-weight:650}.formula,#energyResults span{background:#f4f5f6;padding:10px;border-radius:10px;overflow-wrap:anywhere}#energyResults strong{display:block;font-size:16px}</style><script>(function(){const q=id=>document.getElementById(id);function show(page){document.querySelector('main').dataset.energyPage=page;q('moduleTitle').textContent='Torque on Current Loop · '+page+' '+({Practice:'1/3',Learn:'2/3',Simulator:'3/3'}[page]);document.querySelector('.hero').hidden=q('quiz').hidden=q('finishSlot').hidden=page!=='Practice';q('learnPanel').hidden=page!=='Learn';q('simPanel').hidden=page!=='Simulator';q('moduleNav').replaceChildren();for(const name of ['Practice','Learn','Simulator'].filter(n=>n!==page)){const b=document.createElement('button');b.type='button';const icons={Practice:'<path d="M5 4h14v16H5zM8 9l2 2 4-4M8 15h8"/>',Learn:'<path d="M12 6C8 3 4 4 3 5v14c3-2 6-2 9 0 3-2 6-2 9 0V5c-3-2-6-2-9 1v13"/>',Simulator:'<path d="M9 3h6M10 3v7L4 19q0 2 2 2h12q2 0 2-2l-6-9V3M7 15h10"/>'};b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg><span>'+name+'</span>';b.dataset.module=name;b.onclick=()=>show(name);q('moduleNav').append(b)}window.scrollTo(0,0)}function draw(){const I=+q('ecA').value,N=+q('ecR').value,A=+q('ecP').value/10000,B=+q('ecB').value,t=+q('ecAngle').value,m=N*I*A,T=m*B*(t===180?0:Math.sin(t*Math.PI/180));q('ecCoil').setAttribute('transform','rotate('+(-t)+' 160 100)');q('ecField').setAttribute('opacity',B?'1':'0');q('ecMoment').setAttribute('opacity',m?'1':'0');q('ecKind').textContent=T?'Torque tends to reduce θ':'Zero torque';q('ecQuant').textContent='1. N = '+N+'; I = '+I+' A; A = '+A+' m²; B = '+B+' T; θ = '+t+'°';q('ecDerive').textContent='2. m = NIA = '+Number(m.toPrecision(5))+' A·m²';q('ecIntermediate').textContent='3. τ = NIAB sin θ = '+N+' × '+I+' × '+A+' × '+B+' × sin('+t+'°)';q('ecFinal').textContent='4. τ = '+Number(T.toPrecision(5))+' N·m'}for(const id of ['ecA','ecR','ecP','ecB','ecAngle'])q(id).addEventListener('input',draw);q('ecReset').onclick=()=>{q('ecA').value=2;q('ecR').value=10;q('ecP').value=100;q('ecB').value=.5;q('ecAngle').value=90;draw()};show('Practice');draw()})();</script><style id="kinetic-energy-monochrome">
+:root{--green:#222;--green-dark:#111;--blue:#333;--ink:#111;--muted:#555;--line:#ddd;--bg:#fff;--red:#555}
+body,header,main,.hero,.quiz,.finish,.study{background:#fff!important;color:#111!important}
+.hero,.quiz,.finish{border:1px solid #ddd!important;box-shadow:none!important}
+h1,h2,.brand,.back,.xp,.streak,.tag,.score,.letter,.qmeta,.muted{color:#111!important}
+.back,.xp,.streak,.tag,.track,.letter{background:#f5f5f5!important;border-color:#ddd!important}
+.option{background:#fff!important;color:#111!important;border-color:#ccc!important}
+.option.selected{background:#eee!important;border-color:#333!important}
+.option.correct{background:#e9e9e9!important;border-color:#111!important}
+.option.correct .letter::after{content:"✓"}
+.option.wrong{background:#f5f5f5!important;border:2px dashed #555!important}
+.option.wrong .letter::after{content:"×"}
+.feedback.good,.feedback.bad{background:#f5f5f5!important;border:1px solid #555!important;color:#111!important}
+.check,.continue,.finish .btn{background:#222!important;color:#fff!important;box-shadow:none!important}
+.option:focus-visible,.btn:focus-visible,.back:focus-visible,#moduleNav button:focus-visible{outline:2px solid #111!important;outline-offset:3px}
+.review-item p{color:#111!important}
+#moduleNav button{min-width:0;min-height:48px;font-weight:650}
+#energyResults span{min-width:0}
+html,body,body header,body header .nav,body main,body .hero,body .quiz,body .finish{background:#fff!important;color:#111!important;box-shadow:none!important}
+body .hero h1,body .hero>p,body .hero .tags{display:none!important}
+body .hero{padding:14px!important;margin:12px 0!important}
+body .hero .progress-row{margin:0 0 8px!important;color:#111!important}
+body .hero .track{background:#eee!important}
+body .hero .fill{background:#222!important}
+body header .back,body header .xp,body header .streak{background:#fff!important;color:#111!important;border:1px solid #ccc!important;box-shadow:none!important}
+body #options button.option{background:#fff!important;border:1px solid #ccc!important;color:#111!important;box-shadow:none!important}
+body #options button.option.selected{background:#eee!important;border:2px solid #333!important}
+body #options button.option.correct{background:#eee!important;border:2px solid #111!important;opacity:1!important}
+body #options button.option.wrong{background:#f5f5f5!important;border:2px dashed #555!important;opacity:1!important}
+body #options .letter{background:#fff!important;color:#111!important}
+body .question,body .brand small{color:#111!important}
+body .actions .btn{background:#222!important;color:#fff!important;box-shadow:none!important}
+
+</style><script src="physics-page-completion.js?v=unit8-pilot"></script><script src="physics-quiz-progress.js?v=unit8-cloud-v1"></script><script>(function(){const auth=window.SkillUpAuth?.auth;if(!auth||!window.PhysicsPageCompletion)return;const completion=PhysicsPageCompletion.mount({concept:'torque-on-current-loop',combined:true,auth,storage:localStorage,reload:()=>location.reload()});const main=document.querySelector('main'),sim=document.getElementById('simPanel'),slot=document.getElementById('finishSlot');new MutationObserver(()=>{if(main.dataset.energyPage==='Learn')completion.complete('learn')}).observe(main,{attributes:true,attributeFilter:['data-energy-page']});for(const event of ['input','change'])sim.addEventListener(event,()=>{if(main.dataset.energyPage==='Simulator')completion.complete('sim')});new MutationObserver(()=>{if(slot.querySelector('.finish'))completion.complete('practice')}).observe(slot,{childList:true});})();</script><style id="energy-subtle-accents">
+body .hero .fill{background:#647e9c!important}
+body #options button.option.selected{background:#eef4fa!important;border-color:#647e9c!important}
+body #options button.option.correct{background:#edf7ef!important;border-color:#53835e!important}
+body #options button.option.wrong{background:#fff1f0!important;border-color:#b76a65!important}
+body .feedback.good{background:#edf7ef!important;border-color:#53835e!important}
+body .feedback.bad{background:#fff1f0!important;border-color:#b76a65!important}
+body #moduleNav button:first-child{border-color:#a5b8ce!important}
+body #moduleNav button:last-child{border-color:#b5a8ce!important}
+</style><style id="boltzmann-pastel-refinement">
+#learnPanel .study:nth-child(1) .formula{background:#eef4fa;color:#182c40}
+#learnPanel .study:nth-child(2) .formula{background:#f3f0fa;color:#29223c}
+#learnPanel .study:nth-child(3){border-left:3px solid #a6c6af}
+#energyResults span:nth-child(odd){background:#eef4fa}
+#energyResults span:nth-child(even){background:#edf7ef}
+#energyT{accent-color:#647e9c}
+#moduleNav button:first-child{background:#f7faff}
+#moduleNav button:last-child{background:#faf8fd}
+</style><style id="boltzmann-option-refinement">
+body #options button.option{min-height:56px;border-radius:12px;font-weight:600}
+body #options button.option.selected:not(.correct):not(.wrong){background:#eef4fa!important;border:2px solid #647e9c!important}
+body #options button.option.correct{background:#edf7ef!important;border:2px solid #53835e!important}
+body #options button.option.wrong{background:#fff1f0!important;border:2px solid #b76a65!important}
+body #options .option.selected .letter{background:#dce8f4!important}
+body #options .option.correct .letter{background:#d8eddd!important}
+body #options .option.wrong .letter{background:#f8dedd!important}
+</style><style>#moduleNav button{display:flex;align-items:center;justify-content:center;gap:8px}#moduleNav svg{width:24px;height:24px;flex:none}#moduleNav [data-module=Practice] svg{color:#42835c}#moduleNav [data-module=Learn] svg{color:#427db5}#moduleNav [data-module=Simulator] svg{color:#8664ae}.formula{color:#17212b!important;visibility:visible!important;font-weight:650}#energyDerivation p{padding:12px;background:#f5f8fc;border-radius:10px;overflow-wrap:anywhere;line-height:1.6}#energyDerivation h3{font-size:17px}</style><style id="monochrome-module-navigation">#moduleNav button[data-module]{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;background:#fff!important;color:#111!important;border:1px solid #ccc!important;min-width:0}#moduleNav button[data-module] svg{color:#111!important;stroke:currentColor;width:22px;height:22px;flex:0 0 22px}#moduleNav button[data-module] span{white-space:nowrap}@media(max-width:360px){#moduleNav button[data-module]{gap:5px;padding:6px;font-size:14px}#moduleNav button[data-module] svg{width:19px;height:19px;flex-basis:19px}}</style><style>body .hero{display:none!important}body #options button.option{border-color:#222!important}#moduleNav button[data-module]{border-color:#222!important}.ecFormula{background:#f4f6f8;padding:12px;border-radius:10px;overflow-wrap:anywhere}.ecFallback{display:inline!important;visibility:visible!important;color:#111!important}.ecMath mjx-container{max-width:100%;overflow-x:auto}#ecReset{width:100%;min-height:48px;border:1px solid #222;background:white;border-radius:12px}#simPanel label{margin:12px 0}#ecIntermediate,#ecFinal{background:white;padding:10px;border-radius:8px}</style><script>(function(){async function render(){if(!window.MathJax?.tex2chtmlPromise)return;for(const el of document.querySelectorAll('.ecMath')){if(el.closest('[hidden]')||el.dataset.busy||el.querySelector('mjx-container'))continue;el.dataset.busy='1';try{await MathJax.startup.promise;const node=await MathJax.tex2chtmlPromise(el.dataset.tex,{display:true});if(!node.querySelector('mjx-merror,[data-mjx-error]')&&!/Missing close brace|Undefined control sequence/i.test(node.textContent)){el.append(node);if(node.getBoundingClientRect().height>0)el.classList.add('math-ok')}}catch(e){}finally{delete el.dataset.busy}}}window.addEventListener('load',render);new MutationObserver(render).observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['hidden']});})();</script><style>html body,html body header,html body .nav{background:#fff!important}.ecFormula{overflow-x:auto;max-width:100%}.ecMath mjx-container{display:block!important;max-width:100%;overflow-x:auto;margin:8px 0!important}.ecFallback{display:block!important;color:#111!important}</style><style>.ecMath mjx-merror,.ecMath [data-mjx-error]{display:none!important}.ecMath.math-ok .ecFallback{display:block!important}.ecFraction{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;max-width:100%;font-size:clamp(12px,3.5vw,16px);margin:4px}.ecFraction>span:first-child{border-bottom:1px solid currentColor;padding:4px}.ecFraction>span:last-child{padding:4px}</style><style>html body,html body header,html body .nav{background:#fff!important}body #options button.option{background:#fff!important;border:1px solid #222!important;color:#111!important}body #options button.option.selected{border:2px solid #111!important}body #options button.option.correct{border:2px solid #111!important}body #options button.option.wrong{border:2px dashed #111!important}</style><style>#learnPanel .safeEquation{display:block!important;color:#111!important;visibility:visible!important;opacity:1!important;font-size:17px;line-height:1.7}#learnPanel .safeMathJax[hidden]{display:none!important}#simPanel svg.forceDiagram{display:block!important;width:100%!important;height:auto!important;min-height:160px;visibility:visible!important;opacity:1!important}</style><script>(function(){async function typeset(){try{await window.MathJax.startup.promise;for(const el of document.querySelectorAll('.safeMathJax')){const node=await MathJax.tex2chtmlPromise(el.dataset.equation,{display:true});if(!node.querySelector('mjx-merror,[data-mjx-error]'))el.append(node)}}catch(e){}}window.addEventListener('load',typeset)})();</script></body>
+</html>

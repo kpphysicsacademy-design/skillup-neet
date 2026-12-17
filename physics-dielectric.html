@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="SkillUp Physics: Dielectric concept quiz with 30 MCQs, equations, explanations and end-of-quiz wrong-answer review.">
-<title>SkillUp Physics | Dielectric — Duolingo-Style Concept Quiz</title>
+<meta name="description" content="Dielectric polarization, relative permittivity and electric field simulator.">
+<title>SkillUp | Dielectric — Easy Quiz</title>
 <style>
+
 :root{--green:#58cc02;--green-dark:#46a302;--blue:#1cb0f6;--ink:#243447;--muted:#64748b;--line:#dce6ef;--bg:#f3f9ff;--red:#ff4b4b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
@@ -28,12 +29,7 @@ h1{margin:0 0 6px;font-size:clamp(24px,5vw,32px);line-height:1.2;color:#174a78}.
 .actions{display:flex;gap:10px;margin-top:16px}.btn{flex:1;min-height:48px;border:0;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:900;cursor:pointer}.check{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}.continue{display:none;background:var(--blue);color:#fff;box-shadow:0 4px 0 #1596d0}.continue.show{display:block}.btn:disabled{opacity:.45;cursor:not-allowed}
 .finish{text-align:center;padding:26px 18px}.trophy{font-size:58px}.score{font-size:42px;font-weight:950;color:#174a78}.finish h2{margin:6px 0 10px}.finish .btn{margin-top:16px;max-width:260px;background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}
 @media(max-width:480px){main{padding:12px 10px 34px}.hero,.quiz,.finish{padding:15px;border-radius:18px}.option{font-size:14px;padding:11px}.question{font-size:21px}}
-.streak{background:#fff0e8;border:1px solid #ffd4bd;border-radius:99px;padding:7px 10px;font-size:12px;font-weight:900;color:#b94a17;white-space:nowrap}
-.option:focus-visible,.btn:focus-visible,.back:focus-visible{outline:3px solid #1cb0f6;outline-offset:3px}
-.option{min-height:56px;line-height:1.4}
-.feedback{font-weight:650}
-@media(max-width:480px){.nav{gap:7px}.xp,.streak{padding:6px 8px;font-size:11px}.streak{max-width:100px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.streak{background:#fff0e8;border:1px solid #ffd4bd;border-radius:99px;padding:7px 10px;font-size:12px;font-weight:900;color:#b94a17;white-space:nowrap}\n.option:focus-visible,.btn:focus-visible,.back:focus-visible{outline:3px solid #1cb0f6;outline-offset:3px}\n.option{min-height:56px;line-height:1.4}\n.feedback{font-weight:650}\n@media(max-width:480px){.nav{gap:7px}.xp,.streak{padding:6px 8px;font-size:11px}.streak{max-width:100px}}\n@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Mobile header refinement: keep branding, XP and streak on one balanced row */
 .nav{display:flex;align-items:center;gap:10px;min-height:72px;padding:10px 14px}
@@ -60,29 +56,26 @@ h1{margin:0 0 6px;font-size:clamp(24px,5vw,32px);line-height:1.2;color:#174a78}.
   .streak{padding:7px;font-size:10px}
 }
 
-.formula-card{display:none}@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+
 </style>
-<link rel="stylesheet" href="physics-duolingo-quiz.css?v=1">
+
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
 <body>
-<header><div class="nav"><a class="back" href="physics-home-fast.html" aria-label="Back to Physics Path">←</a><div class="brand">SkillUp<small>PHYSICS • EASY MODE</small></div><div class="xp">⭐ <span id="xp">0</span> XP</div><div class="streak" aria-live="polite">🔥 <span id="streak">0</span> streak</div></div></header>
-<main>
-<section class="hero"><h1>⚡ Dielectric</h1><p class="muted">Practise polarisation, relative permittivity, susceptibility, dielectric strength, capacitor behaviour and dielectric insertion.</p><div class="tags"><span class="tag">🌱 Easy Mode</span><span class="tag">🧠 30 questions</span><span class="tag">✨ Short explanations</span></div><div class="progress-row"><span id="progressText">Question 1 of 30</span><span id="percent">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></section>
+<header><div class="nav"><a class="back" href="physics-home-fast.html" aria-label="Back to Physics Path">←</a><div class="brand">SkillUp<small>PHYSICS</small></div><div class="xp">⭐ <span id="xp">0</span> XP</div><div class="streak" aria-live="polite">🔥 <span id="streak">0</span> streak</div></div></header>
+<main><h1 id="moduleTitle">Dielectric · Practice</h1><nav id="moduleNav" aria-label="Learning modules"></nav><section id="learnPanel" hidden><article class="study"><h2>1. What is a dielectric?</h2><p>A dielectric is an insulating material that polarizes in an electric field. Examples include glass, mica and ceramic.</p><svg viewBox="0 0 320 130" role="img" aria-label="Polarized dielectric between charged plates"><rect x="40" y="15" width="15" height="100" fill="#fbd6cf"/><rect x="265" y="15" width="15" height="100" fill="#d5e8ff"/><rect x="65" y="15" width="190" height="100" rx="5" fill="#e7f2df"/><circle cx="95" cy="40" r="15" fill="#fff" stroke="#527c65"/><text x="88" y="44" fill="#3978b5">−</text><text x="98" y="44" fill="#b45309">+</text><circle cx="150" cy="40" r="15" fill="#fff" stroke="#527c65"/><text x="143" y="44" fill="#3978b5">−</text><text x="153" y="44" fill="#b45309">+</text><circle cx="205" cy="40" r="15" fill="#fff" stroke="#527c65"/><text x="198" y="44" fill="#3978b5">−</text><text x="208" y="44" fill="#b45309">+</text><circle cx="95" cy="80" r="15" fill="#fff" stroke="#527c65"/><text x="88" y="84" fill="#3978b5">−</text><text x="98" y="84" fill="#b45309">+</text><circle cx="150" cy="80" r="15" fill="#fff" stroke="#527c65"/><text x="143" y="84" fill="#3978b5">−</text><text x="153" y="84" fill="#b45309">+</text><circle cx="205" cy="80" r="15" fill="#fff" stroke="#527c65"/><text x="198" y="84" fill="#3978b5">−</text><text x="208" y="84" fill="#b45309">+</text></svg><p>Bound charges shift slightly or permanent dipoles align with the applied field.</p></article><article class="study"><h2>2. Relative permittivity</h2><p class="ecFormula"><span class="ecMath" data-tex="K=\frac{\varepsilon}{\varepsilon_0}"><span class="ecFallback">K = ε/ε₀</span></span></p><p>For a linear dielectric completely filling an ideal capacitor at fixed free charge:</p><p class="ecFormula"><span class="ecMath" data-tex="E=\frac{E_0}{K}"><span class="ecFallback">E = E₀/K</span></span></p><p class="ecFormula"><span class="ecMath" data-tex="C=KC_0"><span class="ecFallback">C = KC₀</span></span></p></article><article class="study"><h2>3. Worked example</h2><p>A dielectric with K = 4 fills an isolated capacitor whose initial field is 800 V/m.</p><p class="ecFormula"><span class="ecMath" data-tex="E=\frac{800}{4}=200\,\mathrm{V/m}"><span class="ecFallback">E = 200 V/m</span></span></p><p>The field decreases while capacitance becomes four times its original value.</p></article></section><section id="simPanel" hidden><article class="study"><h2>Dielectric polarization laboratory</h2><label>Vacuum field (V/m)<input id="ecA" type="range" min="0" max="2000" step="100" value="800"></label><label>Relative permittivity K<input id="ecK" type="range" min="1" max="10" value="4"></label><svg viewBox="0 0 320 180" role="img" aria-label="Polarization and reduced field"><rect x="35" y="15" width="18" height="130" fill="#fbd6cf"/><rect x="267" y="15" width="18" height="130" fill="#d5e8ff"/><rect x="60" y="15" width="200" height="130" fill="#e7f2df"/><g id="ecDipoles"/><text id="ecKind" x="160" y="165" text-anchor="middle" font-size="12"/></svg><p>Ideal linear dielectric at fixed free plate charge. Dipole separation is illustrative.</p><div class="ecFormula"><strong>Step-by-step derivation</strong><p id="ecQuant"></p><p id="ecDerive"></p><p id="ecIntermediate"></p><p id="ecFinal" aria-live="polite"></p></div><button id="ecReset" type="button">Reset</button></article></section>
+<section class="hero"><div class="progress-row"><span id="progressText">Question 1 of 30</span><span id="percent">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></section>
 <section class="quiz" id="quiz"><div class="qmeta" id="qmeta">QUESTION 1</div><h2 class="question" id="question"></h2><div class="options" id="options"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="actions"><button class="btn check" id="check" disabled>Check answer</button><button class="btn continue" id="continue">Continue →</button></div></section>
 <div id="finishSlot"></div>
 </main>
 <script>
 (function(){
 'use strict';
-let index=0, chosen=null, locked=false, score=0, streak=0;
 const questions = [{"q":"A dielectric is a material that…","o":["Conducts current freely","Polarises in an electric field","Always produces magnetic fields","Contains no bound charges"],"a":1,"e":"A dielectric is an insulator whose bound charges shift slightly under an electric field, causing polarisation."},{"q":"The relative permittivity (dielectric constant) K is defined as…","o":["ε/ε₀","ε₀/ε","ε + ε₀","εε₀"],"a":0,"e":"Relative permittivity is K = ε/ε₀."},{"q":"For a linear dielectric, electric susceptibility χₑ and relative permittivity are related by…","o":["K = χₑ","K = 1 + χₑ","K = 1 − χₑ","K = χₑ − 1/K"],"a":1,"e":"In SI, K = 1 + χₑ for a linear isotropic dielectric."},{"q":"A dielectric placed in an external electric field becomes polarised because…","o":["Free electrons flow through it without resistance","Bound charges shift slightly in opposite directions","All atoms become ions permanently","The electric field must vanish everywhere"],"a":1,"e":"The applied field slightly displaces bound positive and negative charges, creating dipoles."},{"q":"For a capacitor completely filled with a dielectric of relative permittivity K, the capacitance is…","o":["C₀/K","KC₀","C₀ + K","C₀ − K"],"a":1,"e":"For fixed geometry, C = K C₀ when the dielectric completely fills the gap."},{"q":"A capacitor has vacuum capacitance 4 μF. Filling it completely with K = 3 gives…","o":["1.33 μF","4 μF","7 μF","12 μF"],"a":3,"e":"C = KC₀ = 3 × 4 μF = 12 μF."},{"q":"The SI unit of electric susceptibility is…","o":["Farad","Coulomb","Dimensionless","Volt per metre"],"a":2,"e":"Electric susceptibility χₑ is dimensionless."},{"q":"In a dielectric, the induced dipole moment per unit volume is called…","o":["Electric flux","Polarisation","Permittivity only","Capacitance"],"a":1,"e":"Polarisation P is the electric dipole moment per unit volume."},{"q":"For a linear isotropic dielectric, polarisation P is related to field E by…","o":["P = ε₀χₑE","P = E/(ε₀χₑ)","P = ε₀E/χₑ","P = χₑ/E"],"a":0,"e":"In SI, P = ε₀χₑE for a linear isotropic dielectric."},{"q":"The electric field inside an ideal conductor in electrostatic equilibrium is…","o":["Nonzero everywhere","Zero","Equal to the external field","Always infinite"],"a":1,"e":"Free charges redistribute until the electrostatic field inside the conducting material is zero."},{"q":"A dielectric slab is inserted fully into a capacitor connected to a battery. Which quantity stays fixed ideally?","o":["Charge on plates","Potential difference","Capacitance","Stored charge density in every case"],"a":1,"e":"The battery maintains a fixed potential difference."},{"q":"When a dielectric is inserted into a battery-connected capacitor, its capacitance…","o":["Decreases","Increases","Stays unchanged","Becomes zero"],"a":1,"e":"The dielectric increases capacitance by the factor K for full filling."},{"q":"When a dielectric is inserted into a battery-connected capacitor, its charge generally…","o":["Increases","Decreases","Remains fixed","Becomes zero"],"a":0,"e":"Since Q = CV and V is fixed while C increases, Q increases."},{"q":"When a dielectric is inserted into an isolated charged capacitor, its free charge…","o":["Increases by K","Decreases by K","Remains constant","Changes sign"],"a":2,"e":"An isolated capacitor has no path for free charge to flow on or off its plates."},{"q":"For an isolated charged capacitor, a dielectric is inserted fully. Its potential difference becomes…","o":["KV₀","V₀/K","V₀","Zero in all cases"],"a":1,"e":"With Q fixed and C increasing to KC₀, V = Q/C decreases to V₀/K."},{"q":"For an isolated charged capacitor, a dielectric is inserted fully. Its stored energy becomes…","o":["KU₀","U₀/K","U₀","K²U₀"],"a":1,"e":"With Q fixed, U = Q²/(2C); increasing C by K reduces energy to U₀/K."},{"q":"For a capacitor connected to a battery, a dielectric is inserted fully. Its stored energy becomes…","o":["U₀/K","KU₀","U₀","Zero"],"a":1,"e":"With V fixed, U = ½CV²; capacitance increases by K, so energy increases by K."},{"q":"The dielectric strength of a material is…","o":["Its relative permittivity only","The maximum electric field it can withstand before breakdown","Its capacitance in farads","The speed of light in it"],"a":1,"e":"Dielectric strength is the maximum field before electrical breakdown occurs."},{"q":"Electrical breakdown of a dielectric occurs when…","o":["Its field exceeds its dielectric strength","Its capacitance is finite","It is placed in vacuum","Its polarisation is zero"],"a":0,"e":"Above the breakdown field, the material may become conducting and fail as an insulator."},{"q":"A dielectric reduces the Coulomb force between fixed charges by a factor K in a uniform medium. The force becomes…","o":["KF₀","F₀/K","F₀/K²","F₀"],"a":1,"e":"In a homogeneous dielectric, F = F₀/K for the same charges and separation."},{"q":"If K = 5 and vacuum electric field for a given configuration is E₀, the field in the ideal dielectric is…","o":["5E₀","E₀/5","E₀","E₀/25"],"a":1,"e":"For the same free-charge configuration in a uniform dielectric, the field is reduced by K in the idealised comparison."},{"q":"Which material property most directly measures how strongly a dielectric polarises in response to an electric field?","o":["Electric susceptibility","Resistance","Mass density","Magnetic permeability only"],"a":0,"e":"Electric susceptibility quantifies the linear response of polarisation to the applied field."},{"q":"For a vacuum-filled parallel-plate capacitor, C₀ = ε₀A/d. With a dielectric fully inserted, C is…","o":["ε₀A/(Kd)","Kε₀A/d","ε₀d/(KA)","A/(Kε₀d)"],"a":1,"e":"The dielectric permittivity is ε = Kε₀, giving C = Kε₀A/d."},{"q":"A 2 μF capacitor is fully filled with a dielectric K = 4. The new capacitance is…","o":["0.5 μF","2 μF","6 μF","8 μF"],"a":3,"e":"C = KC₀ = 4 × 2 μF = 8 μF."},{"q":"The relative permittivity of vacuum is…","o":["0","1","ε₀","Infinite"],"a":1,"e":"Vacuum is the reference medium, so its relative permittivity is 1."},{"q":"A dielectric is inserted between capacitor plates mainly to…","o":["Reduce capacitance","Increase capacitance and modify the field","Make the plates conductively join","Eliminate all stored charge in every case"],"a":1,"e":"A dielectric increases capacitance and polarisation changes the electric field response."},{"q":"For a linear dielectric, electric displacement D is…","o":["εE","E/ε","ε + E","ε₀/E"],"a":0,"e":"For a linear homogeneous dielectric, D = εE."},{"q":"The SI unit of electric displacement D is…","o":["C/m²","N/C","F/m","J/C"],"a":0,"e":"Electric displacement has units of charge per area, C m⁻²."},{"q":"A dielectric is a good insulator mainly because…","o":["It has abundant freely moving charges","Its charges are mostly bound and cannot move freely through the material","Its permittivity is always zero","It cannot be polarised"],"a":1,"e":"Bound charges can shift locally, but generally cannot travel freely through the dielectric as conduction charges."},{"q":"A 6 μF capacitor is connected to a 10 V battery. A dielectric K = 2 fully fills the gap. The final charge is…","o":["30 μC","60 μC","120 μC","3 μC"],"a":2,"e":"C = 12 μF and Q = CV = 12 μF × 10 V = 120 μC."}];
 const originalQuestions=questions.slice();
-let wrongAttempts=[];
+let index=0,score=0,streak=0,chosen=null,locked=false,wrongAttempts=[],progress=null,restoring=false;
 const $=id=>document.getElementById(id);
-function typesetMath(){if(window.MathJax?.typesetPromise){window.MathJax.typesetPromise([$('question'),$('options'),$('feedback')].filter(Boolean)).catch(()=>{});}}
-window.addEventListener('load',typesetMath);
 function render(){
  chosen=null;locked=false;
  const item=questions[index];
@@ -99,44 +92,57 @@ function render(){
    const b=document.createElement('button');b.type='button';b.className='option';
    const letter=document.createElement('span');letter.className='letter';letter.textContent=String.fromCharCode(65+j);
    const label=document.createElement('span');label.textContent=text;b.append(letter,label);
-   b.addEventListener('click',()=>{if(locked)return;chosen=j;document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;});
+   b.addEventListener('click',()=>{if(locked||(progress&&!progress.isReady()&&!restoring))return;chosen=j;document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;if(!restoring)progress?.save();});
    $('options').appendChild(b);
  });
- typesetMath();
+ if(window.MathJax?.typesetPromise) MathJax.typesetPromise([$('question'),$('options')]).catch(()=>{});
 }
 $('check').addEventListener('click',()=>{
- if(chosen===null||locked)return;locked=true;const item=questions[index],buttons=[...document.querySelectorAll('.option')];
+ if(chosen===null||locked||(progress&&!progress.isReady()&&!restoring))return;locked=true;const item=questions[index],buttons=[...document.querySelectorAll('.option')];
  buttons.forEach((b,j)=>{b.disabled=true;if(j===item.a)b.classList.add('correct');});
  const f=$('feedback');
- if(chosen===item.a){score++;streak++;$('xp').textContent=score*10;$('streak').textContent=streak;f.className='feedback show good';f.textContent='✨ Correct! '+item.e; if(window.MathJax?.typesetPromise) MathJax.typesetPromise([f]).catch(()=>{});}
- else{streak=0;$('streak').textContent=streak;buttons[chosen].classList.add('wrong');wrongAttempts.push({q:item.q,chosen:item.o[chosen],answer:item.o[item.a],explanation:item.e});f.className='feedback show bad';f.textContent='Not quite. '+item.e+' Correct answer: '+item.o[item.a]+'.'; if(window.MathJax?.typesetPromise) MathJax.typesetPromise([f]).catch(()=>{});}
- $('check').style.display='none';$('continue').className='btn continue show';
+ if(chosen===item.a){score++;streak++;$('xp').textContent=score*10;$('streak').textContent=streak;f.className='feedback show good';f.textContent='✨ Correct! '+item.e;}
+ else{streak=0;$('streak').textContent=streak;buttons[chosen].classList.add('wrong');wrongAttempts.push({q:item.q,chosen:item.o[chosen],answer:item.o[item.a],explanation:item.e});f.className='feedback show bad';f.textContent='Not quite. '+item.e+' Correct answer: '+item.o[item.a]+'.';}
+ $('check').style.display='none';$('continue').className='btn continue show';if(window.MathJax?.typesetPromise) MathJax.typesetPromise([f]).catch(()=>{});if(!restoring)progress?.save();
 });
 $('continue').addEventListener('click',()=>{
- if(!locked)return;index++;
- if(index<questions.length){render();window.scrollTo({top:0,behavior:'smooth'});return;}
+ if(!locked||(progress&&!progress.isReady()&&!restoring))return;index++;
+ if(index<questions.length){render();progress?.save();window.scrollTo({top:0,behavior:'smooth'});return;}
  $('quiz').style.display='none';$('fill').style.width='100%';$('progressText').textContent='Quiz complete';$('percent').textContent='100%';
  const pct=Math.round(score/questions.length*100);
  const card=document.createElement('section');card.className='finish';
- card.innerHTML='<div class="trophy">🏆</div><h2>Capacitor Complete!</h2><div class="score">'+score+' / '+questions.length+'</div><p class="muted">'+pct+'% correct • '+(score*10)+' XP earned</p><div id="wrongReview" style="text-align:left;margin-top:18px"></div><button class="btn" id="retryWrong" style="display:'+(wrongAttempts.length?'inline-block':'none')+'">↻ Retry wrong answers ('+wrongAttempts.length+')</button><br><button class="btn" id="retry" style="margin-top:12px">Practice all questions again</button>';
+ card.innerHTML='<div class="trophy">🏆</div><h2>Dielectric Complete!</h2><div class="score">'+score+' / '+questions.length+'</div><p class="muted">'+pct+'% correct • '+(score*10)+' XP earned</p><div id="wrongReview" style="text-align:left;margin-top:18px"></div><button class="btn" id="retryWrong" style="display:'+(wrongAttempts.length?'inline-block':'none')+'">↻ Retry wrong answers ('+wrongAttempts.length+')</button><br><button class="btn" id="retry" style="margin-top:12px">Practice all questions again</button>';
  const review=card.querySelector('#wrongReview');
  if(wrongAttempts.length){
    review.innerHTML='<h3>🧠 Review your mistakes</h3>';
    wrongAttempts.forEach((w,n)=>{const item=document.createElement('article');item.style.cssText='padding:12px;margin:10px 0;border:2px solid #dce6ef;border-radius:14px;background:#fff';const q=document.createElement('p');q.style.fontWeight='800';q.textContent=(n+1)+'. '+w.q;const yours=document.createElement('p');yours.textContent='Your answer: '+w.chosen;yours.style.color='#a12b30';const correct=document.createElement('p');correct.textContent='Correct answer: '+w.answer;correct.style.color='#245b12';const why=document.createElement('p');why.textContent=w.explanation;why.className='muted';item.append(q,yours,correct,why);review.appendChild(item);});
-   if(window.MathJax?.typesetPromise) window.MathJax.typesetPromise([review]).catch(()=>{});
  }else{review.innerHTML='<p>🌟 Perfect score! No wrong answers to review.</p>';}
- $('finishSlot').replaceChildren(card);
+ $('finishSlot').replaceChildren(card);if(!restoring)progress?.save();
  function resetQuiz(onlyWrong){
    if(onlyWrong && wrongAttempts.length){
      const wrongQs=wrongAttempts.map(w=>originalQuestions.find(q=>q.q===w.q)).filter(Boolean);
      questions.splice(0,questions.length,...wrongQs);
    } else { questions.splice(0,questions.length,...originalQuestions); }
-   index=0;score=0;streak=0;wrongAttempts=[];$('xp').textContent='0';$('streak').textContent='0';$('quiz').style.display='block';$('finishSlot').replaceChildren();render();window.scrollTo({top:0,behavior:'smooth'});
+   index=0;score=0;streak=0;wrongAttempts=[];$('xp').textContent='0';$('streak').textContent='0';$('quiz').style.display='block';$('finishSlot').replaceChildren();render();progress?.save();window.scrollTo({top:0,behavior:'smooth'});
  }
  $('retry').addEventListener('click',()=>resetQuiz(false));
  $('retryWrong').addEventListener('click',()=>resetQuiz(true));
 });
 render();
+window.addEventListener('pageshow',()=>{if(index<questions.length&&!$('options').children.length)render();});
+window.addEventListener('load',()=>{
+ const auth=window.SkillUpAuth?.auth;if(!auth||!window.PhysicsQuizProgress)return;
+ const snapshot=()=>({v:2,index,score,streak,chosen,locked,wrongAttempts,ids:questions.map(q=>originalQuestions.indexOf(q))});
+ const valid=s=>s?.v===2&&Number.isFinite(s.updatedAt)&&Array.isArray(s.ids)&&s.ids.length>0&&s.ids.length<=originalQuestions.length&&new Set(s.ids).size===s.ids.length&&s.ids.every(i=>Number.isInteger(i)&&i>=0&&i<originalQuestions.length)&&Number.isInteger(s.index)&&s.index>=0&&s.index<=s.ids.length&&Number.isInteger(s.score)&&s.score>=0&&s.score<=s.ids.length&&Number.isInteger(s.streak)&&s.streak>=0&&s.streak<=s.score&&(s.chosen===null||[0,1,2,3].includes(s.chosen))&&typeof s.locked==='boolean'&&(!s.locked||s.chosen!==null)&&Array.isArray(s.wrongAttempts);
+ function apply(s){restoring=true;try{
+ questions.splice(0,questions.length,...s.ids.map(i=>originalQuestions[i]));
+ index=Math.min(s.index,questions.length-1);score=s.score;streak=s.streak;wrongAttempts=s.wrongAttempts;render();
+ if(s.chosen!==null){$('options').children[s.chosen].click();if(s.locked){const item=questions[index];locked=true;[...$('options').children].forEach((b,j)=>{b.disabled=true;if(j===item.a)b.classList.add('correct');});if(chosen!==item.a)$('options').children[chosen].classList.add('wrong');$('feedback').className='feedback show '+(chosen===item.a?'good':'bad');$('feedback').textContent=(chosen===item.a?'Correct! ':'Not quite. ')+item.e+(chosen===item.a?'':' Correct answer: '+item.o[item.a]+'.');$('check').style.display='none';$('continue').className='btn continue show';}}
+ $('xp').textContent=score*10;$('streak').textContent=streak;
+ if(s.index===questions.length){locked=true;$('continue').click();}else if(s.locked&&window.MathJax?.typesetPromise){MathJax.typesetPromise([$('feedback')]).catch(()=>{});}
+ }finally{restoring=false;}}
+ progress=PhysicsQuizProgress.mount({auth,db:window.SkillUpAuth.db,concept:'dielectric',storage:localStorage,valid,apply,snapshot,onReady:()=>{},onSwitch:()=>location.reload()});
+});
 })();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -145,8 +151,11 @@ render();
 <script src="central-config.js"></script>
 <script src="central-auth.js"></script>
 <script>(async function(){if(window.SkillUpAuth){await window.SkillUpAuth.requireAuth(location.href);}})();</script>
-<script src="/skillup-eye-shield.js?v=20261026-eye-shield-v1"></script>
-<script src="/shared-nav.js?v=20261125-central-design-system-v2"></script>
+<script src="/skillup-eye-shield.js?v=20261013-eye-shield-v1"></script>
+<script>/* Local monochrome module: retain PWA support without shared theme injection. */
+if(!document.querySelector('link[rel="manifest"]')){const link=document.createElement("link");link.rel="manifest";link.href="/manifest.webmanifest";document.head.appendChild(link);}
+if("serviceWorker" in navigator && location.protocol==="https:")navigator.serviceWorker.register("/service-worker.js",{scope:"/"}).catch(()=>{});
+</script>
 <script>
 /* This quiz intentionally has no floating audio controls. */
 (function(){
@@ -157,5 +166,64 @@ render();
   new MutationObserver(removeQuizAudio).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
-</body>
+<style>body,header,main,.hero,.quiz,.finish{background:#fff!important;color:#111!important}main{width:min(100% - 24px,720px);margin:12px auto;padding:0 0 24px}main [hidden]{display:none!important}#moduleTitle{font-size:clamp(18px,5vw,22px);line-height:1.3;color:#111}#moduleNav,#energyResults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}#moduleNav button,#energyReset,#energyM{background:#fff;color:#111;border:1px solid #ccc;border-radius:12px;min-height:44px;width:100%;font:inherit;padding:8px}.study{border:1px solid #ddd;border-radius:16px;padding:14px;margin:12px 0}.study h2{font-size:19px}.study p{line-height:1.55}.study svg,.study input{width:100%}.study input{accent-color:#333}.study label{display:block;font-weight:650}.formula,#energyResults span{background:#f4f5f6;padding:10px;border-radius:10px;overflow-wrap:anywhere}#energyResults strong{display:block;font-size:16px}</style><script>(function(){const q=id=>document.getElementById(id);function show(page){document.querySelector('main').dataset.energyPage=page;q('moduleTitle').textContent='Dielectric · '+page+' '+({Practice:'1/3',Learn:'2/3',Simulator:'3/3'}[page]);document.querySelector('.hero').hidden=q('quiz').hidden=q('finishSlot').hidden=page!=='Practice';q('learnPanel').hidden=page!=='Learn';q('simPanel').hidden=page!=='Simulator';q('moduleNav').replaceChildren();for(const name of ['Practice','Learn','Simulator'].filter(n=>n!==page)){const b=document.createElement('button');b.type='button';const icons={Practice:'<path d="M5 4h14v16H5zM8 9l2 2 4-4M8 15h8"/>',Learn:'<path d="M12 6C8 3 4 4 3 5v14c3-2 6-2 9 0 3-2 6-2 9 0V5c-3-2-6-2-9 1v13"/>',Simulator:'<path d="M9 3h6M10 3v7L4 19q0 2 2 2h12q2 0 2-2l-6-9V3M7 15h10"/>'};b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg><span>'+name+'</span>';b.dataset.module=name;b.onclick=()=>show(name);q('moduleNav').append(b)}window.scrollTo(0,0)}function draw(){const E0=+q('ecA').value,K=+q('ecK').value,E=E0/K,P=8.8541878128e-12*(K-1)*E,sep=12*(1-1/K)*E0/2000;q('ecDipoles').innerHTML=[40,80,120].flatMap(y=>[95,160,225].map(x=>'<circle cx="'+x+'" cy="'+y+'" r="15" fill="white" stroke="#527c65"/>'+(sep>0?'<circle cx="'+(x-sep)+'" cy="'+y+'" r="5" fill="#3978b5"/><circle cx="'+(x+sep)+'" cy="'+y+'" r="5" fill="#b45309"/>':'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#999"/>'))).join('');q('ecKind').textContent='Net field = '+E.toFixed(2)+' V/m';q('ecQuant').textContent='1. E₀ = '+E0+' V/m; K = '+K;q('ecDerive').innerHTML='2. E = <span class="ecFraction"><span>E₀</span><span>K</span></span>';q('ecIntermediate').innerHTML='3. E = <span class="ecFraction"><span>'+E0+'</span><span>'+K+'</span></span>';q('ecFinal').textContent='4. E = '+E.toFixed(2)+' V/m; P = '+P.toExponential(3)+' C/m²'}for(const id of ['ecA','ecK'])q(id).addEventListener('input',draw);q('ecReset').onclick=()=>{q('ecA').value=800;q('ecK').value=4;draw()};show('Practice');draw()})();</script><style id="kinetic-energy-monochrome">
+:root{--green:#222;--green-dark:#111;--blue:#333;--ink:#111;--muted:#555;--line:#ddd;--bg:#fff;--red:#555}
+body,header,main,.hero,.quiz,.finish,.study{background:#fff!important;color:#111!important}
+.hero,.quiz,.finish{border:1px solid #ddd!important;box-shadow:none!important}
+h1,h2,.brand,.back,.xp,.streak,.tag,.score,.letter,.qmeta,.muted{color:#111!important}
+.back,.xp,.streak,.tag,.track,.letter{background:#f5f5f5!important;border-color:#ddd!important}
+.option{background:#fff!important;color:#111!important;border-color:#ccc!important}
+.option.selected{background:#eee!important;border-color:#333!important}
+.option.correct{background:#e9e9e9!important;border-color:#111!important}
+.option.correct .letter::after{content:"✓"}
+.option.wrong{background:#f5f5f5!important;border:2px dashed #555!important}
+.option.wrong .letter::after{content:"×"}
+.feedback.good,.feedback.bad{background:#f5f5f5!important;border:1px solid #555!important;color:#111!important}
+.check,.continue,.finish .btn{background:#222!important;color:#fff!important;box-shadow:none!important}
+.option:focus-visible,.btn:focus-visible,.back:focus-visible,#moduleNav button:focus-visible{outline:2px solid #111!important;outline-offset:3px}
+.review-item p{color:#111!important}
+#moduleNav button{min-width:0;min-height:48px;font-weight:650}
+#energyResults span{min-width:0}
+html,body,body header,body header .nav,body main,body .hero,body .quiz,body .finish{background:#fff!important;color:#111!important;box-shadow:none!important}
+body .hero h1,body .hero>p,body .hero .tags{display:none!important}
+body .hero{padding:14px!important;margin:12px 0!important}
+body .hero .progress-row{margin:0 0 8px!important;color:#111!important}
+body .hero .track{background:#eee!important}
+body .hero .fill{background:#222!important}
+body header .back,body header .xp,body header .streak{background:#fff!important;color:#111!important;border:1px solid #ccc!important;box-shadow:none!important}
+body #options button.option{background:#fff!important;border:1px solid #ccc!important;color:#111!important;box-shadow:none!important}
+body #options button.option.selected{background:#eee!important;border:2px solid #333!important}
+body #options button.option.correct{background:#eee!important;border:2px solid #111!important;opacity:1!important}
+body #options button.option.wrong{background:#f5f5f5!important;border:2px dashed #555!important;opacity:1!important}
+body #options .letter{background:#fff!important;color:#111!important}
+body .question,body .brand small{color:#111!important}
+body .actions .btn{background:#222!important;color:#fff!important;box-shadow:none!important}
+
+</style><script src="physics-page-completion.js?v=unit8-pilot"></script><script src="physics-quiz-progress.js?v=unit8-cloud-v1"></script><script>(function(){const auth=window.SkillUpAuth?.auth;if(!auth||!window.PhysicsPageCompletion)return;const completion=PhysicsPageCompletion.mount({concept:'dielectric',combined:true,auth,storage:localStorage,reload:()=>location.reload()});const main=document.querySelector('main'),sim=document.getElementById('simPanel'),slot=document.getElementById('finishSlot');new MutationObserver(()=>{if(main.dataset.energyPage==='Learn')completion.complete('learn')}).observe(main,{attributes:true,attributeFilter:['data-energy-page']});for(const event of ['input','change'])sim.addEventListener(event,()=>{if(main.dataset.energyPage==='Simulator')completion.complete('sim')});new MutationObserver(()=>{if(slot.querySelector('.finish'))completion.complete('practice')}).observe(slot,{childList:true});})();</script><style id="energy-subtle-accents">
+body .hero .fill{background:#647e9c!important}
+body #options button.option.selected{background:#eef4fa!important;border-color:#647e9c!important}
+body #options button.option.correct{background:#edf7ef!important;border-color:#53835e!important}
+body #options button.option.wrong{background:#fff1f0!important;border-color:#b76a65!important}
+body .feedback.good{background:#edf7ef!important;border-color:#53835e!important}
+body .feedback.bad{background:#fff1f0!important;border-color:#b76a65!important}
+body #moduleNav button:first-child{border-color:#a5b8ce!important}
+body #moduleNav button:last-child{border-color:#b5a8ce!important}
+</style><style id="boltzmann-pastel-refinement">
+#learnPanel .study:nth-child(1) .formula{background:#eef4fa;color:#182c40}
+#learnPanel .study:nth-child(2) .formula{background:#f3f0fa;color:#29223c}
+#learnPanel .study:nth-child(3){border-left:3px solid #a6c6af}
+#energyResults span:nth-child(odd){background:#eef4fa}
+#energyResults span:nth-child(even){background:#edf7ef}
+#energyT{accent-color:#647e9c}
+#moduleNav button:first-child{background:#f7faff}
+#moduleNav button:last-child{background:#faf8fd}
+</style><style id="boltzmann-option-refinement">
+body #options button.option{min-height:56px;border-radius:12px;font-weight:600}
+body #options button.option.selected:not(.correct):not(.wrong){background:#eef4fa!important;border:2px solid #647e9c!important}
+body #options button.option.correct{background:#edf7ef!important;border:2px solid #53835e!important}
+body #options button.option.wrong{background:#fff1f0!important;border:2px solid #b76a65!important}
+body #options .option.selected .letter{background:#dce8f4!important}
+body #options .option.correct .letter{background:#d8eddd!important}
+body #options .option.wrong .letter{background:#f8dedd!important}
+</style><style>#moduleNav button{display:flex;align-items:center;justify-content:center;gap:8px}#moduleNav svg{width:24px;height:24px;flex:none}#moduleNav [data-module=Practice] svg{color:#42835c}#moduleNav [data-module=Learn] svg{color:#427db5}#moduleNav [data-module=Simulator] svg{color:#8664ae}.formula{color:#17212b!important;visibility:visible!important;font-weight:650}#energyDerivation p{padding:12px;background:#f5f8fc;border-radius:10px;overflow-wrap:anywhere;line-height:1.6}#energyDerivation h3{font-size:17px}</style><style id="monochrome-module-navigation">#moduleNav button[data-module]{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;background:#fff!important;color:#111!important;border:1px solid #ccc!important;min-width:0}#moduleNav button[data-module] svg{color:#111!important;stroke:currentColor;width:22px;height:22px;flex:0 0 22px}#moduleNav button[data-module] span{white-space:nowrap}@media(max-width:360px){#moduleNav button[data-module]{gap:5px;padding:6px;font-size:14px}#moduleNav button[data-module] svg{width:19px;height:19px;flex-basis:19px}}</style><style>body .hero{display:none!important}body #options button.option{border-color:#222!important}#moduleNav button[data-module]{border-color:#222!important}.ecFormula{background:#f4f6f8;padding:12px;border-radius:10px;overflow-wrap:anywhere}.ecFallback{display:inline!important;visibility:visible!important;color:#111!important}.ecMath mjx-container{max-width:100%;overflow-x:auto}#ecReset{width:100%;min-height:48px;border:1px solid #222;background:white;border-radius:12px}#simPanel label{margin:12px 0}#ecIntermediate,#ecFinal{background:white;padding:10px;border-radius:8px}</style><script>(function(){async function render(){if(!window.MathJax?.tex2chtmlPromise)return;for(const el of document.querySelectorAll('.ecMath')){if(el.closest('[hidden]')||el.dataset.busy||el.querySelector('mjx-container'))continue;el.dataset.busy='1';try{await MathJax.startup.promise;const node=await MathJax.tex2chtmlPromise(el.dataset.tex,{display:true});if(!node.querySelector('mjx-merror,[data-mjx-error]')&&!/Missing close brace|Undefined control sequence/i.test(node.textContent)){el.append(node);if(node.getBoundingClientRect().height>0)el.classList.add('math-ok')}}catch(e){}finally{delete el.dataset.busy}}}window.addEventListener('load',render);new MutationObserver(render).observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['hidden']});})();</script><style>html body,html body header,html body .nav{background:#fff!important}.ecFormula{overflow-x:auto;max-width:100%}.ecMath mjx-container{display:block!important;max-width:100%;overflow-x:auto;margin:8px 0!important}.ecFallback{display:block!important;color:#111!important}</style><style>.ecMath mjx-merror,.ecMath [data-mjx-error]{display:none!important}.ecMath.math-ok .ecFallback{display:block!important}.ecFraction{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;max-width:100%;font-size:clamp(12px,3.5vw,16px);margin:4px}.ecFraction>span:first-child{border-bottom:1px solid currentColor;padding:4px}.ecFraction>span:last-child{padding:4px}</style><style>html body,html body header,html body .nav{background:#fff!important}body #options button.option{background:#fff!important;border:1px solid #222!important;color:#111!important}body #options button.option.selected{border:2px solid #111!important}body #options button.option.correct{border:2px solid #111!important}body #options button.option.wrong{border:2px dashed #111!important}</style><style id="dipole-permanent-formula">html body #learnPanel .ecFormula,html body #learnPanel .ecMath,html body #learnPanel .ecFallback,html body #learnPanel .ecMath.math-ok .ecFallback{display:block!important;visibility:visible!important;opacity:1!important;color:#111!important;font-size:16px!important;line-height:1.6!important;height:auto!important;max-height:none!important;overflow:visible!important}html body #learnPanel .ecMath mjx-container{display:none!important}html body #learnPanel .ecMath.math-ok mjx-container:not(:has(mjx-merror)):not(:has([data-mjx-error])){display:block!important;visibility:visible!important;opacity:1!important}html body #learnPanel mjx-merror{display:none!important}</style></body>
 </html>

@@ -6,7 +6,7 @@
   const key=uid=>'skillup-physics-'+concept+'-pages-v2:'+encodeURIComponent(uid);
   function read(uid){try{const s=JSON.parse(storage.getItem(key(uid))||'{}');return Object.fromEntries(kinds.map(k=>[k,s[k]===true]));}catch{return {};}}
   function draw(){if(element)element.textContent=owner?'Progress: '+kinds.filter(k=>read(owner)[k]).length+'/3 pages completed':'Sign in to track page progress';}
-  function complete(pageKind=kind){if(!kinds.includes(pageKind))return;if(!owner||auth.currentUser?.uid!==owner)return;try{storage.setItem(key(owner),JSON.stringify({...read(owner),[pageKind]:true}));}catch{}draw();}
+  function complete(pageKind=kind){if(!kinds.includes(pageKind))return;if(!owner||auth.currentUser?.uid!==owner)return;try{storage.setItem(key(owner),JSON.stringify({...read(owner),[pageKind]:true}));if(pageKind==='learn'){const raw=concept.replace(/-/g,' ');storage.setItem('skillup-last-learn:'+encodeURIComponent(owner)+':Physics',JSON.stringify({concept:raw,at:Date.now()}));}}catch{}draw();}
   draw();
   if(!auth)return;
   auth.onAuthStateChanged(user=>{

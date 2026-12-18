@@ -30,7 +30,7 @@
     // Keep existing fixed study controls usable on focused concept/quiz pages.
     const path = location.pathname.toLowerCase();
     const isSubjectHub = /^\/(?:physics|chemistry|botany|zoology|maths|mathematics)-(?:home(?:-fast)?|class-?\d+)\.html$/.test(path);
-    if (currentTab() === 'learn' && !isSubjectHub && !['/','/index.html','/learn.html'].includes(path)) return;
+    if (currentTab() === 'learn' && !isSubjectHub && !['/','/index.html','/learn.html','/ai-quiz.html'].includes(path)) return;
     const style = document.createElement('style');
     style.id = id + '-style';
     style.textContent = `

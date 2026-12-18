@@ -93,7 +93,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(request);
-    const freshTheme = url.pathname === '/assets/home-learning-weekly.js' || /^\/(?:shared-nav\.js|maths-standard-header\.js|physics-design-system\.css|physics-duolingo-quiz\.css|physics-physical-quantities-theme\.css)$/.test(url.pathname);
+    const freshTheme = ['/assets/home-learning-weekly.js','/assets/daily-journey.js'].includes(url.pathname) || /^\/(?:shared-nav\.js|maths-standard-header\.js|physics-design-system\.css|physics-duolingo-quiz\.css|physics-physical-quantities-theme\.css)$/.test(url.pathname);
     const networkFetch = fetch(request, freshTheme ? {cache:'no-cache'} : {}).then(response => {
       if (response && response.ok && response.type === 'basic') {
         cache.put(request, response.clone()).catch(() => {});

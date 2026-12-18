@@ -214,7 +214,20 @@ const steps=[
 'By definition logₐ(x) = b means aᵇ = x. Here a = 10 and b = 2. Thus x = 10² = 100.',
 'The first term is 4. To reach term 10, add the common difference nine times. Thus a₁₀ = 4 + (10 − 1) × 3 = 31.'
 ];
-function reasoning(g){return steps[guides.indexOf(g)]}
+// Supplementary topics keep their own checks independent of the original sample bank.
+const waveGuides = [
+ ["Waves","తరంగాలు","wave|waves|wave motion|తరంగం|తరంగాలు|తరంగ చలనం","A wave is a travelling disturbance that transfers energy. In a rope wave, each point moves up and down while the disturbance travels along the rope.","తరంగం అనేది శక్తిని ఒక చోటు నుంచి మరొక చోటుకు తీసుకెళ్లే అలజడి. తాడులో తరంగం ముందుకు కదులుతున్నప్పుడు తాడుపై ఒక బిందువు పైకీ కిందకీ కదులుతుంది.","Tie a ribbon to a rope and send a pulse along it. The ribbon rises and falls as the pulse passes. It does not ride along with the pulse.","What travels along a rope when a pulse passes?",["Energy carried by the disturbance","The entire rope","Every particle of the rope from end to end","Only the ribbon"],"Watch a single marked point as the pulse passes.","The hand does work on the rope. Tension makes neighbouring points move in turn, passing energy along. Each point moves locally and returns towards its original position.",0],
+ ["Wave speed","తరంగ వేగం","wave speed|speed of a wave|speed of waves|wave velocity|wave speed formula|తరంగ వేగం","Wave speed is the distance a wave pattern travels per second. Use v = fλ, where f is frequency in hertz and λ is wavelength in metres.","తరంగం ఒక సెకనులో ప్రయాణించే దూరమే తరంగ వేగం. v = fλ. ఇక్కడ f పౌనఃపున్యం, λ తరంగదైర్ఘ్యం.","A wave with frequency 5 Hz and wavelength 2 m travels at v = 5 × 2 = 10 m/s.","A 4 Hz wave has a wavelength of 3 m. What is its speed?",["7 m/s","12 m/s","1.33 m/s","0.75 m/s"],"How far does the wave travel in one cycle?","In one period T, a crest moves one wavelength λ. So v = λ/T. Since f = 1/T, v = fλ. Here v = 4 × 3 = 12 m/s.",1],
+ ["Wavelength","తరంగదైర్ఘ్యం","wavelength|wavelengths|wave length|తరంగదైర్ఘ్యం|తరంగ దైర్ఘ్యం","Wavelength (λ) is the distance between consecutive points in the same phase, such as two adjacent crests. Use λ = v/f.","వరుసగా ఉన్న రెండు శిఖరాల మధ్య దూరం తరంగదైర్ఘ్యం. λ = v/f.","If v = 12 m/s and f = 3 Hz, then λ = 12 ÷ 3 = 4 m.","A wave moves at 20 m/s with frequency 5 Hz. Find its wavelength.",["100 m","0.25 m","25 m","4 m"],"Divide distance per second by cycles per second.","The wave travels 20 m in one second while completing five cycles. Each cycle spans 20 ÷ 5 = 4 m.",3],
+ ["Wave frequency","పౌనఃపున్యం","wave frequency|frequency of a wave|frequency|పౌనఃపున్యం","Frequency is the number of cycles completed per second. It is measured in hertz (Hz). If one cycle takes T seconds, f = 1/T.","ఒక సెకనులో పూర్తయ్యే కంపనాల సంఖ్య పౌనఃపున్యం. ఒక కంపనానికి T సెకన్లు పడితే f = 1/T.","A buoy completes 12 cycles in 3 seconds. Its frequency is 12 ÷ 3 = 4 Hz.","A wave has period 0.2 s. What is its frequency?",["0.2 Hz","5 Hz","2 Hz","20 Hz"],"How many periods fit into one second?","One cycle takes 0.2 s. The number of cycles per second is f = 1/T = 1/0.2 = 5 Hz.",1],
+ ["Transverse waves","తిర్యక్ తరంగాలు","transverse wave|transverse waves|transverse|తిర్యక్ తరంగాలు","In a transverse wave the oscillations are perpendicular to the direction of wave travel.","తిర్యక్ తరంగంలో కంపనాలు తరంగం ప్రయాణించే దిశకు లంబంగా ఉంటాయి.","Shake a horizontal rope up and down. The disturbance travels horizontally while the rope moves vertically.","A transverse wave travels to the right along a rope. Which motion is possible for a point on the rope?",["Up and down","Only to the right","Only to the left","No motion"],"Compare the vibration direction with the direction of travel.","Rightward travel is horizontal. Vertical motion is perpendicular to that direction, so up-and-down motion is transverse.",0],
+ ["Longitudinal waves","అనుదైర్ఘ్య తరంగాలు","longitudinal wave|longitudinal waves|longitudinal|sound waves|sound wave|అనుదైర్ఘ్య తరంగాలు","In a longitudinal wave the particles oscillate parallel to the direction of travel. Sound in air is an example.","అనుదైర్ఘ్య తరంగంలో కణాలు తరంగం ప్రయాణించే దిశకు సమాంతరంగా ముందుకూ వెనక్కూ కంపిస్తాయి.","Push a spring along its length and release it. Regions of compression move along the spring.","How do air particles move in a sound wave?",["Only upward","Back and forth parallel to the wave direction","In a steady flow to the listener","They stay still"],"Think of a vibrating speaker pushing on nearby air.","The speaker moves air back and forth along the travel direction. Compressions and rarefactions propagate while the particles oscillate locally.",1]
+].map(([name,te,keys,explanation,translation,example,q,o,hint,solution,a])=>({
+ subject:'Physics',name,te,keys,translation,example,hint,solution,
+ item:{level:'Concept check',q,o,a,e:explanation}
+}));
+guides.push(...waveGuides);
+function reasoning(g){return g.solution||steps[guides.indexOf(g)]}
 
 let lastGuide=null;
 let subject='Physics',mode='Explain',ai=false,vision=false,busy=false,prior='',recent=[],tel=false;
@@ -260,7 +273,14 @@ function teach(g,q){
  display(q||(tel?g.te:g.name),tel?g.translation:g.item.e,g);
 }
 function findTopic(raw){
- const s=raw.toLowerCase().trim();
+ const s=raw.toLowerCase().trim().replace(/[-‐‑–\s]+/g,' ');
+ // Prefer specific wave terms over generic matches such as “speed” or “range”.
+ if(/\bwaves?\b|\bwavelengths?\b|తరంగ/.test(s)){
+  const specific=waveGuides.slice(1).find(g=>g.keys.split('|').some(k=>s.includes(k)));
+  if(specific)return specific;
+  if(/\bspeed\b|\bvelocity\b/.test(s))return waveGuides[1];
+  return waveGuides[0];
+ }
  return guides.find(g=>[g.name,g.te].some(n=>n.toLowerCase()===s))||guides.find(g=>g.keys.split('|').some(k=>/^[a-z0-9 ]+$/.test(k)?new RegExp('\\b'+k+'\\b').test(s):s.includes(k)));
 }
 function solve(q){
@@ -271,7 +291,7 @@ function solve(q){
 }
 const options=image=>({expectedInputs:[{type:'text',languages:['en']},...(image?[{type:'image'}]:[])],expectedOutputs:[{type:'text',languages:['en']}]});
 function state(){
- $('mode').textContent=tel?'తెలుగు పాఠాలు · కింది అంశాలను ఎంచుకోండి':ai?'On-device AI · Check answers against your textbook':'Guided mode · 30 topics and worked examples';
+ $('mode').textContent=tel?'తెలుగు పాఠాలు · కింది అంశాలను ఎంచుకోండి':ai?'On-device AI · Check answers against your textbook':'Guided mode · '+guides.length+' topics and worked examples';
  $('photo').hidden=!vision||tel;
 }
 async function checkAI(){
@@ -308,7 +328,7 @@ async function ask(){
   finally{busy=false;controls.forEach(b=>b.disabled=false);model?.destroy?.()}
  }
  if(match){teach(match,q);$('query').value='';$('notice').textContent=tel?'సంబంధిత పాఠం':'Related guide · '+match.name}
- else{$('notice').textContent=tel?'ఈ ప్రశ్నకు సరిపోలే పాఠం లేదు. ఒక అంశాన్ని ఎంచుకోండి.':'No matching guide. Choose a topic or try “3x = 21” or “15% of 200”.';reveal()}
+ else{$('notice').textContent=tel?'ఈ ప్రశ్నకు సరిపోలే పాఠం లేదు. ఒక అంశాన్ని ఎంచుకోండి.':'No exact match. Choose a '+subject+' topic below or switch subjects.';reveal()}
 }
 $('questionBox').onsubmit=e=>{e.preventDefault();ask()};
 $('query').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask()}};
@@ -393,6 +413,7 @@ function show(){
 }
 function hint(){
  const g=activeGuide();
+ if(g.hint){$('detail').textContent=g.hint;return}
  $('detail').textContent=g===guides[5]?'Write the range in terms of sin(2θ). When does sine reach its maximum?':[
 'Write the SI units of mass and acceleration.','Does the quantity need a direction?','Use the change in speed per second.','Count the paths available to charge.','Find current first using Ohm’s law.','Use the double-angle identity.',
 'Recall the Latin name natrium.','Compare the value with neutral water.','Divide mass by molar mass.','Distinguish sharing from transfer.','Use PV = constant.','All oxidation numbers must sum to the ionic charge.',

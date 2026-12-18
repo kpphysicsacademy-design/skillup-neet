@@ -9,20 +9,35 @@ if(!document.getElementById('skillup-home-dashboard-v3')){
 const el=(tag,t,p,cls)=>{const n=document.createElement(tag);n.textContent=t;if(cls)n.className=cls;if(p)p.append(n);return n};
 const link=(p,t,url,cls)=>{const a=el('a',t,p,cls);a.href=url;return a};
 const normalize=s=>String(s||'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-const concepts=(window.SKILLUP_PHYSICS_400||[]).flatMap(x=>x[2]);
-const route=c=>'physics-path-concept-3.html?concept='+encodeURIComponent(c);
+const catalogs={...(window.SkillUpLearnCurriculum||{}),Physics:(window.SKILLUP_PHYSICS_400||[]).flatMap(x=>x[2]).map(c=>[c])};
+const enc=encodeURIComponent;
 const dedicated={'physical quantities':'physics-physical-quantities-learn.html','units of measurement':'physics-units-of-measurement-learn.html'};
+function route(subject,[title,id]){
+ if(subject==='Physics')return dedicated[normalize(title)]||'physics-path-concept-3.html?concept='+enc(title);
+ if(subject==='Chemistry')return 'chemistry-quicklearn.html?concept='+enc(title)+'&micro='+enc(id);
+ if(subject==='Botany')return ['cell theory','prokaryotic cell','eukaryotic cell'].includes(normalize(title))?'botany-cell-cheat-sheet.html?concept='+enc(title):'botany-quick-learn.html?concept='+enc(title);
+ if(subject==='Zoology')return 'zoology-quicklearn.html?concept='+enc(title)+'&conceptId='+enc(id);
+ return 'maths-home.html';
+}
+function saved(uid,subject,catalog){
+ if(!uid)return -1;let r;try{r=JSON.parse(localStorage.getItem('skillup-last-learn:'+enc(uid)+':'+subject)||'null')}catch{return -1}
+ if(!r||!Number.isFinite(r.at)||r.at<=0||r.at>Date.now())return -1;
+ if(r.id){const exact=catalog.findIndex(c=>c[1]===r.id&&normalize(c[0])===normalize(r.concept));if(exact>=0)return exact;if(subject==='Chemistry'||subject==='Zoology')return -1}
+ const matches=catalog.map((c,i)=>normalize(c[0])===normalize(r.concept)?i:-1).filter(i=>i>=0);return matches.length===1?matches[0]:-1;
+}
 function resume(uid){
  root.replaceChildren();
- const records=subjects.map((subject,i)=>{let r;try{if(uid)r=JSON.parse(localStorage.getItem('skillup-last-learn:'+encodeURIComponent(uid)+':'+subject)||'null')}catch{}const idx=i===0&&r&&Number.isFinite(r.at)&&r.at>0&&r.at<=Date.now()?concepts.findIndex(c=>normalize(c)===normalize(r.concept)):-1;return idx>=0?idx:-1});
- if(!uid){el('p','Sign in to resume your learning.',root,'hl-muted');return}
  const grid=el('div','',root,'hl-resume-list');
  subjects.forEach((subject,i)=>{
   const c=el('article','',grid,'hl-subject '+classes[i]),icon=document.querySelector('.subject-rail .'+classes[i]+' .icon');
   if(icon)c.append(icon.cloneNode(true));
-  const body=el('div','',c,'hl-subject-copy'),idx=records[i];el('strong',subject,body);
-  if(idx>=0){const concept=concepts[idx];link(body,'Last: '+concept,dedicated[normalize(concept)]||route(concept),'hl-last');if(concepts[idx+1])link(body,'Next: '+concepts[idx+1],route(concepts[idx+1]),'hl-next');else el('small','Curriculum complete',body)}
-  else{el('small','No saved Learn activity',body);const a=link(c,'Open',homes[i],'hl-start');a.setAttribute('aria-label','Open '+subject)}
+  const body=el('div','',c,'hl-subject-copy'),catalog=catalogs[subject]||[],idx=saved(uid,subject,catalog);el('strong',subject,body);
+  if(idx>=0){const concept=catalog[idx];link(body,'Last session: '+concept[0],route(subject,concept),'hl-last')}
+  else el('small',uid?'Last session: not recorded':'Sign in to save your sessions',body);
+  const next=catalog[idx+1];
+  if(next)link(body,'Next: '+next[0],route(subject,next),'hl-next');
+  else if(idx>=0)el('small','End of curriculum',body);
+  else link(body,subject==='Mathematics'?'Choose your class':'Choose a concept',homes[i],'hl-next');
  });
 }
 const first='Aarav Ananya Aditya Saanvi Arjun Diya Rohan Kavya Ishita Sai Vihaan Meera Dev Nisha Kiran Priya Rahul Sneha Neha Varun Aditi Riya Aman Isha Nikhil'.split(' '),last='Sharma Reddy Patel Gupta Nair Singh Kumar Rao Verma Das Joshi Shah Iyer Menon Mehta Sinha Yadav Jain Bhat Roy Bose Mishra Pandey Pillai Kulkarni Chatterjee Ghosh Sahu Naidu Prasad Bansal Kapoor Sethi Malhotra Saxena Tiwari Dubey Choudhary Hegde Shetty'.split(' ');
@@ -58,5 +73,6 @@ function render(rows,uid,state='ready'){
  select.onchange=draw;draw();
 }
 resume(null);render([],null);
+window.addEventListener('pageshow',()=>resume(api?.auth?.currentUser?.uid||null));
 api?.auth?.onAuthStateChanged(async user=>{if((user?.uid||null)!==(api.auth.currentUser?.uid||null))return;const ticket=++generation;resume(user?.uid);render([],user?.uid,user?'loading':'ready');if(!user)return;try{const rows=await api.getProgress('TestCentre');if(ticket===generation&&api.auth.currentUser?.uid===user.uid)render(rows,user.uid)}catch{if(ticket===generation&&api.auth.currentUser?.uid===user.uid)render([],user.uid,'error')}});
 })();

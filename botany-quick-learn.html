@@ -169,7 +169,7 @@ body{font-size:16px;line-height:1.65}
 <div class="learning-main"><section id="learnCard" class="card"><div class="qmeta" id="qmeta">QUICK LEARN</div><h2 class="question" id="question">Loading topic content…</h2><button class="reveal" id="reveal" type="button" aria-controls="answer" aria-expanded="false">👀 Reveal answer & explanation</button><div class="answer" id="answer"><strong id="answerText"></strong><p id="explanation"></p></div><div class="controls"><button id="previous" type="button" disabled>← Previous</button><button id="next" type="button">Next →</button></div><div class="learning-hint">💡 Try to answer from memory before revealing the explanation.</div></section><aside class="learning-side" aria-label="Study tips"><h2>🌿 Learn smarter</h2><p>Build NCERT understanding, one card at a time.</p><ol><li>Read the question carefully.</li><li>Recall the answer before revealing it.</li><li>Review the explanation.</li><li>Move to the next card.</li></ol><p>All learning cards are free and unlocked.</p></aside></div>
 <p class="foot">SkillUp Botany · Quick Learn · Based on the selected topic question bank</p>
 </main>
-<script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="/central-config.js"></script><script src="/central-auth.js"></script><script src="/assets/learn-session-history.js?v=1"></script><script>
 (function(){
 'use strict';
 const params=new URLSearchParams(location.search),topic=(params.get('concept')||'').trim(),enc=encodeURIComponent(topic);
@@ -197,7 +197,7 @@ $('previous').addEventListener('click',()=>{if(index>0){index--;render();}});
 $('next').addEventListener('click',()=>{if(index<bank.length-1){index++;render();}else{index=0;render();$('counter').textContent='Review complete · '+bank.length+' cards';}});
 if(!topic){$('learnCard').innerHTML='<div class="error">Select a Botany concept from the Botany path or open Quick Learn from a topic quiz.</div>';return;}
 const script=document.createElement('script');script.src='/question-banks/'+(aliases[slug]||slug)+'-question-bank.js?v=20261122-quicklearn-v1';
-script.onload=()=>{bank=findBank();if(bank){bank=bank.slice(0,30);render();}else{$('learnCard').innerHTML='<div class="error">The selected topic bank could not be matched. Return to the quiz and try again.</div>'; $('counter').textContent='Learning cards unavailable';}};
+script.onload=()=>{bank=findBank();if(bank){bank=bank.slice(0,30);render();window.SkillUpLearnHistory?.record('Botany',topic);}else{$('learnCard').innerHTML='<div class="error">The selected topic bank could not be matched. Return to the quiz and try again.</div>'; $('counter').textContent='Learning cards unavailable';}};
 script.onerror=()=>{$('learnCard').innerHTML='<div class="error">The question bank for this concept is not available yet.</div>'; $('counter').textContent='Learning cards unavailable';};
 document.head.appendChild(script);
 })();

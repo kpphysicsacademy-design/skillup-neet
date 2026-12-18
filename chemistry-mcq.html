@@ -277,5 +277,25 @@ learn.innerHTML='<h1>Matter and Its Nature</h1><article><h2>1. What is matter?</
 const sim=document.createElement('section');sim.id='matterSim';sim.hidden=true;sim.innerHTML='<h2>Particle motion simulator</h2><canvas id="matterCanvas" width="600" height="320" role="img" aria-label="Animated particle arrangement" style="background:#f7f9fc;border:1px solid #ccc;border-radius:10px"></canvas><div id="matterStates"><button data-state="0">Solid</button><button data-state="1">Liquid</button><button data-state="2">Gas</button></div><label for="matterSpeed">Relative particle motion</label><input id="matterSpeed" type="range" min="1" max="10" value="4"><p id="matterObservation" aria-live="polite"></p><button id="matterReset">Reset</button><p>Qualitative model: motion control does not represent a calibrated temperature.</p>';main.append(sim);
 const canvas=sim.querySelector('canvas'),g=canvas.getContext('2d'),speed=sim.querySelector('input');let state=0,particles=[],t=0,frame=0;function init(s){state=s;particles=Array.from({length:30},(_,i)=>({x:s===0?190+i%6*44:25+Math.random()*550,y:s===0?70+Math.floor(i/6)*44:s===1?190+Math.random()*110:20+Math.random()*280,vx:Math.random()*2-1,vy:Math.random()*2-1}));sim.querySelector('#matterObservation').textContent=['Particles vibrate about fixed positions.','Particles remain close but move past one another.','Particles move freely throughout the container.'][s];sim.querySelectorAll('[data-state]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.state===s)))}function draw(){if(sim.hidden){frame=0;return}t+=.04;g.clearRect(0,0,600,320);particles.forEach((a,i)=>{const v=+speed.value*.45;if(state){a.x+=a.vx*v;a.y+=a.vy*v;const floor=state===1?180:12;if(a.x<12||a.x>588){a.vx*=-1;a.x=Math.max(12,Math.min(588,a.x))}if(a.y<floor||a.y>308){a.vy*=-1;a.y=Math.max(floor,Math.min(308,a.y))}}g.beginPath();g.arc(a.x+(state===0?Math.sin(t*speed.value+i)*v:0),a.y+(state===0?Math.cos(t*speed.value+i)*v:0),10,0,Math.PI*2);g.fillStyle=['#719bc5','#65b5a0','#e5ad63'][state];g.fill()});frame=requestAnimationFrame(draw)}init(0);sim.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>init(+b.dataset.state));sim.querySelector('#matterReset').onclick=()=>{speed.value=4;init(0)};nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{const mode=b.dataset.mode;document.body.dataset.matterMode=mode;learn.hidden=mode!=='learn';sim.hidden=mode!=='sim';nav.querySelectorAll('button').forEach(a=>a.setAttribute('aria-pressed',String(a===b)));if(!sim.hidden&&!frame)draw();if(mode==='learn')window.MathJax?.typesetPromise?.([learn]).catch(()=>{});});
 })();
-</script></body>
+</script><style id="matter-white-capa">
+html:has(body.matter-v1),html body.matter-v1{background:#fff!important;color:#111!important}
+html body.matter-v1 main{padding:12px 0 32px!important;width:min(calc(100% - 24px),720px)!important}
+html body.matter-v1 .hero{background:#fff!important;color:#111!important;box-shadow:none!important;border:0!important;padding:8px 2px!important;margin:0 0 8px!important}
+html body.matter-v1 .hero h1{color:#111!important;font-size:22px!important}
+html body.matter-v1 .hero .muted,html body.matter-v1 .hero .track,html body.matter-v1 .hero .progress-row{display:none!important}
+html body.matter-v1 #matterNav{gap:5px!important}
+html body.matter-v1 #matterNav button{display:flex!important;align-items:center;justify-content:center;gap:4px;white-space:nowrap!important;font-size:clamp(10px,3.1vw,14px)!important;padding:5px 2px!important;min-width:0;min-height:48px!important;background:#fff!important;color:#111!important}
+html body.matter-v1 #matterNav button[aria-pressed=true]{background:#f1f5f9!important}
+html body.matter-v1 #matterNav svg{width:15px!important;height:15px!important;flex:none;margin:0!important}
+html body.matter-v1 #quiz{background:#fff!important;border:1px solid #ddd!important;box-shadow:none!important;border-radius:14px!important;padding:14px!important}
+html body.matter-v1 #qmeta{color:#555!important;font-size:11px!important}
+html body.matter-v1 #question{color:#111!important;font-size:20px!important}
+html body.matter-v1 #options button.option{background:#fff!important;color:#111!important;border:1px solid #222!important;box-shadow:none!important;min-height:48px!important;border-radius:10px!important}
+html body.matter-v1 #options button.option.selected{background:#eef4fa!important;border:2px solid #647e9c!important}
+html body.matter-v1 #options button.option.correct{background:#edf7ef!important;border:2px solid #53835e!important}
+html body.matter-v1 #options button.option.wrong{background:#fff1f0!important;border:2px solid #b76a65!important}
+html body.matter-v1 #check,html body.matter-v1 #continue{min-height:48px!important;border-radius:10px!important;box-shadow:none!important;background:#222!important;color:#fff!important}
+html body.matter-v1 #check:disabled{background:#e5e7eb!important;color:#666!important}
+html body.matter-v1 header .brand,html body.matter-v1 header .brand span{color:#111!important}
+</style></body>
 </html>

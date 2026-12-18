@@ -1,48 +1,107 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F1F0E4">
-<meta name="description" content="Personalized SkillUp quiz coach with adaptive practice, hints, scoring and review.">
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff"><title>AI Tutor | SkillUp</title>
+<link rel="icon" type="image/webp" href="/skillup-logo-exact.webp">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icons/skillup-pwa-192.svg" type="image/svg+xml">
-<title>Quiz Coach | SkillUp</title>
 <style>
-:root{--paper:#f1f0e4;--card:#fffdf7;--ink:#203020;--muted:#65715f;--line:#dce2d3;--green:#456a43;--green-soft:#e5eddc;--bot:#e8efdf;--blue:#e9f2ff;--bad:#fff0ed;--good:#e5f5e9}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#f8f8f0,var(--paper));font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
-main{width:min(100% - 24px,760px);margin:auto;padding:16px 0 calc(115px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}.brand img{width:42px;height:42px;border-radius:13px}.brand b{display:block;font-size:20px}.brand small{display:block;color:var(--muted);font-size:9px;font-weight:850;letter-spacing:1.1px}.back{color:var(--green);text-decoration:none;font-weight:800;font-size:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fffdf7}
-.hero{border-radius:23px;padding:22px 20px;color:white;background:radial-gradient(circle at 100% 0%,#94b47e66,transparent 40%),linear-gradient(135deg,#203d2b,#456a43 70%,#527c61);box-shadow:0 13px 28px #20302015}.tag{font-size:10px;font-weight:900;letter-spacing:1.8px;opacity:.85}.hero h1{font-size:clamp(28px,7vw,42px);letter-spacing:-1px;line-height:1.07;margin:12px 0 9px}.hero p{font-size:13px;line-height:1.6;margin:0;color:#eff6ec;max-width:570px}
-.setup{margin-top:15px;padding:17px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 7px 20px #20302008}.setup h2{font-size:17px;margin:0 0 5px}.sub{font-size:12px;color:var(--muted);margin:0 0 15px;line-height:1.5}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:11px;font-weight:850;margin:0 0 6px}.field select,.field input{width:100%;min-height:44px;border:1px solid #d7dece;border-radius:12px;background:#fffefb;color:var(--ink);padding:10px;font:inherit;font-size:13px}.field.full{grid-column:1/-1}.primary,.secondary{min-height:46px;border-radius:13px;padding:11px 15px;border:0;font:inherit;font-size:13px;font-weight:850;cursor:pointer}.primary{width:100%;margin-top:14px;background:var(--green);color:white}.secondary{background:#fffdf7;border:1px solid var(--line);color:var(--green)}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #75956b;outline-offset:3px}
-.chat{margin-top:15px;display:none}.chat-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 3px 10px}.chat-top h2{font-size:15px;margin:0}.chat-top span{font-size:11px;color:var(--muted)}.messages{display:grid;gap:11px}.message{max-width:92%;padding:13px 14px;border-radius:17px;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.message.bot{background:var(--bot);border:1px solid #d8e4ce;border-bottom-left-radius:5px;justify-self:start}.message.user{background:#fff;border:1px solid var(--line);border-bottom-right-radius:5px;justify-self:end}.message strong{font-weight:900}.question-card{padding:15px;background:#fffdf8;border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 18px #20302008}.q-meta{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted);font-weight:850;margin-bottom:9px}.q-text{font-size:15px;font-weight:850;line-height:1.5;margin-bottom:12px}.options{display:grid;gap:8px}.option{width:100%;text-align:left;display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:13px;background:#fff;padding:11px;color:var(--ink);font:inherit;font-size:13px;line-height:1.5;cursor:pointer}.letter{flex:0 0 25px;height:25px;border-radius:8px;background:#edf0e7;display:grid;place-items:center;font-weight:900;font-size:11px}.option:disabled{cursor:default;opacity:1}.option.correct{border-color:#8bbd8b;background:var(--good)}.option.wrong{border-color:#e6aaa0;background:var(--bad)}.feedback{display:none;margin-top:11px;padding:12px;border-radius:12px;background:#f0f4e9;font-size:12px;line-height:1.6}.feedback.show{display:block}.q-actions{display:flex;gap:8px;margin-top:12px}.q-actions button{flex:1}.composer{display:flex;gap:8px;margin-top:12px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:15px}.composer input{flex:1;min-width:0;border:0;outline:none;background:transparent;padding:7px;font:inherit;font-size:13px;color:var(--ink)}.composer button{border:0;border-radius:11px;background:var(--green);color:#fff;padding:0 14px;font-weight:850}.coach-note{font-size:10px;color:var(--muted);line-height:1.5;margin:8px 4px 0}.summary{display:none;margin-top:15px;padding:18px;border-radius:20px;border:1px solid var(--line);background:var(--card)}.summary h2{font-size:21px;margin:0 0 7px}.score{font-size:34px;font-weight:950;color:var(--green)}.summary p{font-size:13px;line-height:1.6;color:var(--muted)}.summary-actions{display:flex;gap:8px;flex-wrap:wrap}.summary-actions button{flex:1;min-width:140px}.smallprint{margin:13px 3px 0;font-size:10px;color:var(--muted);line-height:1.6}
-@media(max-width:480px){main{width:calc(100% - 20px);padding-top:12px}.hero{padding:20px 16px}.setup{padding:14px}.fields{gap:10px}.field select,.field input{font-size:12px}.message{max-width:96%}.q-actions{flex-direction:column}.q-actions button{width:100%}}
-</style>
-</head>
-<body>
+*{box-sizing:border-box}
+html:root,body#tutor{background:white!important;color:#161c27!important;font:15px/1.45 system-ui,sans-serif;margin:0}
+[hidden]{display:none!important}
+main,header{width:min(100% - 28px,700px);margin:auto}
+header,.row,.bar,.brand,.tile,.tools{display:flex;align-items:center;gap:9px}
+header,.row,.bar{justify-content:space-between}
+header{min-height:64px;border-bottom:1px solid #e6e9ed}
+.brand{font-weight:800;font-size:21px;letter-spacing:-.6px;color:#16191d}
+.brand img{border-radius:10px}
+main{padding:18px 0 20px}
+h1,h2,p{margin:0}
+h1{font-size:26px;letter-spacing:-.8px;display:flex;align-items:center;gap:8px}
+h1 svg{color:#245ab2;width:26px;height:26px}
+h2{font-size:17px;margin:19px 0 9px}
+svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none}
+a,button,select,label.upload{font:inherit;color:#21569b;text-decoration:none;font-weight:650;cursor:pointer;touch-action:manipulation}
+button,select,label.upload{border:1px solid #dee4eb;background:white;border-radius:12px;font-size:14px;min-height:44px;padding:8px 12px}
+button:disabled{cursor:default;opacity:.6}
+button:active,.tile:active{background:#eff5ff}
+:focus-visible{outline:3px solid #326dd0;outline-offset:2px}
+.sub,#mode,#notice,small{font-size:13px;color:#536172}
+#mode{margin:4px 0 12px}
+#notice{margin-top:6px}
+#questionBox{border:1px solid #bdcbdc;border-radius:17px;padding:10px;box-shadow:0 3px 12px #1939520a}
+#questionBox:focus-within{border-color:#265daf;box-shadow:0 0 0 2px #e5efff}
+textarea{display:block;width:100%;border:0;background:transparent;resize:vertical;min-height:68px;font:16px/1.45 system-ui;color:#171717;padding:3px 5px;outline:none!important}
+.tools{flex-wrap:wrap;gap:6px}
+.tools button,.tools .upload{display:inline-flex;align-items:center;justify-content:center;padding:8px 10px;gap:4px}
+#send{margin-left:auto;min-width:66px}
+#send,.primary{background:#18191c!important;color:white!important;border:none!important}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{border-radius:13px;background:white;border:1px solid #e1e6ec;padding:10px;font-size:13px;line-height:1.32;text-align:left;color:#171b22;min-height:61px}
+.tile svg{padding:7px;width:34px;height:34px;border-radius:10px;background:#e6f1ff;color:#225795}
+.tile:nth-child(2) svg,.tile:nth-child(6) svg{background:#f1eaff;color:#7046b9}
+.tile:nth-child(3) svg{background:#fff3d5;color:#975f00}
+.tile:nth-child(4) svg{background:#dcf8e9;color:#107348}
+.tile:nth-child(5) svg{background:#ffe6ee;color:#ab315c}
+#subjects,#topics,.actions{display:flex;flex-wrap:wrap;gap:6px}
+#subjects button,#topics button,.actions button{font-size:13px;padding:7px 10px}
+#subjects button[aria-pressed=true]{background:#eaf2ff;border-color:#568cd4;color:#174f98}
+#topics{margin:10px 0}
+#topics button{color:#313b4b}
+#log{max-height:49vh;overflow:auto;scroll-padding:6px}
+.turn{margin:0 0 12px;overflow-wrap:anywhere}
+.prompt{margin-left:auto;width:fit-content;max-width:92%;background:#eaf2ff;padding:9px 13px;border-radius:14px 14px 3px 14px}
+.reply{padding:12px 3px;white-space:pre-wrap}
+.actions button{min-height:40px}
+#history button{width:100%;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:0;border-bottom:1px solid #edf0f4;border-radius:0;color:#242e3d}
+#clear,#back,#remove{border:0;padding:6px;background:transparent}
+#practice h2{margin:8px 0 16px;font-size:21px}
+#practice label{display:grid;gap:5px;font-weight:650;font-size:14px}
+#practice select{width:100%;color:#1e2735;font-size:16px}
+#practice .primary{width:100%;min-height:48px;margin-top:14px}
+#options{display:grid;gap:8px;margin:14px 0}
+#options button{color:#151a20;font-size:16px;text-align:left;font-weight:500;opacity:1}
+#options .yes{background:#e8f8ed;border-color:#28985e}
+#options .no{background:#fff0ef;border-color:#c64440}
+#feedback,#result p{margin:12px 0;white-space:pre-line}
+#practice,#log,#questionBox{scroll-margin-top:12px}
+@media(max-width:355px){.tile{padding:8px;gap:6px;font-size:12px}.tile svg{width:28px;height:28px;padding:5px}.tools{gap:4px}.tools button{padding:7px}.brand{font-size:19px}}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{font-size:14px;min-height:74px}}
+#followForm{margin:12px 0}#follow{width:100%;min-width:0;min-height:44px;padding:8px;border:1px solid #d8dfe8;border-radius:10px;font:14px system-ui}#detail{white-space:pre-line;line-height:1.65}#review details{padding:12px 0;border-bottom:1px solid #ddd}#review summary{cursor:pointer}#practice{padding-bottom:20px}
+</style></head>
+<body id="tutor"><header><a class="brand" href="/index.html"><img alt="" width="40" height="40" src="/skillup-logo-exact.webp">SkillUp</a><a href="/learn.html">← Learn</a></header>
 <main>
-<header><a class="brand" href="/learn.html"><img src="/skillup-logo.svg" alt=""><span><b>SkillUp</b><small>PERSONAL QUIZ COACH</small></span></a><a class="back" href="/learn.html">← Learn</a></header>
-<section class="hero"><div class="tag">YOUR PERSONAL PRACTICE SPACE</div><h1>Meet your Quiz Coach.</h1><p>Choose a subject and level. Practice one question at a time, get feedback, and finish with a review of your performance.</p></section>
-<section class="setup" id="setup">
-<h2>Personalize your quiz</h2><p class="sub">Your choices shape the practice session. This version includes an offline-ready sample question bank.</p>
-<div class="fields">
-<div class="field"><label for="subject">Subject</label><select id="subject"><option value="Physics">Physics</option><option value="Chemistry">Chemistry</option><option value="Botany">Botany</option><option value="Zoology">Zoology</option><option value="Mathematics">Mathematics</option></select></div>
-<div class="field"><label for="level">Difficulty</label><select id="level"><option value="Easy">Easy</option><option value="Medium" selected>Medium</option><option value="Hard">Hard</option><option value="Mixed">Mixed practice</option></select></div>
-<div class="field"><label for="goal">Practice focus</label><select id="goal"><option value="Concept clarity">Concept clarity</option><option value="Exam practice">Exam practice</option><option value="Revision">Revision</option><option value="Challenge weak areas">Challenge weak areas</option></select></div>
-<div class="field"><label for="count">Questions</label><select id="count"><option value="5">5 questions</option><option value="6">All 6 sample questions</option></select></div>
-<div class="field full"><label for="learner">What should your coach call you? (optional)</label><input id="learner" maxlength="40" placeholder="Your preferred name"></div>
-</div>
-<button class="primary" id="start">Start personalized quiz →</button>
+<section id="home">
+<div class="row"><h1><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3l2.4 6.6L19 12l-6.6 2.4L10 21l-2.4-6.6L1 12l6.6-2.4ZM20 2v6m-3-3h6"/></svg>AI Tutor</h1><select id="lang" aria-label="Guide language"><option value="en">English</option><option value="te">తెలుగు</option></select></div>
+<p id="mode" role="status">Guided topics · Checking on-device AI</p>
+<div id="log" role="log" aria-label="Tutor conversation"></div>
+<form id="questionBox">
+<textarea id="query" rows="2" maxlength="1200" aria-label="Your question" placeholder="What would you like to understand?"></textarea>
+<div class="tools">
+<button type="button" id="photo" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Photo</button><input hidden type="file" id="file" accept="image/jpeg,image/png,image/webp">
+<button id="mic" hidden type="button" aria-label="Voice input"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
+<button type="button" id="browse">Topics</button><button type="submit" id="send">Ask <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+</div><button type="button" id="remove" hidden>Remove photo ×</button>
+</form>
+<p id="notice" role="status"></p>
+<div id="topics" hidden></div>
+<h2 id="helpTitle">How can I help?</h2><div class="grid"><button type="button" id="action0" class="tile"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1Z"/></svg>Explain a concept</button>
+<button type="button" id="action1" class="tile"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h6M7 5v6m7-3h6M4 15l6 6m0-6-6 6m10-5h6m-6 4h6"/></svg>Solve a problem</button>
+<button type="button" id="action2" class="tile"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 10a4 4 0 1 1 6 3c-2 1-2 2-2 3m0 3h.01M3 4h18v18H3Z"/></svg>Clear a doubt</button>
+<button type="button" id="action3" class="tile"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14v17H5zM9 3h6v4H9zm-1 11 3 3 5-6"/></svg>Test my understanding</button>
+<a href="/daily-progress.html?view=mistakes" class="tile"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-4m5 4V5m5 11V9"/></svg>Analyse mistakes</a>
+<button type="button" id="action5" class="tile"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5v6h6M4 10a9 9 0 1 1 1 8"/></svg>Help me revise</button></div>
+<h2 id="subjectTitle">Choose your subject</h2><div id="subjects"></div>
+<section id="recents" hidden><div class="bar"><h2>Recent questions</h2><button id="clear">Clear</button></div><div id="history"></div><small>Only kept while this page is open.</small></section>
 </section>
-<section class="chat" id="chat" aria-live="polite">
-<div class="chat-top"><h2>Quiz Coach chat</h2><span id="progress">Question 1</span></div>
-<div class="messages" id="messages"></div>
-<div class="composer"><input id="ask" maxlength="240" placeholder="Ask about this question…"><button id="send">Send</button></div>
-<p class="coach-note">Coach replies use the local practice guide in this version. Full generative AI replies require a secure server connection; no API key is stored in this page.</p>
-</section>
-<section class="summary" id="summary"><div class="tag" style="color:var(--green)">SESSION COMPLETE</div><h2 id="summaryTitle">Nice work!</h2><div class="score" id="score">0%</div><p id="review"></p><div class="summary-actions"><button class="primary" id="retry">Practice again</button><button class="secondary" id="change">Change preferences</button></div></section>
-<p class="smallprint">Privacy-friendly by design: quiz choices are processed in this page and are not sent to an AI service. Results in this prototype remain on this device until you leave or refresh.</p>
-</main>
+<section id="practice" hidden><button id="back">← AI Tutor</button><h2 id="quizTitle" tabindex="-1">Test my understanding</h2>
+<div id="setup"><p class="sub">Sample questions in English. Each level has two questions per subject.</p>
+<label>Subject<select id="subject"></select></label><label>Difficulty<select id="level"><option>Mixed</option><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
+<label>Questions<select id="count"></select></label><button class="primary" id="start">Start practice</button></div>
+<div id="round" hidden><p id="counter" class="sub"></p><h2 id="stem" tabindex="-1"></h2><div id="options"></div><button id="hint">Show hint</button><p id="feedback" role="status"></p><button id="derive" hidden>Derive the answer</button>
+<form id="followForm" class="row"><input id="follow" maxlength="300" placeholder="Ask for steps, a hint or an example" aria-label="Ask about this question"><button>Ask</button></form>
+<p id="detail" role="status"></p><button id="next" class="primary" disabled>Next question</button></div>
+<div id="result" hidden><h2 id="score" tabindex="-1"></h2><div id="review"></div><button id="retry" class="primary">Practise again</button></div>
+</section></main>
 <script>
 (function(){
 'use strict';
@@ -88,75 +147,290 @@ const BANK={
  {level:'Hard',q:'For an arithmetic progression with first term 4 and common difference 3, what is the 10th term?',o:['27','30','31','34'],a:2,e:'aₙ = a₁ + (n−1)d = 4 + 9×3 = 31.'}
  ]
 };
+
 const $=id=>document.getElementById(id);
-let questions=[],index=0,score=0,answers=[],current=null,answered=false,preferences={};
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function addMessage(text,who){const el=document.createElement('div');el.className='message '+who;el.textContent=text;$('messages').appendChild(el);el.scrollIntoView({block:'nearest',behavior:'smooth'});return el}
-function selectedBank(){
- const all=BANK[preferences.subject]||[];
- let chosen=preferences.level==='Mixed'?all.slice():all.filter(q=>q.level===preferences.level);
- if(chosen.length<Math.min(preferences.count,all.length)) chosen=all.slice();
- return shuffle(chosen).slice(0,Math.min(preferences.count,chosen.length));
+const subjects=Object.keys(BANK);
+const guides=[
+['Force','బలం','బలం ఒక వస్తువు వేగాన్ని లేదా దిశను మార్చగలదు. నికర బలం F = ma. ప్రమాణం న్యూటన్.','Push an empty trolley and then a full one with the same force. The lighter trolley accelerates more.','net force|newton|force|బలం'],
+['Scalars','అదిశ రాశులు','అదిశ రాశికి పరిమాణం మాత్రమే ఉంటుంది. వేగానికి దిశను కూడా జోడిస్తే సదిశ వేగం అవుతుంది.','A speedometer reads 50 km/h. It tells you nothing about direction.','scalar|vector|speed|అదిశ'],
+['Acceleration','త్వరణం','ఏకరీతి త్వరణానికి v = u + at. ప్రారంభ వేగానికి త్వరణం, కాలం లబ్ధాన్ని కలపాలి.','A cyclist starts at 3 m/s and gains 2 m/s every second. After 4 s the speed is 3 + 2 × 4 = 11 m/s.','acceleration|accelerate|final velocity|త్వరణం'],
+['Series circuits','శ్రేణి వలయం','శ్రేణి వలయంలో విద్యుత్ ప్రవాహానికి ఒకే మార్గం ఉంటుంది. ప్రతి నిరోధం గుండా ఒకే కరెంట్ ప్రవహిస్తుంది.','If 2 A flows through the first resistor in a series loop, 2 A also flows through the second.','series|current|శ్రేణి వలయం'],
+['Electrical power','విద్యుత్ సామర్థ్యం','నిరోధకంలో విద్యుత్ సామర్థ్యం P = V²/R. దీని ప్రమాణం వాట్.','A 6 V battery across a 3 Ω resistor gives 6² ÷ 3 = 12 W.','power|resistor|విద్యుత్ సామర్థ్యం'],
+['Projectile range','ప్రక్షేపక వ్యాప్తి','గాలి నిరోధం లేకుండా ఒకే ఎత్తులో మొదలై ముగిసే ప్రక్షేపకానికి 45° వద్ద గరిష్ఠ వ్యాప్తి వస్తుంది.','At the same launch speed and equal heights, 30° and 60° give equal ranges because sin 60° = sin 120°.','projectile|range|ప్రక్షేపక'],
+['Sodium','సోడియం','సోడియం సంకేతం Na. ఇది నాట్రియం అనే పేరు నుంచి వచ్చింది.','In NaCl, Na represents sodium and Cl represents chlorine.','sodium|సోడియం'],
+['pH','ఆమ్లత్వం','25°C వద్ద pH 7 కంటే తక్కువైతే ద్రావణం ఆమ్ల స్వభావం కలిగి ఉంటుంది.','At 25°C, pH 4 is acidic. Its hydrogen ion activity is ten times that at pH 5.','ph|acid|ఆమ్లత్వం'],
+['Moles','మోల్','మోళ్ల సంఖ్య = ద్రవ్యరాశి ÷ మోలార్ ద్రవ్యరాశి.','36 g of water divided by 18 g/mol gives 2 mol.','mole|moles|molar mass|మోల్'],
+['Covalent bonds','సమయోజన బంధం','రెండు పరమాణువులు ఎలక్ట్రాన్ జతలను పంచుకుంటే సమయోజన బంధం ఏర్పడుతుంది.','In H₂ the two hydrogen atoms share one pair of electrons.','covalent|bond|సమయోజన'],
+['Boyle’s law','బాయిల్ నియమం','స్థిర ఉష్ణోగ్రత వద్ద నిర్ణీత పరిమాణం గల ఆదర్శ వాయువుకు PV స్థిరంగా ఉంటుంది.','Compressing 6 L to 2 L at constant temperature triples the pressure.','boyle|ideal gas|బాయిల్'],
+['Oxidation number','ఆక్సీకరణ సంఖ్య','అయాన్‌లోని పరమాణువుల ఆక్సీకరణ సంఖ్యల మొత్తం ఆ అయాన్ ఆవేశానికి సమానం.','In CO₂, x + 2(−2) = 0, so carbon has oxidation number +4.','oxidation|sulfate|ఆక్సీకరణ'],
+['Photosynthesis','కిరణజన్య సంయోగక్రియ','మొక్కలు హరితరేణువులలో కాంతి శక్తితో నీరు, కార్బన్ డై ఆక్సైడ్ నుంచి చక్కెరలను తయారు చేస్తాయి. ఆక్సిజన్ విడుదల అవుతుంది.','Plants use light energy to make sugars from carbon dioxide and water in chloroplasts. Oxygen is released. A leaf can store some of the sugar as starch.','photosynthesis|chloroplast|కిరణజన్య'],
+['Xylem','దారువు','దారువు వేర్ల నుంచి ఆకులకు నీటిని, ఖనిజాలను చేరవేస్తుంది.','A cut celery stem placed in coloured water develops coloured streaks along its xylem.','xylem|దారువు'],
+['Double fertilisation','ద్విఫలదీకరణం','ఒక పురుష సంయోగబీజం అండంతో కలుస్తుంది. మరొకటి కేంద్ర కణంలోని ధ్రువ కేంద్రకాలతో కలుస్తుంది.','In a typical flowering plant, one fusion forms the zygote and the other forms the primary endosperm nucleus.','double fertilization|double fertilisation|ద్విఫలదీకరణం'],
+['Stomata','పత్రరంధ్రాలు','నీటి కొరతలో అబ్సిసిక్ ఆమ్లం పత్రరంధ్రాలు మూసుకునేలా చేసి నీటి నష్టాన్ని తగ్గిస్తుంది.','During drought, closing stomata slows water loss but also reduces carbon dioxide entry.','stomata|abscisic|పత్రరంధ్రాలు'],
+['C₄ plants','C₄ మొక్కలు','C₄ మొక్కల్లో మొదట పత్ర మధ్య కణాల్లో నాలుగు కార్బన్‌ల సమ్మేళనం ఏర్పడుతుంది.','Maize uses PEP carboxylase to form oxaloacetate in mesophyll cells.','c4|c₄|mesophyll'],
+['Crossing over','వినిమయం','క్షయకరణ విభజనలో సమజాత క్రోమోజోముల సోదరీతర క్రోమాటిడ్ల మధ్య జన్యు పదార్థం మారుతుంది.','A chromosome can carry a new combination of maternal and paternal alleles after crossing over.','crossing over|meiosis|వినిమయం'],
+['Red blood cells','ఎర్ర రక్త కణాలు','ఎర్ర రక్త కణాల్లోని హీమోగ్లోబిన్ ఆక్సిజన్‌ను కణజాలాలకు చేరవేస్తుంది.','Haemoglobin binds oxygen in the lungs and releases it in tissues.','red blood|haemoglobin|hemoglobin|ఎర్ర రక్త'],
+['Heart','గుండె','ఎడమ జఠరిక ఆక్సిజన్ అధికంగా ఉన్న రక్తాన్ని బృహద్ధమనిలోకి పంపుతుంది.','Follow the flow from the left atrium to the left ventricle, then into the aorta.','heart|ventricle|aorta|గుండె'],
+['Digestion','జీర్ణక్రియ','నోటిలో లాలాజల అమైలేజ్ పిండి పదార్థాన్ని చిన్న చక్కెరలుగా విడగొట్టడం ప్రారంభిస్తుంది.','Bread can taste sweeter after chewing as amylase breaks starch into smaller sugars.','digestion|amylase|జీర్ణక్రియ'],
+['Nephron','నెఫ్రాన్','మూత్రపిండం యొక్క నిర్మాణాత్మక, క్రియాత్మక ప్రమాణం నెఫ్రాన్. ఇది రక్తాన్ని వడపోసి అవసరమైన పదార్థాలను తిరిగి గ్రహిస్తుంది.','A nephron filters plasma and then reabsorbs useful substances such as glucose.','kidney|nephron|నెఫ్రాన్'],
+['Ovulation','అండోత్సర్గం','LH హార్మోన్ స్థాయి ఒక్కసారిగా పెరగడం అండోత్సర్గాన్ని ప్రేరేపిస్తుంది.','An LH surge triggers the release of an oocyte from a mature ovarian follicle.','ovulation|lh surge|అండోత్సర్గం'],
+['Antibodies','ప్రతిరక్షకాలు','IgG ప్రతిరక్షకాలు మావి ద్వారా తల్లి నుంచి పిండానికి చేరి తాత్కాలిక రక్షణ ఇస్తాయి.','Maternal IgG gives passive immunity because the baby receives antibodies made by the mother.','antibodies|igg|immunity|ప్రతిరక్షకాలు'],
+['Percentages','శాతాలు','శాతం అంటే వందలో భాగం. 200లో 15% = 15 × 200 ÷ 100 = 30.','20% of 150 = 20 ÷ 100 × 150 = 30.','percent|percentage|శాతం|శాతాలు'],
+['Linear equations','రేఖీయ సమీకరణాలు','సమీకరణంలో రెండు వైపులా ఒకే గణిత చర్య చేయాలి. 3x = 21 అయితే x = 7.','For 4x = 32, divide both sides by 4 to obtain x = 8.','linear equation|రేఖీయ'],
+['Quadratics','వర్గ సమీకరణాలు','వర్గ సమీకరణాన్ని కారణాంకాలుగా విడదీసి ప్రతి కారణాంకాన్ని సున్నాకు సమానం చేస్తే మూలాలు వస్తాయి.','x² − 7x + 12 = (x − 3)(x − 4). Setting each factor to zero gives 3 and 4.','quadratic|roots|వర్గ సమీకరణాలు'],
+['Probability','సంభావ్యత','సమాన అవకాశాలు ఉన్నప్పుడు సంభావ్యత = అనుకూల ఫలితాల సంఖ్య ÷ మొత్తం ఫలితాల సంఖ్య.','A fair coin has two equally likely outcomes. The probability of heads is 1/2.','probability|సంభావ్యత'],
+['Logarithms','సంవర్గమానాలు','log₁₀(x) = 2 అంటే x = 10² = 100.','Since 10³ = 1000, log₁₀(1000) = 3.','logarithm|log|సంవర్గమానాలు'],
+['Arithmetic progression','అంకశ్రేణి','అంకశ్రేణిలో వరుస పదాల మధ్య భేదం స్థిరం. nవ పదం aₙ = a₁ + (n−1)d.','For 2, 5, 8, … the fourth term is 2 + 3 × 3 = 11.','arithmetic progression|అంకశ్రేణి']
+].map(([name,te,translation,example,keys],i)=>({name,te,translation,example,keys,subject:subjects[Math.floor(i/6)],item:BANK[subjects[Math.floor(i/6)]][i%6]}));
+const steps=[
+'Use Newton’s second law F = ma. Mass is measured in kg and acceleration in m/s². Their product kg·m/s² is called a newton (N).',
+'Ask whether direction is needed. Speed = distance ÷ time. Both inputs are scalars. Velocity needs a direction, as do force and displacement.',
+'1. Initial speed u = 0.\n2. Acceleration a = (v − u)/t. Rearrange to v = u + at.\n3. Substitute v = 0 + 2 × 3 = 6 m/s.',
+'Charge cannot accumulate at a junction in steady state. A series circuit has one path, so the same amount of charge crosses every resistor in time t. Since I = Q/t, current is the same throughout.',
+'1. Ohm’s law gives I = V/R = 12/4 = 3 A.\n2. Power P = VI = V²/R.\n3. P = 12 × 3 = 36 W.',
+'1. Resolve the launch speed u into u cos θ horizontally and u sin θ vertically. Ignore drag and take g as constant.\n2. At the original height, 0 = u sin θ × t − gt²/2. Discard t = 0. The flight time is T = 2u sin θ/g.\n3. Range R = u cos θ × T = 2u² sin θ cos θ/g = (u²/g) sin(2θ).\n4. At fixed speed, the largest possible value of sin(2θ) is 1. Thus 2θ = 90°, so θ = 45°.\n5. At 60°, sin(120°) = √3/2 ≈ 0.866. The projectile travels only 86.6% of the maximum range. It stays airborne longer but moves more slowly horizontally.',
+'Sodium’s symbol comes from the Latin name natrium. Use the first two letters with only the first capitalised, Na. This is a naming convention.',
+'At 25°C neutral water has pH 7. A pH of 3 is 4 units lower. The hydrogen ion activity is 10⁴ times the neutral value, so the solution is acidic.',
+'Molar mass M = m/n. Rearrange to n = m/M. Substituting, n = 18 g ÷ (18 g/mol) = 1 mol. Grams cancel.',
+'When atoms share a pair of electrons, both nuclei attract the shared pair. This defines a covalent bond. An ionic bond involves electrostatic attraction between oppositely charged ions.',
+'For a fixed amount of ideal gas, PV = nRT. Constant temperature means P₁V₁ = P₂V₂. With V₂ = V₁/2, P₂ = P₁V₁/(V₁/2) = 2P₁.',
+'Let x be sulfur’s oxidation number. Four oxygen atoms contribute 4 × (−2) = −8. The sum is −2 for sulfate. Thus x − 8 = −2, giving x = +6.',
+'Photosynthesis requires light capture and carbon fixation. Chlorophyll in thylakoid membranes captures light. The Calvin cycle occurs in the stroma. Both structures are in chloroplasts.',
+'Water enters the roots. Evaporation from leaves produces tension that pulls a continuous water column through xylem vessels. Phloem mainly carries sugars.',
+'One sperm joins the egg to form a diploid zygote. The other joins the two polar nuclei to form a typically triploid primary endosperm nucleus. These two fusion events explain the name double fertilisation.',
+'Water stress increases ABA signalling. Guard cells lose ions, water follows by osmosis, and turgor falls. The stomatal pore closes, reducing water loss.',
+'In C₄ plants, PEP carboxylase in mesophyll cells combines a three-carbon acceptor with bicarbonate to make four-carbon oxaloacetate. Carbon dioxide is subsequently released in bundle sheath cells.',
+'Homologous chromosomes pair in zygotene. Crossing over occurs between non-sister chromatids during pachytene of prophase I. Chiasmata become apparent in diplotene.',
+'Oxygen binds reversibly to iron in haemoglobin. Red blood cells contain large amounts of haemoglobin, which allows them to carry most of the oxygen in blood.',
+'Trace oxygenated blood from pulmonary veins to the left atrium, then through the mitral valve to the left ventricle. Its contraction pushes blood through the aortic valve into the aorta.',
+'Starch is a carbohydrate. Salivary glands release amylase into the mouth. This enzyme begins breaking starch into smaller carbohydrates before swallowing.',
+'The glomerulus filters blood plasma. The tubule selectively reabsorbs substances and secretes others. Together these structures form the nephron, the functional unit of the kidney.',
+'High oestrogen near midcycle triggers a surge of luteinising hormone. This promotes rupture of the mature follicle and release of the oocyte, called ovulation.',
+'Placental cells use the FcRn receptor to transport maternal IgG. This provides temporary passive immunity before the baby makes its own antibodies.',
+'Percent means per hundred. Replace 15% by 15/100. Multiply by 200 to get (15 × 200)/100 = 30.',
+'Divide both sides of 3x = 21 by 3. Then x = 21/3 = 7. Check by substituting 3 × 7 = 21.',
+'Find two numbers whose sum is −5 and product is 6. They are −2 and −3. Factor as (x − 2)(x − 3) = 0. Either factor can be zero, so x = 2 or 3.',
+'The six outcomes are equally likely. The even outcomes are 2, 4 and 6. Probability = favourable outcomes ÷ all outcomes = 3/6 = 1/2.',
+'By definition logₐ(x) = b means aᵇ = x. Here a = 10 and b = 2. Thus x = 10² = 100.',
+'The first term is 4. To reach term 10, add the common difference nine times. Thus a₁₀ = 4 + (10 − 1) × 3 = 31.'
+];
+function reasoning(g){return steps[guides.indexOf(g)]}
+
+let lastGuide=null;
+let subject='Physics',mode='Explain',ai=false,vision=false,busy=false,prior='',recent=[],tel=false;
+function btn(text,fn,parent){
+ const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;parent.append(b);return b;
 }
-function start(){
- preferences={subject:$('subject').value,level:$('level').value,goal:$('goal').value,count:Number($('count').value),name:$('learner').value.trim()};
- questions=selectedBank();index=0;score=0;answers=[];answered=false;
- $('messages').replaceChildren();$('setup').style.display='none';$('summary').style.display='none';$('chat').style.display='block';
- const who=preferences.name?' '+preferences.name:'';
- addMessage('Hi'+who+'! I’ll tailor this '+preferences.subject+' session to '+preferences.goal.toLowerCase()+'. We’ll use '+preferences.level.toLowerCase()+' practice and review every answer. Ready? Let’s begin.','bot');
- showQuestion();
+function pick(s){
+ subject=s;$('subject').value=s;
+ Array.from($('subjects').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(subjects[i]===s)));
+ topics();
 }
-function showQuestion(){
- answered=false;current=questions[index];
- if(!current){finish();return}
- $('progress').textContent='Question '+(index+1)+' of '+questions.length;
- const card=document.createElement('section');card.className='question-card';card.id='activeQuestion';
- const meta=document.createElement('div');meta.className='q-meta';meta.innerHTML='<span>'+preferences.subject.toUpperCase()+' · '+current.level.toUpperCase()+'</span><span>'+preferences.goal+'</span>';
- const stem=document.createElement('div');stem.className='q-text';stem.textContent=current.q;
- const opts=document.createElement('div');opts.className='options';
- current.o.forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.className='option';const letter=document.createElement('span');letter.className='letter';letter.textContent=String.fromCharCode(65+i);const t=document.createElement('span');t.textContent=label;b.append(letter,t);b.addEventListener('click',()=>choose(i,opts,fb,next));opts.appendChild(b)});
- const fb=document.createElement('div');fb.className='feedback';fb.id='feedback';
- const actions=document.createElement('div');actions.className='q-actions';
- const hint=document.createElement('button');hint.type='button';hint.className='secondary';hint.textContent='Show hint';hint.addEventListener('click',()=>{fb.textContent='Hint: identify the key concept or relationship in the question, then eliminate options that do not fit. Try an answer to see the full explanation.';fb.classList.add('show')});
- const next=document.createElement('button');next.type='button';next.className='primary';next.textContent=index===questions.length-1?'Finish quiz':'Next question →';next.disabled=true;next.addEventListener('click',()=>{addMessage('Let’s continue.','user');index++;showQuestion()});
- actions.append(hint,next);card.append(meta,stem,opts,fb,actions);$('messages').appendChild(card);card.scrollIntoView({block:'nearest',behavior:'smooth'});
+function topics(){
+ $('topics').replaceChildren();
+ guides.filter(g=>g.subject===subject).forEach(g=>btn(tel?g.te:g.name,()=>teach(g),$('topics')));
 }
-function choose(i,opts,fb,next){
- if(answered)return;answered=true;const ok=i===current.a;if(ok)score++;
- answers.push({q:current.q,ok,selected:current.o[i],correct:current.o[current.a]});
- [...opts.children].forEach((b,j)=>{b.disabled=true;if(j===current.a)b.classList.add('correct');else if(j===i)b.classList.add('wrong')});
- fb.textContent=(ok?'That’s right. ':'Not quite. The best answer is '+current.o[current.a]+'. ')+current.e;fb.classList.add('show');next.disabled=false;
- addMessage((ok?'I got it right: ':'My answer was ')+current.o[i]+'.','user');
- addMessage(ok?'Nice work! Let’s build on that.':'Good effort—reviewing mistakes is part of learning. '+current.e,'bot');
+function reveal(){ $('topics').hidden=false;topics();$('topics').scrollIntoView({block:'nearest'}); }
+function renderHistory(){
+ $('recents').hidden=!recent.length;$('history').replaceChildren();
+ recent.forEach(r=>btn(r.q,()=>{pick(r.s);display(r.q,r.a,r.g,false)},$('history')));
 }
-function finish(){
- $('progress').textContent='Complete';$('chat').style.display='none';$('summary').style.display='block';
- const pct=Math.round(score/Math.max(1,questions.length)*100);$('score').textContent=pct+'%';
- $('summaryTitle').textContent=pct>=80?'Excellent progress!':pct>=50?'Good effort—keep building!':'A useful first attempt!';
- const weak=answers.filter(a=>!a.ok).map(a=>a.q);
- $('review').textContent='You answered '+score+' of '+questions.length+' correctly in '+preferences.subject+'. Focus: '+preferences.goal+'. '+(weak.length?'Revisit these concepts: '+weak.join(' • ')+'.':'All answers were correct in this round—try a harder level next.');
- $('summary').scrollIntoView({behavior:'smooth',block:'start'});
+function display(q,a,g,save=true){
+ lastGuide=g||null;
+ const wrap=document.createElement('article');wrap.className='turn';
+ const p=document.createElement('p');p.textContent=q;p.className='prompt';
+ const answer=document.createElement('div');answer.className='reply';answer.textContent=a;
+ const actions=document.createElement('div');actions.className='actions';
+ wrap.append(p,answer,actions);$('log').append(wrap);
+ if(g){
+  btn('Show steps',()=>display(g.name,reasoning(g),g,false),actions);
+  btn(tel?'సరళంగా':'Simpler',()=>display(g.name,tel?g.translation:g.item.e.split('. ')[0]+(g.item.e.includes('. ')?'.':''),g,false),actions);
+  btn(tel?'ఉదాహరణ (EN)':'Example',()=>display(g.name,g.example,g,false),actions);
+  btn(tel?'ప్రశ్న (EN)':'Quick check',()=>begin([g.item]),actions);
+ }else if(ai&&!tel){
+  for(const follow of ['Explain more simply','Give an example'])btn(follow,()=>{$('query').value=follow;ask()},actions);
+ }
+ if(save){recent.unshift({q,a,g,s:subject});recent=recent.slice(0,8);renderHistory()}
+ prior=(q+'\n'+a).slice(0,2000);
+ $('log').scrollTop=$('log').scrollHeight;$('log').scrollIntoView({block:'nearest'});
 }
-function send(){
- const raw=$('ask').value.trim();if(!raw)return;
- addMessage(raw,'user');$('ask').value='';
- let reply;
- const low=raw.toLowerCase();
- if(/hint|clue/.test(low)) reply='Hint: break the question into its key concept and the condition it gives. Eliminate choices that contradict that concept, then choose the best remaining answer.';
- else if(/score|how am i|performance|result/.test(low)) reply='Your current score is '+score+' correct out of '+answers.length+' answered. '+(answers.some(a=>!a.ok)?'Use the explanations after each answer to identify what to revise.':'Keep going and see if you can maintain your accuracy.');
- else if(/explain|why|teach|help/.test(low)&&current) reply='For this question: '+current.e;
- else if(/harder|difficult/.test(low)) reply='Choose Hard or Mixed in the preferences and start another round to increase the challenge.';
- else if(/easier|easy/.test(low)) reply='Choose Easy in the preferences and start a new round to build confidence step by step.';
- else reply='I can help with hints, explain the current answer, or review your score in this sample coach. For an open-ended AI conversation, SkillUp needs a secure AI backend; this page does not send your message to an external service.';
- addMessage(reply,'bot');
+function teach(g,q){
+ if(busy)return;
+ pick(g.subject);$('notice').textContent='';$('topics').hidden=true;
+ display(q||(tel?g.te:g.name),tel?g.translation:g.item.e,g);
 }
-$('start').addEventListener('click',start);$('send').addEventListener('click',send);$('ask').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
-$('retry').addEventListener('click',()=>{ $('summary').style.display='none';$('setup').style.display='block';$('chat').style.display='none';$('setup').scrollIntoView({behavior:'smooth'});});
-$('change').addEventListener('click',()=>{$('summary').style.display='none';$('setup').style.display='block';$('chat').style.display='none';$('setup').scrollIntoView({behavior:'smooth'});});
+function findTopic(raw){
+ const s=raw.toLowerCase().trim();
+ return guides.find(g=>[g.name,g.te].some(n=>n.toLowerCase()===s))||guides.find(g=>g.keys.split('|').some(k=>/^[a-z0-9 ]+$/.test(k)?new RegExp('\\b'+k+'\\b').test(s):s.includes(k)));
+}
+function solve(q){
+ let m=q.trim().match(/^(-?\d+(?:\.\d+)?)\s*%\s*(?:of\s*)?(-?\d+(?:\.\d+)?)\s*\??$/i);
+ if(m)return m[1]+'% × '+m[2]+' = '+m[1]+' ÷ 100 × '+m[2]+' = '+Number((m[1]*m[2]/100).toPrecision(10));
+ m=q.trim().match(/^(?:solve\s*:?\s*)?(-?\d+(?:\.\d+)?)\s*x\s*=\s*(-?\d+(?:\.\d+)?)\s*\??$/i);
+ if(m&&Number(m[1]))return 'x = '+m[2]+' ÷ '+m[1]+' = '+Number((m[2]/m[1]).toPrecision(10));
+}
+const options=image=>({expectedInputs:[{type:'text',languages:['en']},...(image?[{type:'image'}]:[])],expectedOutputs:[{type:'text',languages:['en']}]});
+function state(){
+ $('mode').textContent=tel?'తెలుగు పాఠాలు · కింది అంశాలను ఎంచుకోండి':ai?'On-device AI · Check answers against your textbook':'Guided mode · 30 topics and worked examples';
+ $('photo').hidden=!vision||tel;
+}
+async function checkAI(){
+ try{ai=await window.LanguageModel.availability(options(false))==='available';if(ai)vision=await window.LanguageModel.availability(options(true))==='available'}catch{}
+ state();
+}
+function discard(){$('file').value='';$('remove').hidden=true}
+$('photo').onclick=()=>$('file').click();
+$('file').onchange=()=>{
+ const f=$('file').files[0];if(!f)return;
+ if(f.size>5000000||!['image/jpeg','image/png','image/webp'].includes(f.type)){discard();$('notice').textContent='Choose a JPEG, PNG or WebP under 5 MB.';return}
+ $('remove').hidden=false;$('notice').textContent='Photo attached for on-device analysis.';
+};
+$('remove').onclick=()=>{discard();$('notice').textContent=''};
+async function ask(){
+ if(busy)return;
+ const f=$('file').files[0],q=$('query').value.trim()||(f?'Explain this photo':'');
+ if(!q){reveal();return}
+ if(!f&&lastGuide&&/^(derive|show steps|why|explain the answer|how did)/i.test(q)&&!findTopic(q)){display(q,reasoning(lastGuide),lastGuide);$('query').value='';return}
+ const calc=solve(q);
+ if(!f&&calc){pick('Mathematics');display(q,calc,null);$('query').value='';$('notice').textContent='';return}
+ const match=findTopic(q);
+ if(!tel&&ai){
+  busy=true;$('notice').textContent='Thinking on this device…';
+  const controls=[...document.querySelectorAll('#home button,#home select,#home textarea')];controls.forEach(b=>b.disabled=true);
+  let model;
+  try{
+   model=await window.LanguageModel.create({...options(!!f),initialPrompts:[{role:'system',content:'Teach school science and maths. Give a concise, accurate explanation in plain English. Show formula, substitution and units for calculations. Ask for missing information. Do not invent student results. Use plain text, not Markdown.'}]});
+   const prompt='Subject: '+subject+'. Task: '+mode+'. Previous turn: '+prior+'\nQuestion: '+q;
+   const a=await model.prompt(f?[{role:'user',content:[{type:'text',value:prompt},{type:'image',value:f}]}]:prompt);
+   if(!a.trim())throw Error('Empty response');
+   display(q,a);$('notice').textContent='';$('query').value='';discard();return;
+  }catch{$('notice').textContent='On-device AI could not answer. Try a guided topic.';if(f)return}
+  finally{busy=false;controls.forEach(b=>b.disabled=false);model?.destroy?.()}
+ }
+ if(match){teach(match,q);$('query').value='';$('notice').textContent=tel?'సంబంధిత పాఠం':'Related guide · '+match.name}
+ else{$('notice').textContent=tel?'ఈ ప్రశ్నకు సరిపోలే పాఠం లేదు. ఒక అంశాన్ని ఎంచుకోండి.':'No matching guide. Choose a topic or try “3x = 21” or “15% of 200”.';reveal()}
+}
+$('questionBox').onsubmit=e=>{e.preventDefault();ask()};
+$('query').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask()}};
+$('browse').onclick=()=>{$('topics').hidden?reveal():$('topics').hidden=true};
+$('clear').onclick=()=>{recent=[];prior='';lastGuide=null;$('log').replaceChildren();renderHistory()};
+subjects.forEach(s=>{$('subject').add(new Option(s,s));btn(s,()=>{pick(s);reveal()},$('subjects'))});
+pick(subject);
+$('lang').onchange=()=>{
+ tel=$('lang').value==='te';discard();state();topics();$('notice').textContent='';
+ $('helpTitle').textContent=tel?'నేను ఎలా సహాయపడగలను?':'How can I help?';
+ $('subjectTitle').textContent=tel?'విషయాన్ని ఎంచుకోండి':'Choose your subject';
+ $('query').placeholder=tel?'మీ ప్రశ్న అడగండి':'What would you like to understand?';
+ $('browse').textContent=tel?'అంశాలు':'Topics';
+ $('send').firstChild.textContent=tel?'అడగండి ':'Ask ';
+ const labels=tel?['వివరణ','సమస్య సాధన','సందేహాలు','పరీక్ష (EN)','తప్పులు (EN)','పునశ్చరణ']:['Explain a concept','Solve a problem','Clear a doubt','Test my understanding','Analyse mistakes','Help me revise'];
+ document.querySelectorAll('.tile').forEach((b,i)=>b.lastChild.textContent=labels[i]);
+ if(tel)reveal();
+};
+for(const [id,action] of [[0,'Explain'],[1,'Solve'],[2,'Clarify'],[5,'Revise']]){
+ $('action'+id).onclick=()=>{
+ mode=action;
+ if(id===1&&!ai)pick('Mathematics');
+ $('notice').textContent=tel?['అంశాన్ని ఎంచుకోండి','3x = 21 లేదా 15% of 200','మీ ప్రశ్న అడగండి','','','పునశ్చరణకు అంశాన్ని ఎంచుకోండి'][id]:['Choose a topic for an explanation.','Try 3x = 21 or 15% of 200.','Ask your question or choose a topic.','','','Choose a topic, then use Quick check.'][id];
+ if(id!==1)reveal();else $('topics').hidden=true;
+ $('query').focus();
+ };
+}
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(Speech){
+ $('mic').hidden=false;
+ $('mic').onclick=()=>{
+  if(!confirm('Your browser may send audio to its speech service. Continue with voice input?'))return;
+  try{const rec=new Speech();rec.lang=tel?'te-IN':'en-IN';
+  rec.onresult=e=>{$('query').value=e.results[0][0].transcript.slice(0,1200);$('notice').textContent='Review the text before sending.'};
+  rec.onerror=()=>{$('notice').textContent='Voice input unavailable. Type your question.'};
+  rec.onend=()=>{if($('notice').textContent==='Listening…')$('notice').textContent=''};
+  rec.start();$('notice').textContent='Listening…'}catch{$('notice').textContent='Voice input unavailable.'}
+ };
+}
+checkAI();
+
+let round=[],pos=0,results=[],locked=false;
+function stage(id){
+ $('practice').hidden=id==='home';$('home').hidden=id!=='home';
+ for(const el of ['setup','round','result'])$(el).hidden=el!==id;
+ window.scrollTo(0,0);
+}
+function counts(){
+ $('count').replaceChildren();
+ for(const n of $('level').value==='Mixed'?[5,6,2,1]:[2,1])$('count').add(new Option(n,n));
+}
+function setup(){stage('setup');$('subject').value=subject;counts();$('quizTitle').focus()}
+$('action3').onclick=setup;$('retry').onclick=setup;$('level').onchange=counts;
+$('back').onclick=()=>{stage('home');$('query').focus()};
+$('start').onclick=()=>{
+ pick($('subject').value);
+ const pool=BANK[subject].filter(q=>$('level').value==='Mixed'||q.level===$('level').value);
+ for(let i=pool.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ begin(pool.slice(0,Number($('count').value)));
+};
+function begin(items){round=items;pos=0;results=[];show()}
+function activeGuide(){return guides.find(g=>g.item===round[pos])}
+function show(){
+ stage('round');locked=false;
+ const q=round[pos],g=activeGuide();pick(g.subject);
+ $('counter').textContent=g.subject+' · '+q.level+' · '+(pos+1)+' of '+round.length;
+ $('stem').textContent=q.q;$('stem').focus();$('options').replaceChildren();
+ $('feedback').textContent='';$('detail').textContent='';$('follow').value='';
+ $('next').disabled=true;$('hint').hidden=false;$('derive').hidden=true;
+ $('next').textContent=pos===round.length-1?'See results':'Next question →';
+ q.o.forEach((label,i)=>btn(String.fromCharCode(65+i)+'. '+label,()=>{
+  if(locked)return;locked=true;results.push({q,i});
+  Array.from($('options').children).forEach((b,j)=>{
+   b.disabled=true;
+   if(j===q.a){b.classList.add('yes');b.textContent+=' ✓'}
+   else if(j===i){b.classList.add('no');b.textContent+=' ✕'}
+  });
+  $('hint').hidden=true;$('next').disabled=false;$('derive').hidden=false;
+  $('feedback').textContent=(i===q.a?'Correct. ':'Your answer: '+label+'\nCorrect answer: '+q.o[q.a]+'\n')+q.e;
+  $('detail').textContent='';$('feedback').scrollIntoView({block:'nearest'});
+ },$('options')));
+}
+function hint(){
+ const g=activeGuide();
+ $('detail').textContent=g===guides[5]?'Write the range in terms of sin(2θ). When does sine reach its maximum?':[
+'Write the SI units of mass and acceleration.','Does the quantity need a direction?','Use the change in speed per second.','Count the paths available to charge.','Find current first using Ohm’s law.','Use the double-angle identity.',
+'Recall the Latin name natrium.','Compare the value with neutral water.','Divide mass by molar mass.','Distinguish sharing from transfer.','Use PV = constant.','All oxidation numbers must sum to the ionic charge.',
+'Look for the organelle containing chlorophyll.','Which tissue carries water rather than sugars?','Trace the two male gametes separately.','Which hormone responds to drought?','Identify where the first four-carbon product forms.','Look at the stage after homologous pairing.',
+'Which cell contains haemoglobin?','Follow the route from the left atrium.','Identify the carbohydrate-digesting enzyme.','Think of the filtration and reabsorption unit.','What event releases a mature egg?','Which antibody is carried by the placental Fc receptor?',
+'Convert the percentage into a fraction over 100.','Divide both sides by the coefficient of x.','Find two factors with product 6 and sum −5.','Count the even outcomes among six possibilities.','Rewrite the logarithm in exponential form.','Count how many differences occur before term ten.'
+ ][guides.indexOf(g)];
+}
+$('hint').onclick=hint;
+function derive(){
+ if(!locked){$('detail').textContent='Choose an answer first to see the full solution.';return}
+ $('detail').textContent=reasoning(activeGuide());$('detail').scrollIntoView({block:'nearest'});
+}
+$('derive').onclick=derive;
+$('followForm').onsubmit=e=>{
+ e.preventDefault();const q=$('follow').value.trim();if(!q)return;
+ $('follow').value='';
+ if(/score|performance/i.test(q))$('detail').textContent=results.filter(r=>r.i===r.q.a).length+' correct out of '+results.length+' answered.';
+ else if(/hint|clue/i.test(q))hint();
+ else if(/example/i.test(q))$('detail').textContent=activeGuide().example;
+ else if(/derive|derivation|step|explain|why|how|solution|answer|proof|work out|reason|solve|వివరించు/i.test(q))derive();
+ else $('detail').textContent='For this question, ask for a hint, example, score or step-by-step solution.';
+};
+$('next').onclick=()=>{
+ if(!locked)return;locked=false;
+ if(++pos<round.length){show();return}
+ stage('result');const correct=results.filter(r=>r.i===r.q.a).length;
+ $('score').textContent=correct+' / '+results.length+' correct · '+Math.round(100*correct/results.length)+'%';
+ $('score').focus();$('review').replaceChildren();
+ results.forEach(({q,i})=>{
+  const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('p');
+  s.textContent=(i===q.a?'✓ ':'✕ ')+q.q;p.textContent='Your answer: '+q.o[i]+'\nCorrect answer: '+q.o[q.a]+'\n'+reasoning(guides.find(g=>g.item===q));
+  d.append(s,p);$('review').append(d);
+ });
+};
 })();
 </script>
-
 <script src="/skillup-eye-shield.js?v=20261013-eye-shield-v1"></script>
+<script src="/assets/skillup-footer-nav.js?v=20261218-tutor" data-skillup-footer-loader="true"></script>
 <script src="/shared-nav.js?v=20261125-central-design-system-v2"></script>
-</body>
-</html>
+</body></html>

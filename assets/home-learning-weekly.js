@@ -42,7 +42,28 @@ function resume(uid){
 }
 const first='Aarav Ananya Aditya Saanvi Arjun Diya Rohan Kavya Ishita Sai Vihaan Meera Dev Nisha Kiran Priya Rahul Sneha Neha Varun Aditi Riya Aman Isha Nikhil'.split(' '),last='Sharma Reddy Patel Gupta Nair Singh Kumar Rao Verma Das Joshi Shah Iyer Menon Mehta Sinha Yadav Jain Bhat Roy Bose Mishra Pandey Pillai Kulkarni Chatterjee Ghosh Sahu Naidu Prasad Bansal Kapoor Sethi Malhotra Saxena Tiwari Dubey Choudhary Hegde Shetty'.split(' ');
 function period(){const d=new Date(Date.now()+19800000);d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7-7);return Array.from({length:7},(_,i)=>new Date(+d+i*86400000).toISOString().slice(0,10))}
-function pool(days,exam){let seed=Number(days[0].replace(/-/g,''))+(exam==='JEE'?91:0);const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};return first.flatMap(f=>last.map(l=>{const ability=rand();return {name:f+' '+l,score:days.reduce(a=>a+Math.min(240,Math.round(40+ability*185+rand()*30)),0)}})).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name))}
+// Synthetic benchmark, not a model fitted to actual students. Stable names/ability;
+// weekly scores derive from individual attendance, question attempts and outcomes.
+function seededRandom(key){let seed=2166136261;for(const ch of key){seed=Math.imul(seed^ch.charCodeAt(0),16777619)>>>0}return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+function pool(days,exam){
+ const difficulty=days.map(day=>(seededRandom('paper:'+exam+':'+day)()-.5)*.08);
+ return first.flatMap(f=>last.map(l=>{
+  const name=f+' '+l,profile=seededRandom('profile:v3:'+exam+':'+name),rand=seededRandom('week:v3:'+exam+':'+days[0]+':'+name);
+  const elite=profile()<.08,ability=elite ? .84+profile()*.105:.29+((profile()+profile()+profile())/3)*.53;
+  const attendance=clamp(.47+ability*.48+(profile()-.5)*.28,.35,.99);
+  const attempts=clamp(.64+ability*.35+(profile()-.5)*.12,.5,.99);
+  const results=days.map((day,i)=>{
+   if(rand()>attendance)return null;
+   const accuracy=clamp(ability+(exam==='JEE'?-.045:0)+difficulty[i]+(rand()-.5)*.12,.2,.97);
+   const attemptRate=clamp(attempts+(rand()-.5)*.12,.4,.995);
+   let correct=0,incorrect=0;
+   for(let q=0;q<60;q++){if(rand()>attemptRate)continue;if(rand()<accuracy)correct++;else incorrect++}
+   return {correct,incorrect,skipped:60-correct-incorrect,score:4*correct-incorrect};
+  });
+  return {name,results,tests:results.filter(Boolean).length,score:results.reduce((sum,r)=>sum+(r?.score||0),0)};
+ })).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name)).map((entry,i,all)=>({...entry,rank: i===0||entry.score!==all[i-1].score?i+1:0})).map((entry,i,all)=>{if(entry.rank)return entry;let j=i-1;while(j>=0&&!all[j].rank)j--;return {...entry,rank:all[j].rank}});
+}
 
 function dayLabel(day){return new Date(day+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}
 let generation=0,exam='NEET';
@@ -50,7 +71,7 @@ function render(rows,uid,state='ready'){
  weekly.replaceChildren();const days=period();
  const header=el('div','',weekly,'hl-week-header');el('small',dayLabel(days[0])+' – '+dayLabel(days[6])+' '+days[6].slice(0,4),header);
  const select=el('select','',header,'hl-exam');select.setAttribute('aria-label','Weekly challenge exam');for(const e of ['NEET','JEE'])el('option',e,select).value=e;select.value=exam;
- el('small','Simulated leaderboard · 1,000 fictional students',weekly,'hl-muted');
+ el('small','Practice benchmark · 1,000 simulated students · Max 1,680 marks',weekly,'hl-muted');
  const body=el('div','',weekly);
  function draw(){
   exam=select.value;body.replaceChildren();const p=pool(days,exam),daily=new Map();
@@ -60,14 +81,14 @@ function render(rows,uid,state='ready'){
     const rank=1+p.filter(x=>x.score>score).length,qualified=score>=cutoff;
     const stats=el('div','',body,'hl-stats');
     for(const [label,value] of [['Your score',score+' / 1680'],['Tests',daily.size+' / 7'],['Benchmark rank',qualified?'#'+rank.toLocaleString('en-IN'):'Not qualified']]){const box=el('div','',stats,'hl-stat');el('small',label,box);el('strong',value,box)}
-    el('small',qualified?'Compared with 1,000 fictional students.':'Weekly qualification target: '+cutoff+' marks.',body,'hl-muted');
+    el('small',qualified?'Compared with 1,000 simulated students.':'Weekly qualification target: '+cutoff+' marks.',body,'hl-muted');
   }else el('p',state==='loading'?'Loading your weekly results…':state==='error'?'Unable to load your saved results.':uid?'No eligible saved tests last week.':'Sign in to see your weekly results.',body,'hl-muted');
-  el('h3','Last week’s top 3',body);
+  el('h3','Last week’s benchmark top 3',body);
   const leaders=el('div','',body,'hl-leaders');
-  p.slice(0,3).forEach((x,i)=>{const row=el('div','',leaders,'hl-leader');el('span',String(i+1),row,'hl-medal rank-'+(i+1));el('span',x.name,row,'hl-name');el('strong',String(x.score),row)});
-  const details=el('details','',body,'hl-details');el('summary','View weekly Top 100',details);
-  const table=el('table','',details,'hl-table');table.setAttribute('aria-label','Top 100 fictional weekly benchmark students');const tr=el('tr','',el('thead','',table));for(const s of ['Rank','Student','Marks'])el('th',s,tr).scope='col';const tbody=el('tbody','',table);
-  p.slice(0,100).forEach((x,i)=>{const row=el('tr','',tbody);el('td',String(i+1),row);el('td',x.name,row);el('td',String(x.score),row)});
+  p.slice(0,3).forEach((x,i)=>{const row=el('div','',leaders,'hl-leader');el('span',String(x.rank),row,'hl-medal rank-'+(i+1));const person=el('span','',row,'hl-name');el('span',x.name,person);const tests=el('small',x.tests+'/7 tests',person);tests.style.display='block';el('strong',String(x.score),row)});
+  const details=el('details','',body,'hl-details');el('summary','View benchmark Top 100',details);el('small','Illustrative results, not real student scores. Missed tests contribute 0 marks; each test is scored +4 correct, −1 incorrect, 0 skipped.',details,'hl-muted');
+  const table=el('table','',details,'hl-table');table.setAttribute('aria-label','Top 100 fictional weekly benchmark students');const tr=el('tr','',el('thead','',table));for(const s of ['Rank','Student','Tests','Marks']){const th=el('th',s,tr);th.scope='col';if(s==='Tests')th.style.width='44px'}const tbody=el('tbody','',table);
+  p.slice(0,100).forEach((x,i)=>{const row=el('tr','',tbody);el('td',String(x.rank),row);el('td',x.name,row);el('td',x.tests+'/7',row);el('td',String(x.score),row)});
   link(body,'Open Daily Track','daily-progress.html?view=progress','hl-track');
  }
  select.onchange=draw;draw();

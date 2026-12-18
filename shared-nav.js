@@ -1,5 +1,5 @@
 (() => {
-  // Keep the PWA and same-site WebView link support, but do not render a navigation bar.
+  // Keep PWA and same-site WebView support; restore the shared footer on app destinations.
   if (!document.querySelector('link[rel="manifest"]')) {
     const pwaManifest = document.createElement('link');
     pwaManifest.rel = 'manifest';
@@ -36,6 +36,7 @@
 
   // Also remove fixed bottom navigation elements that used a custom class or inline style.
   document.querySelectorAll('nav, [role="navigation"]').forEach(element => {
+    if (element.id === 'skillup-footer-navigation') return;
     const style = window.getComputedStyle(element);
     const rect = element.getBoundingClientRect();
     if (style.position === 'fixed' && (style.bottom === '0px' || style.bottom === '0') && rect.height >= 40) {
@@ -287,6 +288,14 @@
     designSystem.href = '/skillup-design-system.css?v=20261125-v2';
     designSystem.dataset.skillupDesignSystem = 'true';
     document.head.appendChild(designSystem);
+  }
+
+  // Shared primary navigation mounts only on app and subject hubs.
+  if (!document.querySelector('script[data-skillup-footer-loader]')) {
+    const footer = document.createElement('script');
+    footer.src = '/assets/skillup-footer-nav.js?v=20261218-1';
+    footer.dataset.skillupFooterLoader = 'true';
+    document.head.appendChild(footer);
   }
 
   // 548 quiz-related HTML routes verified to load this shared theme.

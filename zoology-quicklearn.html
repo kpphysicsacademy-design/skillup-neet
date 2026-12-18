@@ -47,7 +47,7 @@ h1{margin:4px 0 0;font-size:clamp(21px,4vw,27px);line-height:1.25}
 <div class="controls"><button id="previous" type="button" disabled>← Previous</button><button id="next" type="button">Next →</button></div>
 </section>
 </main>
-<script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="/central-config.js"></script><script src="/central-auth.js"></script><script src="/assets/learn-session-history.js?v=1"></script><script>
 (function(){
 'use strict';
 const params=new URLSearchParams(location.search),topic=(params.get('concept')||'').trim(),conceptId=params.get('conceptId')||'';
@@ -117,7 +117,7 @@ $('next').addEventListener('click',()=>{if(index<bank.length-1){index++;render()
 if(!topic){$('learnCard').innerHTML='<div class="status">Select a Zoology concept from the Zoology path or open Quick Learn from a topic quiz.</div>';return;}
 const file=bankFileForTopic(topic,conceptId),script=document.createElement('script');
 script.src='/question-banks/'+file+'?v=20261126-quicklearn-question-explanation-v1';
-script.onload=()=>{bank=findBank(file,window);if(bank){bank=bank.slice(0,30);render();}else{$('learnCard').innerHTML='<div class="status">The selected topic bank could not be matched. Return to the quiz and try again.</div>'; $('cardLabel').textContent='CONTENT UNAVAILABLE';}};
+script.onload=()=>{bank=findBank(file,window);if(bank){bank=bank.slice(0,30);render();window.SkillUpLearnHistory?.record('Zoology',topic,conceptId);}else{$('learnCard').innerHTML='<div class="status">The selected topic bank could not be matched. Return to the quiz and try again.</div>'; $('cardLabel').textContent='CONTENT UNAVAILABLE';}};
 script.onerror=()=>{$('learnCard').innerHTML='<div class="status">The question bank for this concept is not available yet.</div>'; $('cardLabel').textContent='CONTENT UNAVAILABLE';};
 document.head.appendChild(script);
 })();

@@ -59,7 +59,7 @@ mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
 @media(max-width:520px){.nav{width:100%;padding:6px 9px;gap:6px}.brand{font-size:14px}.pill{font-size:10px;padding:5px 7px}main{width:100%;padding:10px 10px 24px}.hero{padding:13px;border-radius:13px}.hero h1{font-size:21px}.quiz,.finish,.status{padding:14px;border-radius:14px}.question{font-size:19px}.option{min-height:45px;padding:8px 10px;font-size:13px}.topic-actions{gap:7px}.topic-actions a{min-height:39px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
 </style>
-<script>window.MathJax={tex:{inlineMath:[["\\\\(","\\\\)"],["$","$"]],displayMath:[["\\\\[","\\\\]"],["$$","$$"]],packages:{"[+]":["mhchem"]}},loader:{load:["[tex]/mhchem"]},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};</script>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"],["$","$"]],displayMath:[["\\[","\\]"],["$$","$$"]],packages:{"[+]":["mhchem"]}},loader:{load:["[tex]/mhchem"]},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" defer></script>
 </head>
 <body class="chemistry-universal">
@@ -315,22 +315,45 @@ const modeStyle=`<style>
 #sgValue{color:#2359ad}
 #matterObservation{background:#f4f9ff;border-radius:10px;padding:12px;font-variant-numeric:tabular-nums}
 </style>`;
+// Keep readable arithmetic until MathJax has finished converting the expression.
+function percentageMath(panel,live=false){
+ const render=async()=>{
+  const mj=window.MathJax;
+  if(!mj?.startup?.promise)return;
+  try{
+   await mj.startup.promise;
+   for(const node of panel.querySelectorAll('[data-percent-tex]')){
+    if(!node.isConnected)continue;
+    const output=await mj.tex2chtmlPromise(node.dataset.percentTex,{display:false});
+    if(node.isConnected && !output.querySelector('mjx-merror,[data-mjx-error]'))node.replaceChildren(output);
+   }
+  }catch{ /* The original expression remains visible. */ }
+ };
+ if(!live){
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render,{once:true});
+  else render();
+ }
+ else{
+  clearTimeout(percentageMath.timer);
+  percentageMath.timer=setTimeout(render,100);
+ }
+}
 if(key==='volume-percentage'){
  learn.innerHTML=modeStyle+`<h1>Volume Percentage</h1>
  <article><h2>1. Read a v/v label</h2>
  <p>A 20% (v/v) solution contains 20 mL of liquid solute in every 100 mL of final solution.</p>
- <p><strong>Volume % = (solute volume ÷ final solution volume) × 100</strong></p>
+ <p><span class="skillup-equation" data-percent-tex="\\text{Volume }\\%=\\frac{V_{\\text{solute}}}{V_{\\text{solution}}}\\times100"><strong>Volume % = (solute volume ÷ final solution volume) × 100</strong></span></p>
  <svg viewBox="0 0 300 122" role="img" aria-label="Measure 20 mL of solute and add solvent until the solution reaches 100 mL.">
  <path fill="#bfa5ef" d="M25 79H81V95H25Z"/><path fill="#d9cdf6" d="M219 15H275V95H219Z"/>
  <path d="M24 6V96H82V6M218 6V96H276V6M24 79H38M218 15H232" fill="none" stroke="#345d85" stroke-width="2"/>
  <g fill="#19334c" text-anchor="middle" font-size="14"><text x="53" y="115">20 mL</text><text x="150" y="36">Add solvent</text><text x="150" y="55">to the mark</text><text x="150" y="79">→</text><text x="247" y="115">100 mL</text></g></svg></article>
  <article><h2>2. Use the final reading</h2>
  <p>Measure 25 mL of ethanol and add water to make 250 mL of solution. The volume percentage is</p>
- <p><strong>(25 ÷ 250) × 100 = 10% (v/v)</strong>.</p>
+ <p><span class="skillup-equation" data-percent-tex="\\frac{25}{250}\\times100=10\\%\\;(\\text{v/v})"><strong>(25 ÷ 250) × 100 = 10% (v/v)</strong>.</span></p>
  <p>Liquid volumes can change on mixing. Use the measured final volume at the same temperature as the solute reading.</p></article>
  <article><h2>3. Find the solute volume</h2>
  <p>For 500 mL of an 8% (v/v) solution, how much liquid solute do you need?</p>
- <p><strong>Solute volume = (8 ÷ 100) × 500 = 40 mL</strong></p>
+ <p><span class="skillup-equation" data-percent-tex="V_{\\text{solute}}=\\frac{8}{100}\\times500=40\\,\\text{mL}"><strong>Solute volume = (8 ÷ 100) × 500 = 40 mL</strong></span></p>
  <p>If you dilute the same sample to 1000 mL, its concentration falls to 4% (v/v).</p></article>`;
  sim.innerHTML=`<h2>Volume percentage simulator</h2><p>Keep the solute at 40 mL. Increase the final solution volume from 500 mL to 1000 mL.</p>
  <label>Measured solute · <output id="vpAmount" for="vpSolute"></output><input id="vpSolute" type="range" min="0" max="100" step="1" value="40" style="display:block;width:100%;height:44px;margin:0;accent-color:#7044a9"></label>
@@ -349,11 +372,12 @@ if(key==='volume-percentage'){
   get('vpLiquid').setAttribute('y',154-total*.14);
   get('vpLiquid').setAttribute('height',total*.14);
   get('vpReading').textContent=pct+'%';
-  get('matterObservation').innerHTML='('+v+' mL ÷ '+total+' mL) × 100<br><strong>'+pct+'% (v/v)</strong><br>'+ (v===0?'Only solvent is present.':v===total?'The sample is pure solute.':'Use the final volume after mixing.');
+  get('matterObservation').innerHTML='<span class="skillup-equation" data-percent-tex="\\frac{'+v+'\\,\\text{mL}}{'+total+'\\,\\text{mL}}\\times100">('+v+' mL ÷ '+total+' mL) × 100</span><br><strong>'+pct+'% (v/v)</strong><br>'+ (v===0?'Only solvent is present.':v===total?'The sample is pure solute.':'Use the final volume after mixing.');
+  percentageMath(get('matterObservation'),true);
  }
  solute.oninput=solution.oninput=showVolume;
  get('matterReset').onclick=()=>{solute.value='40';solution.value='500';showVolume()};
- showVolume();return;
+ percentageMath(learn);showVolume();return;
 }
 if(key==='mass-percentage'){
  learn.innerHTML=modeStyle+`<h1>Mass Percentage</h1>
@@ -363,14 +387,14 @@ if(key==='mass-percentage'){
  <g fill="#a9d7ff"><rect x="3" y="5" width="54" height="30" rx="5" fill="#ffcf83"/><rect x="63" y="5" width="54" height="30" rx="5"/><rect x="123" y="5" width="54" height="30" rx="5"/><rect x="183" y="5" width="54" height="30" rx="5"/><rect x="243" y="5" width="54" height="30" rx="5"/></g>
  <path d="M3 39v5h54v-5M63 39v5h234v-5" stroke="#53687b" fill="none"/>
  <g text-anchor="middle" font-size="14" fill="#17385b"><text x="30" y="61">Sugar</text><text x="30" y="78">20 g</text><text x="180" y="61">Water</text><text x="180" y="78">80 g</text></g></svg>
- <p><strong>Mass % = (mass of solute ÷ mass of solution) × 100</strong></p></article>
+ <p><span class="skillup-equation" data-percent-tex="\\text{Mass }\\%=\\frac{m_{\\text{solute}}}{m_{\\text{solution}}}\\times100"><strong>Mass % = (mass of solute ÷ mass of solution) × 100</strong></span></p></article>
  <article><h2>2. Find the total first</h2>
  <p>Dissolve 15 g of sugar in 60 g of water. The denominator includes both ingredients.</p>
- <p>Solution mass = 15 + 60 = 75 g<br><strong>Sugar by mass = (15 ÷ 75) × 100 = 20%</strong></p>
+ <p>Solution mass = 15 + 60 = 75 g<br><span class="skillup-equation" data-percent-tex="\\frac{15}{75}\\times100=20\\%"><strong>Sugar by mass = (15 ÷ 75) × 100 = 20%</strong></span></p>
  <p>Dividing by 60 g gives the ratio of sugar to water, which answers a different question.</p></article>
  <article><h2>3. Work backwards from a target</h2>
  <p>How much sugar and water make 250 g of a 12% solution?</p>
- <p>Sugar = (12 ÷ 100) × 250 = <strong>30 g</strong><br>Water = 250 − 30 = <strong>220 g</strong></p>
+ <p><span class="skillup-equation" data-percent-tex="m_{\\text{sugar}}=\\frac{12}{100}\\times250=30\\,\\text{g}">Sugar = (12 ÷ 100) × 250 = <strong>30 g</strong></span><br><span class="skillup-equation" data-percent-tex="m_{\\text{water}}=250-30=220\\,\\text{g}">Water = 250 − 30 = <strong>220 g</strong></span></p>
  <p>Add another 250 g of water. The same 30 g of sugar is now in 500 g of solution, so the percentage falls to 6%.</p></article>`;
  sim.innerHTML=`<h2>Mass percentage simulator</h2>
  <p>Make a sugar solution, then add water. Try doubling the total mass while keeping the sugar mass fixed.</p>
@@ -395,11 +419,12 @@ if(key==='mass-percentage'){
   get('mpEndBar').setAttribute('width',3*finalPct);
   get('mpBefore').textContent='Before · '+p+'% sugar';
   get('mpAfter').textContent='After · '+finalPct.toFixed(2)+'% sugar';
-  get('matterObservation').innerHTML='Start with '+sugar.toFixed(1)+' g sugar and '+(initial-sugar).toFixed(1)+' g water.<br>Final mass = '+initial+' + '+extra+' = '+finalMass+' g<br>('+sugar.toFixed(1)+' ÷ '+finalMass+') × 100<br><strong>'+finalPct.toFixed(2)+'% sugar by mass</strong>';
+  get('matterObservation').innerHTML='Start with '+sugar.toFixed(1)+' g sugar and '+(initial-sugar).toFixed(1)+' g water.<br>Final mass = '+initial+' + '+extra+' = '+finalMass+' g<br><span class="skillup-equation" data-percent-tex="\\frac{'+sugar.toFixed(1)+'\\,\\text{g}}{'+finalMass+'\\,\\text{g}}\\times100">('+sugar.toFixed(1)+' ÷ '+finalMass+') × 100</span><br><strong>'+finalPct.toFixed(2)+'% sugar by mass</strong>';
+  percentageMath(get('matterObservation'),true);
  }
  total.oninput=pct.oninput=add.oninput=showMass;
  get('matterReset').onclick=()=>{total.value='250';pct.value='12';add.value='0';showMass()};
- showMass();return;
+ percentageMath(learn);showMass();return;
 }
 if(key==='mole-fraction'){
  learn.innerHTML=modeStyle+`<h1>Mole Fraction</h1>

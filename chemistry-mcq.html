@@ -276,19 +276,50 @@ const learn=document.createElement('section');learn.id='matterLearn';learn.hidde
 learn.innerHTML='<h1>Matter and Its Nature</h1><article><h2>1. What is matter?</h2><p>Matter is anything that has mass and occupies space. Water, air and a stone are examples.</p><p>Light and sound are not matter.</p></article><article><h2>2. States of matter</h2>'+diagram+'<p><b>Solid:</b> fixed shape and volume.<br><b>Liquid:</b> fixed volume, variable shape.<br><b>Gas:</b> neither fixed shape nor fixed volume.</p></article><article><h2>3. Particle behaviour</h2><p>Particles are always moving. Heating generally increases their motion. Melting changes solid to liquid; vaporisation changes liquid to gas.</p><p>Density = mass / volume.</p></article>';main.append(learn);
 const sim=document.createElement('section');sim.id='matterSim';sim.hidden=true;sim.innerHTML='<h2>Particle motion simulator</h2><canvas id="matterCanvas" width="600" height="320" role="img" aria-label="Animated particle arrangement" style="background:#f7f9fc;border:1px solid #ccc;border-radius:10px"></canvas><div id="matterStates"><button data-state="0">Solid</button><button data-state="1">Liquid</button><button data-state="2">Gas</button></div><label for="matterSpeed">Relative particle motion</label><input id="matterSpeed" type="range" min="1" max="10" value="4"><p id="matterObservation" aria-live="polite"></p><button id="matterReset">Reset</button><p>Qualitative model: motion control does not represent a calibrated temperature.</p>';main.append(sim);const curriculum=['Matter and Its Nature','Atom Molecule Element Compound','Dalton Atomic Theory','Laws of Chemical Combination','Law of Conservation of Mass','Law of Definite Proportions','Atomic Mass','Molecular Mass','Mole Concept','Avogadro Constant','Molar Mass','Percentage Composition','Empirical Formula','Molecular Formula','Chemical Equations','Balancing Chemical Equations','Stoichiometry','Stoichiometric Calculations','Limiting Reagent','Excess Reagent','Percentage Yield','Electromagnetic Radiation','Wavelength Frequency and Velocity','Planck Quantum Theory','Photon Energy','Photoelectric Effect','Hydrogen Spectrum','Bohr Postulates','Bohr Radius','Bohr Energy Levels','Limitations of Bohr Model','Dual Nature of Matter','de Broglie Wavelength','Heisenberg Uncertainty Principle','Quantum Mechanical Model','Atomic Orbitals','Radial Probability Concept','Quantum Numbers','Principal Quantum Number','Azimuthal Quantum Number','Magnetic Quantum Number','Spin Quantum Number','s p d orbital shapes','Electron Spin','Aufbau Principle','Pauli Exclusion Principle','Hund Rule','Electronic Configuration','Half Filled Stability','Fully Filled Stability','Kossel Lewis Approach','Ionic Bond Formation','Factors Affecting Ionic Bond Formation','Lattice Enthalpy','Covalent Bond','Electronegativity','Fajan Rule','Dipole Moment','VSEPR Theory','Shapes of Simple Molecules','Valence Bond Theory','Hybridisation','sp Hybridisation','sp2 Hybridisation','sp3 Hybridisation','sp3d hybridisation','sp3d2 hybridisation','Resonance','Sigma and Pi Bonds','Molecular Orbital Theory','LCAO','Bonding and Antibonding Orbitals','Homonuclear Diatomic MO Configurations','Bond Order','Bond Length','Bond Energy','Metallic Bonding','Hydrogen Bonding','Applications of Hydrogen Bonding','System and Surroundings','Extensive and Intensive Properties','State Functions','Entropy','Types of Thermodynamic Processes','Isothermal Process','Adiabatic Process','Reversible Process','Irreversible Process','Work','Heat','Internal Energy','First Law of Thermodynamics','Enthalpy','Heat Capacity','Molar Heat Capacity','Hess law','Bond Dissociation Enthalpy','Combustion Enthalpy','Formation Enthalpy','Atomization Enthalpy','Sublimation Enthalpy','Phase Transition Enthalpy','Hydration Enthalpy','Ionization Enthalpy','Solution Enthalpy','Second Law','Entropy Change of Universe','Gibbs Energy','Spontaneity','Standard Gibbs Energy','Gibbs Energy and Equilibrium Constant'];const next=curriculum[curriculum.findIndex(x=>norm(x)===key)+1];if(next){const link=document.createElement('a');link.id='chemNextConcept';const u=new URL(location.href);u.searchParams.set('concept',next);u.searchParams.set('micro',norm(next));u.searchParams.set('mode','practice');link.href=u.href;link.textContent='Next concept: '+next+' →';link.style.cssText='display:flex;align-items:center;justify-content:center;min-height:48px;margin:16px 0;padding:8px 12px;border:1px solid #287b40;border-radius:12px;background:#e8f7e4;color:#205c32;font-weight:700;text-decoration:none;text-align:center';main.append(link);}
 if(key==='standard-gibbs-energy'){
-learn.innerHTML=`<h1>Standard Gibbs Energy</h1>
+// Keep the shared icons and mode history, with copyable links for each view.
+nav.querySelectorAll('button[data-mode]').forEach(button=>{
+ const mode=button.dataset.mode,url=new URL(location.href);
+ url.searchParams.set('mode',mode==='sim'?'simulator':mode);
+ const a=document.createElement('a');
+ a.href=url.href;a.dataset.mode=mode;a.innerHTML=button.innerHTML;
+ a.addEventListener('click',event=>{
+  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
+  event.preventDefault();
+  if(!restoring && location.href!==a.href)history.pushState(null,'',a.href);
+  document.body.dataset.matterMode=mode;
+  learn.hidden=mode!=='learn';sim.hidden=mode!=='sim';
+ });
+ button.replaceWith(a);
+});
+learn.innerHTML=`<style>
+#matterNav a[data-mode]{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:48px;border:1px solid;border-radius:10px;text-decoration:none;font-size:clamp(13px,4vw,15px);font-weight:700}
+#matterNav a[data-mode=learn]{background:#e4f1ff;border-color:#83b5ec;color:#205c9c}
+#matterNav a[data-mode=sim]{background:#f0e7ff;border-color:#b99be8;color:#7044a9}
+#matterNav a[data-mode=practice]{background:#e8f7e4;border-color:#91c887;color:#286d43}
+#matterNav a:focus-visible{outline:2px solid #205c9c;outline-offset:2px}
+#matterSim label{display:block;font-size:15px;font-weight:600;margin:12px 0}
+#sgK,#sgQ{display:block;width:100%;min-height:44px;margin:4px 0;accent-color:#2359ad}
+#sgK{background:white;color:#172844;border:1px solid #b8cbe2;border-radius:10px;padding:6px;font-size:16px}
+#sgValue{color:#2359ad}
+#matterObservation{background:#f4f9ff;border-radius:10px;padding:12px;font-variant-numeric:tabular-nums}
+</style><h1>Standard Gibbs Energy</h1>
 <article><h2>1. What does ° mean?</h2><p>ΔG° is the Gibbs energy change for a reaction with each substance in its standard state at a specified temperature. The standard pressure is 1 bar. Tables often use 298.15 K, but the ° symbol does not specify temperature.</p></article>
-<article><h2>2. Calculate ΔG°</h2><p>Multiply each standard Gibbs energy of formation by its coefficient. Add the product values, then subtract the reactant total.</p><p><strong>2H₂(g) + O₂(g) → 2H₂O(l)</strong></p><p>At 298.15 K, liquid water has ΔG°<sub>f</sub> ≈ −237.1 kJ/mol. H₂ and O₂ are elements in their reference states, so both values are zero.</p><p><strong>ΔG° = 2(−237.1) − 0 = −474.2 kJ</strong> for the reaction as written.</p></article>
+<article><h2>2. Calculate ΔG°</h2><p>Multiply each standard Gibbs energy of formation by its coefficient. Add the product values, then subtract the reactant total.</p><p><strong>2H₂(g) + O₂(g) → 2H₂O(l)</strong></p><p>At 298.15 K, liquid water has ΔG°<sub>f</sub> ≈ −237.1 kJ/mol. H₂ and O₂ are elements in their reference states, so both values are zero.</p><p><strong>ΔG° = 2(−237.1) − 0 = −474.2 kJ</strong> for the reaction as written.</p>
+<svg viewBox="0 0 300 136" role="img" aria-label="Forming two moles of liquid water lowers standard Gibbs energy by 474.2 kilojoules">
+<path d="M12 32H140M160 104H288" stroke="#287b40" stroke-width="4"/>
+<path d="M140 32H150V104H160" fill="none" stroke="#51657e" stroke-dasharray="4 3"/>
+<path d="M139 85L150 99L161 85" stroke="#205c9c" fill="none" stroke-width="3"/>
+<g fill="#182e49" text-anchor="middle" font-size="14"><text x="76" y="21">2H₂(g) + O₂(g)</text><text x="224" y="126">2H₂O(l)</text><text x="78" y="71" font-weight="700">−474.2 kJ</text></g></svg></article>
 <article><h2>3. Which way will it go?</h2><p><strong>ΔG° = −RT ln K</strong> describes the equilibrium position. If K &gt; 1, ΔG° is negative.</p><p><strong>ΔG = ΔG° + RT ln Q</strong> gives the direction for the current mixture. Q is the reaction quotient. When Q = K, ΔG is zero even if ΔG° is negative.</p><p>Try K = 10 in the simulator. Move Q from 1 to 10 to 100 and watch the direction change.</p></article>`;
-sim.innerHTML=`<h2>Which direction is favored?</h2><p>For A ⇌ B at 298.15 K, choose a reaction and vary its mixture.</p>
+sim.innerHTML=`<h2>Standard Gibbs Energy</h2><strong>Which direction is favored?</strong><p>For A ⇌ B at 298.15 K, choose a reaction and vary its mixture.</p>
 <label>Equilibrium constant K <select id="sgK"><option>0.1</option><option>1</option><option selected>10</option></select></label>
-<label>Reaction quotient Q = <output id="sgValue"></output><input id="sgQ" type="range" min="-2" max="2" step="0.1" value="0" style="width:100%"></label>
+<label>Reaction quotient Q = <output id="sgValue"></output><input id="sgQ" type="range" min="-2" max="2" step="0.1" value="0" ></label>
 <svg viewBox="0 0 300 108" style="width:100%;background:#f5f8fc;border-radius:12px" role="img" aria-label="Q in blue compared with K in green on a logarithmic scale">
 <path d="M26 54H274" stroke="#64748b"/>
 `+[0.01,0.1,1,10,100].map((v,i)=>'<text x="'+(26+i*62)+'" y="96" font-size="12" text-anchor="middle">'+v+'</text>').join('')+`
 <g id="sgEq" fill="#167044"><path d="M0 32V70" stroke="#167044" stroke-width="3"/><text y="24" text-anchor="middle">K</text></g>
 <g id="sgMix" fill="#2359ad"><circle cy="54" r="6"/><text y="78" text-anchor="middle">Q</text></g></svg>
-<p><strong>ΔG° = −RT ln K</strong><br>ΔG = ΔG° + RT ln Q</p>
+<p><strong>ΔG° = −RT ln K</strong><br>ΔG = ΔG° + RT ln Q</p><p>At 298.15 K, RT ≈ 2.479 kJ/mol. The green mark shows K. Move the blue dot with the Q slider.</p>
 <p id="matterObservation" aria-live="polite"></p><button id="matterReset" type="button">Reset</button>`;
 const get=id=>sim.querySelector('#'+id),k=get('sgK'),q=get('sgQ'),RT=8.314*298.15/1000;
 function paint(){
@@ -297,7 +328,7 @@ function paint(){
  get('sgValue').textContent=value;q.setAttribute('aria-valuetext',value);
  get('sgEq').setAttribute('transform','translate('+(150+62*Math.log10(K))+' 0)');
  get('sgMix').setAttribute('transform','translate('+(150+62*Number(q.value))+' 0)');
- get('matterObservation').innerHTML='<strong>'+(Q===K?'Q = K · Equilibrium':Q<K?'Q &lt; K · Forward (A → B)':'Q &gt; K · Reverse (B → A)')+'</strong><br>ΔG° = '+standard.toFixed(2)+' kJ/mol<br>ΔG = '+actual.toFixed(2)+' kJ/mol';
+ get('matterObservation').innerHTML='<strong>'+(Q===K?'Q = K · Equilibrium':Q<K?'Q &lt; K · Forward (A → B)':'Q &gt; K · Reverse (B → A)')+'</strong><br>ΔG° = '+standard.toFixed(2)+' kJ/mol<br>RT ln Q = '+(RT*Math.log(Q)).toFixed(2)+' kJ/mol<br><strong>ΔG = '+actual.toFixed(2)+' kJ/mol</strong>';
 }
 k.onchange=q.oninput=paint;get('matterReset').onclick=()=>{k.value='10';q.value='0';paint()};paint();return;
 }

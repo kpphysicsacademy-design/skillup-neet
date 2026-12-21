@@ -298,5 +298,34 @@
     document.head.appendChild(footer);
   }
 
+
+  // The home learning shortcut uses canonical Chemistry Learn where supported.
+  // Keep the existing QuickLearn route as a fallback for unconverted concepts.
+  // Record only a genuinely rendered Learn view using the existing account-scoped helper.
+  if (location.pathname === '/chemistry-mcq.html') {
+    const p = new URLSearchParams(location.search);
+    if (p.get('from') === 'home-learning' && p.get('mode') === 'learn' && p.get('concept') && p.get('micro')) {
+      const openHomeLearn = () => {
+        const learn = document.getElementById('matterLearn');
+        if (!learn) {
+          const query = new URLSearchParams({concept:p.get('concept'),micro:p.get('micro')});
+          location.replace('/chemistry-quicklearn.html?' + query);
+          return;
+        }
+        if (learn.hidden || !learn.textContent.trim() || document.body.dataset.matterMode !== 'learn') return;
+        const tracker = document.createElement('script');
+        tracker.src = '/assets/learn-session-history.js?v=1';
+        tracker.onload = () => {
+          if (!learn.hidden && document.body.dataset.matterMode === 'learn') {
+            window.SkillUpLearnHistory?.record('Chemistry', p.get('concept'), p.get('micro'));
+          }
+        };
+        document.head.appendChild(tracker);
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openHomeLearn, {once:true});
+      else openHomeLearn();
+    }
+  }
+
   // 548 quiz-related HTML routes verified to load this shared theme.
 })();

@@ -52,7 +52,7 @@ html body.pq-bright main section.card{background:#fff!important;border:1px solid
 html body.pq-bright main .card :is(input,select){background:#fff!important;min-height:46px!important}
 html body.pq-bright main .card .heading{gap:8px}html body.pq-bright main .card .heading h1{font-size:19px!important;color:#111!important}html body.pq-bright main .card .pq-ruler{flex:0 0 24px;color:#111!important}
 html body.pq-bright main .card .reading :is(span,strong){color:#111!important}
-</style><style>html body.pq-bright #pageProgress.page-progress{display:none!important}</style><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script><style>mjx-container{max-width:100%;overflow-x:auto}</style></head><body class="pq-bright">
+</style><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script><style>mjx-container{max-width:100%;overflow-x:auto}</style></head><body class="pq-bright">
 <header><div class="nav"><a class="back" href="physics-home-fast.html" aria-label="Back to Physics Path">←</a><div class="brand">SkillUp<small>PHYSICS • EASY MODE</small></div></div></header>
 <main>
 <section class="hero page-hero" aria-labelledby="simHeroTitle"><div class="pq-step" style="font-size:13px;font-weight:700;color:#444;margin-bottom:6px">Step 3/3 · Simulator</div><span class="eyebrow">PHYSICS · INTERACTIVE LEARNING</span><h1 id="simHeroTitle"><a href="physics-physical-quantities-simulator.html" aria-current="page" style="color:inherit;text-decoration:none">Physical Quantities</a></h1><p>Convert and compare units.</p></section>
@@ -64,7 +64,7 @@ html body.pq-bright main .card .reading :is(span,strong){color:#111!important}
 <div class="field"><div class="field-head"><label for="quantityType">Quantity</label><output id="quantityTypeOut">Length</output></div><select id="quantityType">
 <option value="length">Length</option><option value="mass">Mass</option><option value="time">Time</option><option value="area">Area</option><option value="volume">Volume</option><option value="speed">Speed</option><option value="force">Force</option><option value="energy">Energy</option><option value="pressure">Pressure</option>
 </select></div>
-<div class="field"><div class="field-head"><label for="quantityValue">Value</label><output id="quantityValueOut">1</output></div><input id="quantityValue" type="number" value="1" step="any" inputmode="decimal"></div>
+<div class="field"><div class="field-head"><label for="quantityValue">Value</label><output id="quantityValueOut">1</output></div><input id="quantityValue" type="number" value="1" min="0" step="any" inputmode="decimal" aria-describedby="quantityExplanation"></div>
 <div class="field"><div class="field-head"><label for="quantityUnit">Input unit</label><output id="unitFamily">SI conversion</output></div><select id="quantityUnit"></select></div>
 <div class="readouts" aria-live="polite">
 <div class="reading"><span>SI value</span><strong id="siValue">1 m</strong></div>
@@ -100,8 +100,8 @@ function update(){
  $('quantityTypeOut').textContent=$('quantityType').selectedOptions[0].textContent;
  $('quantityValueOut').textContent=$('quantityValue').value===''?'—':$('quantityValue').value;
  $('unitFamily').textContent='SI unit: '+data.si;
- if($('quantityValue').value===''||!Number.isFinite(value)){
-  ['siValue','convertedOne','convertedTwo','scientificValue'].forEach(id=>$(id).textContent='Enter a value');$('quantityExplanation').textContent='Enter a valid number to calculate the equivalent measurements.';return;
+ if($('quantityValue').value===''||!Number.isFinite(value)||value<0){
+  ['siValue','convertedOne','convertedTwo','scientificValue'].forEach(id=>$(id).textContent='Enter a value');$('quantityExplanation').textContent=value<0?'Use zero or a positive value for this magnitude-based converter.':'Enter a valid number to calculate the equivalent measurements.';return;
  }
  const si=value*selected[1],alternates=data.units.filter(x=>x[0]!==selected[0]),one=alternates[0]||data.units[0],two=alternates[1]||data.units[0];
  $('siValue').textContent=fmt(si)+' '+data.si;
@@ -109,7 +109,7 @@ function update(){
  $('convertedTwo').textContent=fmt(si/two[1])+' '+two[0];
  const sci=si===0?'0':si.toExponential(2).replace('e',' × 10^');
  $('scientificValue').textContent=si===0?'0':sci.replace(/\^([+-]?\d+)/,(_,n)=>sup(n));
- $('quantityExplanation').textContent=fmt(value)+' '+unit+' = '+fmt(si)+' '+data.si+'. The SI unit for '+key+' is '+data.name+' ('+data.si+').';
+ $('quantityExplanation').textContent=fmt(value)+' '+unit+' × '+fmt(selected[1])+' '+data.si+'/'+unit+' = '+fmt(si)+' '+data.si+'. The SI unit for '+key+' is '+data.name+' ('+data.si+').';
 }
 $('quantityType').addEventListener('change',()=>fillUnits());
 $('quantityValue').addEventListener('input',update);

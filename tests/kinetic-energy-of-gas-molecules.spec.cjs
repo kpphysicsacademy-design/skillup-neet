@@ -36,5 +36,5 @@ for(const width of [320,360,390,768,1440])test('white surface regression '+width
  await page.goto('http://127.0.0.1:8000/physics-kinetic-energy-of-gas-molecules.html');
  for(const selector of ['body','header','.nav','.hero','.quiz','.back','.xp','.streak','#options button.option']){const el=page.locator(selector).first();await expect(el).toBeVisible();await expect(el).toHaveCSS('background-color','rgb(255, 255, 255)');}
  await expect(page.locator('.hero .track')).toHaveCSS('background-color','rgb(238, 238, 238)');
- await page.locator('#options button').first().click();await expect(page.locator('.option.selected')).toHaveCSS('background-color','rgb(238, 238, 238)');
+ await page.locator('#options button').first().click();await expect(page.locator('.option.selected')).toHaveCSS('background-color','rgb(238, 244, 250)');
 });

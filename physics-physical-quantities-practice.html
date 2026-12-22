@@ -243,6 +243,9 @@ async function initializeQuiz(uid){
  syncStatus('saved',validState(chosen)?'✓ Progress restored':'✓ Ready — auto-save enabled');
 }
 window.addEventListener('skillup-quiz-auth-ready',event=>{initializeQuiz(event.detail.uid).catch(console.error);});
+// Render the first question immediately; authentication should restore progress, not block the quiz UI.
+updateScore();
+render();
 function stage(i){return 'PHYSICAL QUANTITIES'}
 function render(){
  const item=questions[index];if(!item||item.o.length!==4)throw new Error('Question data error at '+index);

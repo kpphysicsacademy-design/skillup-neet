@@ -12,8 +12,19 @@
   auth.onAuthStateChanged(user=>{
    const next=user?.uid||null;
    if(initialized&&owner!==next){owner=null;draw();reload();return;}
-   initialized=true;owner=next;draw();if(!combined&&kind==='learn')complete();
+   initialized=true;owner=next;draw();
   },()=>{owner=null;draw();});
+  if(!combined&&kind==='learn'&&panel){
+   const last=panel.lastElementChild;
+   if(last&&'IntersectionObserver' in root){
+    const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){complete('learn');observer.disconnect();}},{threshold:0.6});
+    observer.observe(last);
+   }else{
+    let done=false;
+    const onScroll=()=>{if(done)return;const rect=panel.getBoundingClientRect();if(rect.bottom<=root.innerHeight+80){done=true;complete('learn');root.removeEventListener('scroll',onScroll);}};
+    root.addEventListener('scroll',onScroll,{passive:true});
+   }
+  }
   if(!combined&&kind==='sim'&&panel){panel.addEventListener('input',()=>complete());panel.addEventListener('change',()=>complete());panel.addEventListener('click',e=>{if(e.target.closest('[data-preset]'))complete();});}
   if(!combined&&kind==='practice'&&slot)new MutationObserver(()=>{if(slot.children.length)complete();}).observe(slot,{childList:true});
   return {complete};

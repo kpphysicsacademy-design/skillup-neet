@@ -12,7 +12,7 @@ PAGES = {
 }
 THEME = ROOT / "physics-physical-quantities-theme.css"
 SW = ROOT / "service-worker.js"
-EXPECTED_THEME = "physics-physical-quantities-theme.css?v=20261210-white-v1"
+EXPECTED_THEME = "physics-physical-quantities-theme.css?v=20261224-topic-release-v1"
 REQUIRED_LINKS = (
     "physics-physical-quantities.html",
     "physics-physical-quantities-simulator.html",
@@ -73,11 +73,11 @@ sw = SW.read_text(encoding="utf-8")
 cache_match = re.search(r"""const CACHE_NAME = ['"]skillup-offline-v(\d+)-[^'"]+['"];""", sw)
 if not cache_match or int(cache_match.group(1)) < 17:
     fail("service worker cache version missing or not advanced (expected v17 or newer)")
-if "physics-physical-quantities-theme\.css" not in sw:
+if r"physics-physical-quantities-theme\.css" not in sw:
     fail("service worker does not fetch the topic stylesheet network-first")
 
 print("PASS: Physical Quantities release gate")
-print("PASS: 3 pages share the white-v1 stylesheet, topic hero and complete 3-way navigation")
+print("PASS: 3 pages share the versioned stylesheet, topic hero and complete 3-way navigation")
 print("PASS: neutral/selected/correct/incorrect answer states are explicit")
 print("PASS: all 30 MCQs, quiz controls and 9 converter families are present")
 print("PASS: service-worker cache version and fresh-theme policy are updated")

@@ -32,6 +32,10 @@ Unit Systems retains its 30 original MCQs and companion pages. The temperature q
 
 Unit Conversion preserves all 30 questions and keys with consistent units in density, speed, force, and energy answer choices. The original Firebase/auth guard, eye-shield compatibility script, shared navigation/PWA loader, Learn and Simulator routes are retained. No additional legacy CSS or quiz logic is required.
 
+## Mobile and deployment readiness
+
+V1's CSS asset revision 2 reduces mobile spacing and keeps 48px answer and action touch targets. The service worker refreshes shared practice CSS/JS network-first and advances its cache version. The Physical Quantities release gate now expects the same current cache-busted stylesheet URL on all three existing Physical Quantities routes, without weakening its existing checks.
+
 ## Release checklist
 
 - Run `node --test tests/practice-standard.test.cjs` and the site's existing release checks.

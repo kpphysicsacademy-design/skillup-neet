@@ -13,7 +13,7 @@ test('SI Prefixes content and template contract', () => {
   assert.equal(bank[29].choices[bank[29].correctIndex], '10⁶');
   assert.match(html, /href="physics-si-prefixes-learn\.html"/);
   assert.match(html, /href="physics-si-prefixes-simulator\.html"/);
-  assert.match(html, /assets\/skillup-practice\.css\?v=1/);
+  assert.match(html, /assets\/skillup-practice\.css\?v=2/);
   assert.match(html, /assets\/skillup-practice\.js\?v=1/);
   assert.match(html, /<progress id="progress"/);
   assert.match(html, /role="status"/);
@@ -89,7 +89,7 @@ test('Unit Systems: 30 valid MCQs, links, authentication and standard layout', (
   assert.match(unitHTML, /data-topic="physics-unit-systems"/);
   assert.match(unitHTML, /href="physics-unit-systems-learn\.html"/);
   assert.match(unitHTML, /href="physics-unit-systems-simulator\.html"/);
-  assert.match(unitHTML, /assets\/skillup-practice\.css\?v=1/);
+  assert.match(unitHTML, /assets\/skillup-practice\.css\?v=2/);
   assert.match(unitHTML, /assets\/skillup-practice\.js\?v=1/);
   assert.match(unitHTML, /<script src="\/central-auth\.js"><\/script>/);
   assert.match(unitHTML, /SkillUpAuth\.requireAuth\(location\.href\)/);
@@ -156,7 +156,7 @@ test('Unit Conversion: all 30 questions, numerical answers, units and shared she
   assert.match(conversionHTML,/data-topic="physics-unit-conversion"/);
   assert.match(conversionHTML,/href="physics-unit-conversion-learn\.html"/);
   assert.match(conversionHTML,/href="physics-unit-conversion-simulator\.html"/);
-  assert.match(conversionHTML,/assets\/skillup-practice\.css\?v=1/);
+  assert.match(conversionHTML,/assets\/skillup-practice\.css\?v=2/);
   assert.match(conversionHTML,/assets\/skillup-practice\.js\?v=1/);
   assert.match(conversionHTML,/SkillUpAuth\.requireAuth\(location\.href\)/);
   assert.match(conversionHTML,/shared-nav\.js\?v=20261224-practice-standard-v1/);
@@ -184,4 +184,16 @@ test('Unit Conversion: full round, progress, resume, mistakes and retry', () => 
   assert.equal(restored.score(),1);
   assert.equal(restored.reset(false),true);
   assert.equal(restored.total(),30);
+});
+
+test('Practice assets use network-first cache policy and compact mobile controls', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../assets/skillup-practice.css'), 'utf8');
+  const sw = fs.readFileSync(path.join(__dirname, '../service-worker.js'), 'utf8');
+  assert.match(css, /@media \(max-width: 480px\)/);
+  assert.match(css, /\.sp-option \{ grid-template-columns: 30px minmax\(0,1fr\); min-height: 48px/);
+  assert.match(css, /\.sp-actions \{ margin-top: 12px; \}/);
+  assert.match(sw, /skillup-offline-v33-practice-standard/);
+  assert.ok(sw.includes("'/assets/skillup-practice.css'"));
+  assert.ok(sw.includes("'/assets/skillup-practice.js'"));
+  assert.match(sw, /if \(freshTheme\)/);
 });

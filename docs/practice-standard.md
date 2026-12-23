@@ -1,6 +1,6 @@
 # SkillUp Practice Standard v1
 
-Pilot routes: `physics-si-prefixes-practice.html` and `physics-unit-systems-practice.html`. This is an opt-in standard for future Physics, Chemistry, Maths and Biology practice pages, not a blanket CSS override of legacy pages.
+Pilot routes: `physics-si-prefixes-practice.html`, `physics-unit-systems-practice.html` and `physics-unit-conversion-practice.html`. This is an opt-in standard for future Physics, Chemistry, Maths and Biology practice pages, not a blanket CSS override of legacy pages.
 
 ## Visual and interaction contract
 
@@ -27,6 +27,10 @@ The prior source duplicated CSS overrides for tabs and buttons, included unused 
 ## Unit Systems migration
 
 Unit Systems retains its 30 original MCQs and companion pages. The temperature question explicitly asks for the SI *base* unit of thermodynamic temperature (kelvin), avoiding ambiguity with degree Celsius. The original Firebase/auth guard, eye-shield compatibility script and shared navigation/PWA loader remain unchanged in behavior. Shared navigation now skips legacy theme and automatic topic-tab injection only for the opt-in `.su-practice` shell, so the two companion links and standard CSS are not overridden.
+
+## Unit Conversion migration
+
+Unit Conversion preserves all 30 questions and keys with consistent units in density, speed, force, and energy answer choices. The original Firebase/auth guard, eye-shield compatibility script, shared navigation/PWA loader, Learn and Simulator routes are retained. No additional legacy CSS or quiz logic is required.
 
 ## Release checklist
 

@@ -74,3 +74,74 @@ test('rejects malformed data and ignores stale session snapshots', () => {
   assert.equal(createSession(bank, {round:['unknown'], index:0, answers:[], selected:null}).position(), 1);
   assert.equal(createSession(bank, {round:[bank[0].id], index:0, answers:[{id:bank[0].id,choice:9}], selected:9}).answered(), 0);
 });
+
+const unitHTML = fs.readFileSync(path.join(__dirname, '../physics-unit-systems-practice.html'), 'utf8');
+const unitBank = JSON.parse(unitHTML.match(/<script type="application\/json" id="practice-bank">([\s\S]*?)<\/script>/)[1]);
+test('Unit Systems: 30 valid MCQs, links, authentication and standard layout', () => {
+  assert.equal(validateBank(unitBank).length, 30);
+  assert.equal(unitBank[0].choices[unitBank[0].correctIndex], 'centimetre');
+  assert.equal(unitBank[10].choices[unitBank[10].correctIndex], '10⁵');
+  assert.equal(unitBank[11].choices[unitBank[11].correctIndex], '10⁷');
+  assert.equal(unitBank[19].choices[unitBank[19].correctIndex], 'kelvin');
+  assert.match(unitBank[19].question, /base unit/);
+  assert.equal(unitBank[26].choices[unitBank[26].correctIndex], '10⁻⁵ N');
+  assert.equal(unitBank[27].choices[unitBank[27].correctIndex], '10⁻⁷ J');
+  assert.match(unitHTML, /data-topic="physics-unit-systems"/);
+  assert.match(unitHTML, /href="physics-unit-systems-learn\.html"/);
+  assert.match(unitHTML, /href="physics-unit-systems-simulator\.html"/);
+  assert.match(unitHTML, /assets\/skillup-practice\.css\?v=1/);
+  assert.match(unitHTML, /assets\/skillup-practice\.js\?v=1/);
+  assert.match(unitHTML, /<script src="\/central-auth\.js"><\/script>/);
+  assert.match(unitHTML, /SkillUpAuth\.requireAuth\(location\.href\)/);
+  assert.match(unitHTML, /shared-nav\.js\?v=20261224-practice-standard-v1/);
+  assert.doesNotMatch(unitHTML, /<style\b|physics-duolingo-quiz\.css|MathJax/);
+  assert.equal(new Set([...bank, ...unitBank].map(q => q.id)).size, 60);
+});
+test('Unit Systems: full round, resume and retry incorrect answers', () => {
+  const session = createSession(unitBank);
+  unitBank.forEach((question, index) => {
+    session.select(index === 0 ? 0 : question.correctIndex);
+    assert.equal(session.check(), true);
+    assert.equal(session.advance(), true);
+  });
+  assert.equal(session.done(), true);
+  assert.equal(session.score(), 29);
+  assert.equal(session.answered(), 30);
+  const restored = createSession(unitBank, session.snapshot());
+  assert.equal(restored.reset(true), true);
+  assert.equal(restored.current().id, unitBank[0].id);
+  restored.select(unitBank[0].correctIndex);
+  restored.check();
+  restored.advance();
+  assert.equal(restored.score(), 1);
+  assert.equal(restored.done(), true);
+});
+test('Shared navigation respects standard shell while preserving legacy page behavior', () => {
+  const vm = require('node:vm');
+  const source = fs.readFileSync(path.join(__dirname, '../shared-nav.js'), 'utf8');
+  for (const standard of [true, false]) {
+    const added = [], navAdded = [];
+    const pathname = '/physics-unit-systems-practice.html';
+    function create(tag) {
+      return {tag, dataset:{}, classList:{contains:()=>false,add(){}}, style:{setProperty(){}},
+        appendChild(el){this.children.push(el);}, children:[], setAttribute(){}, matches:()=>true};
+    }
+    const existingNav = {children:[]};
+    const document = {
+      body:{classList:{contains: name => standard && name === 'su-practice'},insertAdjacentElement:(_,el)=>navAdded.push(el)},
+      head:{appendChild:el=>added.push(el)},
+      createElement:create,
+      querySelector:s => s === 'header' ? {insertAdjacentElement:(_,el)=>navAdded.push(el)} : s.includes('nav.tabs') ? existingNav : null,
+      querySelectorAll:()=>[], getElementById:()=>null, addEventListener(){}
+    };
+    const location={pathname,protocol:'https:',href:'https://skillupedu.in'+pathname};
+    vm.runInNewContext(source,{document,location,window:{location},navigator:{},console,URL});
+    assert.ok(added.some(el=>el.href==='/manifest.webmanifest'));
+    assert.ok(added.some(el=>el.src?.includes('skillup-footer-nav.js')));
+    assert.equal(added.some(el=>el.href?.includes('physics-duolingo-quiz.css')), !standard);
+    assert.equal(added.some(el=>el.href?.includes('physics-design-system.css')), !standard);
+    assert.equal(added.some(el=>el.id==='skillup-unified-learning-theme'), !standard);
+    assert.equal(added.some(el=>el.href?.includes('skillup-design-system.css')), !standard);
+    assert.equal(navAdded.length,0); // existing two-link navigation stays untouched
+  }
+});

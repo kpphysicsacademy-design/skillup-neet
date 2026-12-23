@@ -1,4 +1,6 @@
 (() => {
+  // Opt-in Practice Standard owns its own UI; retain shared services, skip legacy themes.
+  const standardPractice = document.body?.classList.contains('su-practice') === true;
   // Keep PWA and same-site WebView support; restore the shared footer on app destinations.
   if (!document.querySelector('link[rel="manifest"]')) {
     const pwaManifest = document.createElement('link');
@@ -47,7 +49,7 @@
 
   // Chemistry-matched visual system for Maths quiz pages.
   // Keep this scoped to quiz routes so the rest of SkillUp retains its own design.
-  if (/^\/maths-.*quiz.*\.html$/i.test(window.location.pathname)) {
+  if (!standardPractice && /^\/maths-.*quiz.*\.html$/i.test(window.location.pathname)) {
     const theme = document.createElement('style');
     theme.id = 'skillup-chemistry-quiz-theme';
     theme.textContent = `
@@ -112,7 +114,7 @@
 
   // Load the shared Maths header on every Maths route that uses this common script.
   const isMathsQuizPage = /^\/maths-.*quiz.*\.html$/i.test(window.location.pathname);
-  if (window.location.pathname.startsWith('/maths') && window.location.pathname.toLowerCase().endsWith('.html') &&
+  if (!standardPractice && window.location.pathname.startsWith('/maths') && window.location.pathname.toLowerCase().endsWith('.html') &&
       !document.querySelector('meta[name="skillup-no-standard-menu"][content="true"]') &&
       !document.querySelector('script[src*="maths-standard-header.js"]')) {
     const mathsHeader = document.createElement('script');
@@ -122,7 +124,7 @@
 
 
   // Load the shared Physics visual system on every Physics learning, simulator and practice route.
-  if (/^\/physics-.*\.html$/i.test(window.location.pathname) &&
+  if (!standardPractice && /^\/physics-.*\.html$/i.test(window.location.pathname) &&
       !document.querySelector('link[href*="physics-duolingo-quiz.css"]')) {
     const physicsTheme = document.createElement('link');
     physicsTheme.rel = 'stylesheet';
@@ -136,7 +138,7 @@
 
 
   // Always attach the centralized design layer, including pages that already load the legacy theme.
-  if (/^\/physics-.*\.html$/i.test(window.location.pathname) &&
+  if (!standardPractice && /^\/physics-.*\.html$/i.test(window.location.pathname) &&
       !document.querySelector('link[href*="physics-design-system.css"]')) {
     const physicsDesign = document.createElement('link');
     physicsDesign.rel = 'stylesheet';
@@ -148,7 +150,7 @@
   // Standard three-page navigation for every topic-specific Physics module.
   // Existing topic navigation is retained; missing navigation is added without touching quiz logic.
   const physicsRoute = location.pathname.match(/^\/physics-(.+)-(practice|quiz|learn|simulator)\.html$/i);
-  if (physicsRoute && !/^(master|learning)$/.test(physicsRoute[1]) &&
+  if (!standardPractice && physicsRoute && !/^(master|learning)$/.test(physicsRoute[1]) &&
       !document.querySelector('.su-topic-tabs, nav.tabs, nav.page-tabs, .page-tabs')) {
     const slug = physicsRoute[1];
     const kind = physicsRoute[2].toLowerCase();
@@ -179,7 +181,7 @@
 
   // Physics: show only the two other destinations on separate topic pages.
   // Keep in-page button-based tab interfaces intact.
-  if (/^\/physics-.*\.html$/i.test(location.pathname)) {
+  if (!standardPractice && /^\/physics-.*\.html$/i.test(location.pathname)) {
     const currentPath = location.pathname;
     const style = document.createElement('style');
     style.textContent = '.su-two-destinations{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.su-two-destinations > [hidden]{display:none!important}.su-two-destinations > a{min-width:0!important;min-height:44px!important;width:100%!important;box-sizing:border-box}';
@@ -230,7 +232,7 @@
 
   // Shared Botany-quiz visual system: applied to all subject paths and quiz routes.
   // Palette and component treatment are aligned with botany-mcq.html.
-  if (!document.getElementById('skillup-unified-learning-theme')) {
+  if (!standardPractice && !document.getElementById('skillup-unified-learning-theme')) {
     const style = document.createElement('style');
     style.id = 'skillup-unified-learning-theme';
     style.textContent = `
@@ -282,7 +284,7 @@
 
   // Load the centralized component/theme layer after page CSS and shared inline defaults.
   // This file owns visual consistency only; it does not replace page scripts or content.
-  if (!document.querySelector('link[data-skillup-design-system]')) {
+  if (!standardPractice && !document.querySelector('link[data-skillup-design-system]')) {
     const designSystem = document.createElement('link');
     designSystem.rel = 'stylesheet';
     designSystem.href = '/skillup-design-system.css?v=20261125-v2';

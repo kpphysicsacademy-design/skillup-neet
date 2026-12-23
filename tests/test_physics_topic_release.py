@@ -12,7 +12,11 @@ PAGES = {
 }
 THEME = ROOT / "physics-physical-quantities-theme.css"
 SW = ROOT / "service-worker.js"
-EXPECTED_THEME = "physics-physical-quantities-theme.css?v=20261210-white-v1"
+EXPECTED_THEME = {
+    "learn": "physics-physical-quantities-theme.css?v=20261210-white-v1",
+    "simulator": "physics-physical-quantities-theme.css?v=20261210-white-v1",
+    "practice": "physics-physical-quantities-theme.css?v=20261223-practice-clean-v2",
+}
 REQUIRED_LINKS = (
     "physics-physical-quantities.html",
     "physics-physical-quantities-simulator.html",
@@ -31,8 +35,8 @@ for name, path in PAGES.items():
     contents[name] = html
     if 'body class="pq-bright"' not in html:
         fail(f"{name}: expected shared topic body class")
-    if EXPECTED_THEME not in html:
-        fail(f"{name}: expected cache-busted shared stylesheet {EXPECTED_THEME}")
+    if EXPECTED_THEME[name] not in html:
+        fail(f"{name}: expected cache-busted shared stylesheet {EXPECTED_THEME[name]}")
     if 'class="hero page-hero"' not in html:
         fail(f"{name}: topic hero missing")
     for target in REQUIRED_LINKS:
@@ -54,6 +58,20 @@ if re.search(r":is\([^}]*\.option[^}]*\)\s*\{[^}]*background:\s*#(?:d5f5bd|dce7d
     fail("theme: broad green answer background override found")
 
 practice = contents["practice"]
+# Mirror the two-destination SI Prefixes practice layout without changing
+# quiz data or the authenticated persistence controls.
+nav_match = re.search(r'<nav class="pq-practice-nav page-tabs"[^>]*>(.*?)</nav>', practice, re.S)
+if not nav_match:
+    fail("practice: topic navigation missing")
+destinations = re.findall(r'<a\b[^>]*href="([^"]+)"', nav_match.group(1))
+if destinations != ["physics-physical-quantities.html", "physics-physical-quantities-simulator.html"]:
+    fail("practice: expected only the full Learn guide and Simulator links")
+progress_pos = practice.find('<section class="progress-card"')
+quiz_pos = practice.find('<section class="quiz-card"')
+if not 0 <= progress_pos < nav_match.start() < quiz_pos:
+    fail("practice: progress, destination links and quiz must appear in order")
+if "PHYSICS · PRACTICE" not in practice:
+    fail("practice: incorrect header mode label")
 bank_match = re.search(r"const bank=\[(.*?)\n\];", practice, re.S)
 if not bank_match:
     fail("practice: MCQ bank not found")
@@ -77,7 +95,8 @@ if "physics-physical-quantities-theme\.css" not in sw:
     fail("service worker does not fetch the topic stylesheet network-first")
 
 print("PASS: Physical Quantities release gate")
-print("PASS: 3 pages share the white-v1 stylesheet, topic hero and complete 3-way navigation")
+print("PASS: 3 pages reference the same topic stylesheet with explicit cache versions and complete navigation")
+print("PASS: Practice has progress first, two destination links, then the quiz")
 print("PASS: neutral/selected/correct/incorrect answer states are explicit")
 print("PASS: all 30 MCQs, quiz controls and 9 converter families are present")
 print("PASS: service-worker cache version and fresh-theme policy are updated")

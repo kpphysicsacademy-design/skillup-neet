@@ -50,14 +50,24 @@ jobs:
                   assert.equal(await page.locator('body').evaluate(x=>getComputedStyle(x).backgroundColor),'rgb(255, 255, 255)');
                   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
                   if(suffix==='-practice'){
+                    // Match the existing clean-v2 practice colors and the
+                    // extracted SI Prefixes navigation order at every viewport.
+                    assert.equal(await page.locator('header .brand small').innerText(),'PHYSICS · PRACTICE');
+                    assert.deepEqual(await links.evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['physics-physical-quantities.html','physics-physical-quantities-simulator.html']);
+                    assert.ok(await page.evaluate(()=>{
+                      const progress=document.querySelector('.progress-card').getBoundingClientRect();
+                      const nav=document.querySelector('.pq-practice-nav').getBoundingClientRect();
+                      const quiz=document.querySelector('#quiz').getBoundingClientRect();
+                      return progress.bottom<=nav.top+1 && nav.bottom<=quiz.top+1;
+                    }),'Expected progress, Learn/Simulator navigation, then quiz');
                     assert.equal(await page.locator('.track').evaluate(x=>getComputedStyle(x).height),'8px');
-                    assert.equal(await page.locator('.fill').evaluate(x=>getComputedStyle(x).backgroundColor),'rgb(88, 204, 2)');
+                    assert.equal(await page.locator('.fill').evaluate(x=>getComputedStyle(x).backgroundColor),'rgb(22, 131, 75)');
                     assert.equal(await page.locator('#quiz').evaluate(x=>getComputedStyle(x).borderRadius),'16px');
                     const colors=await page.evaluate(()=>{
                       const host=document.querySelector('#options'), b=document.createElement('button');host.append(b);
                       const result=['','selected','correct','wrong'].map(state=>{b.className='option '+state;return getComputedStyle(b).backgroundColor;});b.remove();return result;
                     });
-                    assert.deepEqual(colors,['rgb(255, 255, 255)','rgb(221, 244, 255)','rgb(232, 251, 220)','rgb(255, 232, 232)']);
+                    assert.deepEqual(colors,['rgb(255, 255, 255)','rgb(237, 245, 255)','rgb(232, 251, 220)','rgb(255, 232, 232)']);
                   }
                   if(suffix==='-simulator'){
                     await page.locator('#quantityValue').fill('2');

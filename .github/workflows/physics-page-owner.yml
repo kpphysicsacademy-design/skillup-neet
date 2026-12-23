@@ -12,21 +12,48 @@ jobs:
           const legacy='skillup-physics-physical-quantities-pages-v1';
           const map=new Map([[legacy,'{"learn":true,"sim":true,"practice":true}']]);
           const storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};
-          function session(uid,kind){
+          // Learn credit requires the final section to become visible.
+          let observer;
+          globalThis.IntersectionObserver=class {
+            constructor(callback,options){this.callback=callback;this.options=options;observer=this;}
+            observe(target){this.target=target;}
+            disconnect(){this.disconnected=true;}
+          };
+          function session(uid,kind,panel){
             let cb,reloads=0;
             const auth={currentUser:uid?{uid}:null,onAuthStateChanged:f=>{cb=f}};
             const element={};
-            const api=mount({concept:'physical-quantities',kind,auth,storage,element,reload:()=>reloads++});
+            const api=mount({concept:'physical-quantities',kind,auth,storage,element,panel,reload:()=>reloads++});
             cb(auth.currentUser);
             return {element,api,switchTo(uid){auth.currentUser=uid?{uid}:null;cb(auth.currentUser)},reloads:()=>reloads};
           }
-          const a=session('A','learn');assert.match(a.element.textContent,/1\/3/);
+          const finalSection={};
+          const a=session('A','learn',{lastElementChild:finalSection});
+          assert.match(a.element.textContent,/0\/3/);
+          assert.equal(observer.target,finalSection);
+          assert.equal(observer.options.threshold,0.6);
+          observer.callback([{isIntersecting:false}]);
+          assert.match(a.element.textContent,/0\/3/);
+          assert.equal(map.has('skillup-last-learn:A:Physics'),false);
+          observer.callback([{isIntersecting:true}]);
+          assert.match(a.element.textContent,/1\/3/);
+          assert.equal(observer.disconnected,true);
+          assert.equal(JSON.parse(map.get('skillup-last-learn:A:Physics')).concept,'physical quantities');
+          const ownerA='skillup-physics-physical-quantities-pages-v2:A';
+          const ownerB='skillup-physics-physical-quantities-pages-v2:B';
           const b=session('B','sim');assert.match(b.element.textContent,/0\/3/);
           b.api.complete();assert.match(b.element.textContent,/1\/3/);
           assert.match(session('A','sim').element.textContent,/1\/3/);
+          assert.deepEqual(JSON.parse(map.get(ownerA)),{learn:true,sim:false,practice:false});
+          assert.deepEqual(JSON.parse(map.get(ownerB)),{learn:false,sim:true,practice:false});
+          const beforeSwitch=map.get(ownerA);
           b.switchTo('A');b.api.complete();assert.equal(b.reloads(),1);
+          assert.equal(map.get(ownerA),beforeSwitch);
           assert.match(session('A','sim').element.textContent,/1\/3/);
+          const beforeGuest=map.size;
           const guest=session(null,'learn');guest.api.complete();assert.match(guest.element.textContent,/Sign in/);
+          assert.equal(map.size,beforeGuest);
           assert.equal(map.get(legacy),'{"learn":true,"sim":true,"practice":true}');
+          delete globalThis.IntersectionObserver;
           console.log('Owner isolation and legacy preservation passed');
           JS

@@ -62,8 +62,12 @@
   async function saveProfile(profile){
     const user=auth?.currentUser;
     if(!db||!user) throw new Error('Authentication required');
+    const epoch=sessionEpoch;
     const row=Object.assign({},profile,{id:user.uid,user_id:user.uid,updated_at:new Date().toISOString()});
     await db.collection('skillup_profiles').doc(user.uid).set(row,{merge:true});
+    // A completed write may belong to the previous session. Do not report
+    // success to the new session; this check does not undo a committed write.
+    if(sessionEpoch!==epoch||auth.currentUser?.uid!==user.uid) throw new Error('Account changed during profile write');
     return row;
   }
 
@@ -75,8 +79,8 @@
     const id=user.uid+'_'+subject+'_'+topic;
     const row=Object.assign({},progress,{user_id:user.uid,updated_at:new Date().toISOString()});
     const ref=db.collection('skillup_progress').doc(id);
+    const epoch=sessionEpoch;
     if(guard){
-      const epoch=sessionEpoch;
       const valid=()=>auth.currentUser?.uid===user.uid&&guard.owner===user.uid&&epoch===sessionEpoch;
       if(!valid()||!Number.isSafeInteger(guard.finishedAt))throw new Error('Invalid progress session');
       // Unique daily attempts use a deterministic document ID and a single owner-scoped write.
@@ -102,6 +106,9 @@
         tx.set(ref,Object.assign({},row,{quiz_finished_at:guard.finishedAt}),{merge:true});
       });
     }else await ref.set(row,{merge:true});
+    // Whether the write used a transaction or a direct set, its response
+    // must still belong to the captured session before the UI uses it.
+    if(sessionEpoch!==epoch||auth.currentUser?.uid!==user.uid) throw new Error('Account changed during progress write');
     return row;
   }
 

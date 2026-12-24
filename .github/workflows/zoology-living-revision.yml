@@ -36,7 +36,12 @@ jobs:
             try {
               for(const width of [320,360,390,768,1440]){
                 const page=await browser.newPage({viewport:{width,height:900}});
-                await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+                await page.route('**/*',route=>{
+                  const url=new URL(route.request().url());
+                  if(url.hostname!=='127.0.0.1')return route.abort();
+                  if(/central-(auth|config)[.]js$/.test(url.pathname))return route.fulfill({contentType:'application/javascript',body:''});
+                  return route.continue();
+                });
                 const id='zoo-Diversity%20in%20Living%20World--What%20is%20Living%3F';
                 const query=new URLSearchParams({concept:'What is Living?',conceptId:id});
                 await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+query);
@@ -243,7 +248,9 @@ jobs:
                   const watch=req=>{if(req.url().includes('/question-banks/question-banks/'))duplicatePaths.push(req.url());};
                   page.on('request',watch);
                   await page.goto('http://127.0.0.1:8765/zoology-mcq.html?'+practiceQuery);
-                  await page.waitForFunction(()=>document.getElementById('counter')?.textContent==='Question 1 of 30',{},{timeout:10000});
+                  console.log('Checking rewritten practice route',topic,unit,width);
+                  await page.waitForFunction(()=>document.getElementById('counter')?.textContent==='Question 1 of 30'||document.getElementById('counter')?.textContent==='Question bank unavailable',{},{timeout:10000});
+                  assert.equal(await page.locator('#counter').innerText(),'Question 1 of 30',topic+' '+unit+' '+width);
                   assert.equal(await page.locator('#notice').isVisible(),false,topic+' unavailable at '+width);
                   assert.ok(await page.locator('#question').innerText()!=='Loading your questions…');
                   assert.equal(await page.locator('#options .option').count(),4);

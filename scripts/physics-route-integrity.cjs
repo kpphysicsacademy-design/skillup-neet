@@ -4,10 +4,10 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const ctx={window:{}};vm.runInNewContext(read('physics-400-concepts-base.js'),ctx);
 const units=ctx.window.SKILLUP_PHYSICS_400;
-const router=read('physics-path-concept-3.html').match(/<script>\(function\(\)\{'use strict';[\s\S]*?<\/script>/)[0].slice(8,-9);
+const router=require('../assets/skillup-physics-routes.js');
 const rows=[],groups={};
 for(const [,unit,concepts] of units)for(const concept of concepts){
- let target;vm.runInNewContext(router,{URLSearchParams,location:{search:'?concept='+encodeURIComponent(concept),replace:x=>target=x},sessionStorage:{setItem(){}},document:{referrer:'',body:{}}},{timeout:1000});
+ const target=router.resolve(concept);
  const file=target?.split('?')[0],exists=!!file&&fs.existsSync(path.join(root,file)),html=exists?read(file):'';
  const title=html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'';
  const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');

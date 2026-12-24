@@ -18,3 +18,41 @@ Unit 1 (Physics & Measurement) is the reference rollout: 20 concepts, 77 existin
 Run `python3 tests/test_physics_topic_release.py` before publishing. It gates the existing Physical Quantities release contract and verifies Unit 1 coverage, navigation targets, quiz control IDs, explicit answer states and the network-first theme policy.
 
 Browser QA should confirm the question text at mobile and desktop widths, selection states, feedback, advancement, retry, Learn/Simulator links, formula readability and simulator controls. Verify authentication and saved progress with a normal test account; static checks alone are not evidence of runtime behavior.
+
+
+## Whole-path central architecture
+
+The Physics home path reads the existing 20 × 20 curriculum dataset. Both legacy
+concept gateways use `assets/skillup-physics-routes.js` as the only route registry.
+The audit records 400 entries and 397 distinct destinations, including three
+shared destinations retained to protect existing progress identities.
+
+The deployment calls `node scripts/standardize-physics-topics.cjs --apply` before
+SEO enrichment and artifact packaging. The script inventories every root-level
+individual Physics topic route, preserves Unit 1's qualified source markup,
+and attaches the versioned topic stylesheet and presentation adapter to all
+other applicable routes. Split routes receive a consistent heading and two
+real alternate-mode links. Combined routes retain their native button
+controllers and support a direct `?mode=learn|simulator|practice` entry.
+Older topics missing independent mode destinations retain their real links and
+are listed in the audit rather than receiving invented educational content.
+
+The generator does not alter the existing inline script bytes, external script
+references, question banks, saved-progress keys, authentication, simulator
+calculations or quiz logic. Changes to individual visual templates should be
+made in `assets/skillup-physics-topic.css` and the adapter, not by duplicating CSS
+into hundreds of topics. The published artifact—not raw legacy source pages—is
+the assembled design.
+
+### Release checks
+
+- `node scripts/physics-route-integrity.cjs`: curriculum destination inventory.
+- `node --test tests/physics-central-architecture.test.cjs`: registry and source
+  preservation contracts.
+- `node scripts/standardize-physics-topics.cjs --apply --report /tmp/physics-central-routes.json`:
+  assemble the production UI; audit individual legacy exceptions.
+- The central architecture browser workflow checks assembled mobile topic
+  pages, the two alternate mode controls, question visibility, palette,
+  horizontal overflow and representative combined-mode switching. The
+  existing Unit 1 browser and owner-scoped persistence qualification remains
+  independent.

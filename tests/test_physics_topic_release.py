@@ -91,7 +91,7 @@ UNIT_ONE = """physical-quantities units-of-measurement si-base-units derived-uni
 si-prefixes unit-conversion dimensions dimensional-formulae dimensional-constants dimensional-equations
 principle-of-homogeneity significant-figures rounding-off errors-in-measurement least-count
 accuracy-and-precision absolute-uncertainty relative-uncertainty percentage-uncertainty""".split()
-UNIT_THEME = "assets/skillup-physics-topic.css?v=20261224-unit1-v1"
+UNIT_THEME = "assets/skillup-physics-topic.css?v=20261224-unit1-v2"
 
 class TopicMarkup(HTMLParser):
     def __init__(self):
@@ -130,7 +130,14 @@ for slug in UNIT_ONE:
         if not path.is_file():
             fail(f"Unit 1: missing {path.name}")
         parser = TopicMarkup()
-        parser.feed(path.read_text(encoding="utf-8"))
+        html = path.read_text(encoding="utf-8")
+        if re.search(r"Step\s*[123]\s*/\s*3\s*·\s*(?:Practice|Learn|Simulator)", html, re.I):
+            fail(f"Unit 1: redundant step banner on {path.name}")
+        if "Complete the 30-question practice set and review your result." in html:
+            fail(f"Unit 1: redundant practice introduction on {path.name}")
+        if "Practice:'1/3',Learn:'2/3',Simulator:'3/3'" in html:
+            fail(f"Unit 1: generated step label on {path.name}")
+        parser.feed(html)
         if not (parser.mode and parser.theme and parser.title and parser.nav):
             fail(f"Unit 1: missing design contract on {path.name}")
         if parser.mode != "combined":

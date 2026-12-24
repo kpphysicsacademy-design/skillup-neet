@@ -241,6 +241,7 @@ jobs:
                   ['Binomial Nomenclature','Diversity in Living World'],
                   ['Taxonomical Aids','Diversity in Living World'],
                   ['Animal Tissues','Structural Organisation in Animals'],
+                  ['Epithelial Tissue','Structural Organisation in Animals'],
                   ['Biodiversity','Ecology and Environment']
                 ]){
                   const practiceId='zoo-'+encodeURIComponent(unit)+'--'+encodeURIComponent(topic);
@@ -306,18 +307,45 @@ jobs:
                 }
                 console.log('PASS Animal Tissues shared revision and legacy route',width);
                 const epithelialId='zoo-Structural%20Organisation%20in%20Animals--Epithelial%20Tissue';
-                await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+new URLSearchParams({concept:'Epithelial Tissue',conceptId:epithelialId}));
-                await page.waitForURL('**/zoology-epithelial-tissue-cheat-sheet.html?*');
+                const epithelialQuery=new URLSearchParams({concept:'Epithelial Tissue',conceptId:epithelialId});
+                await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+epithelialQuery);
                 assert.equal(await page.locator('h1').textContent(),'Epithelial Tissue');
-                assert.equal(await page.locator('main section').count(),8);
-                assert.equal(await page.locator('main svg:visible').count(),5);
-                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-                for(const link of await page.locator('.actions a').all()){
+                assert.equal(await page.locator('#epithelialSheet .living-card:visible').count(),5);
+                assert.equal(await page.locator('#epithelialSheet .revision-visual .concept-illustration:visible').count(),5);
+                assert.equal(await page.locator('#epithelialSheet svg:visible').count(),5);
+                assert.equal(await page.locator('#epithelialSheet .living-bytes li:visible').count(),15);
+                assert.equal(await page.locator('#epithelialTraps .living-traps li:visible').count(),4);
+                assert.equal(await page.locator('#livingSheet').isVisible(),false);
+                assert.deepEqual(await readHeader(),revisionHeader);
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'tissue overflow '+width);
+                for(const [selector,path] of [['#quickLearnLink','/zoology-quicklearn.html'],['#startQuiz','/zoology-mcq.html']]){
+                  const link=page.locator(selector);
+                  assert.ok(await link.isVisible());
                   const url=new URL(await link.getAttribute('href'),page.url());
+                  assert.equal(url.pathname,path);
                   assert.equal(url.searchParams.get('conceptId'),epithelialId);
+                  assert.equal(url.searchParams.get('concept'),'Epithelial Tissue');
                   assert.ok((await page.request.get(url.href)).ok());
                 }
-                console.log('PASS Epithelial Tissue viewport',width);
+                await page.goto('http://127.0.0.1:8765/zoology-epithelial-tissue-cheat-sheet.html');
+                await page.waitForURL('**/zoology-topic-cheat-sheet.html?*');
+                assert.equal(new URL(page.url()).searchParams.get('conceptId'),epithelialId);
+                assert.equal(await page.locator('#epithelialSheet .living-card:visible').count(),5);
+                await page.goto('http://127.0.0.1:8765/zoology-quicklearn.html?'+epithelialQuery);
+                assert.match(await page.locator('#cardLabel').innerText(),/RECALL CARD 1 OF 24/);
+                await page.locator('#reveal').click();
+                assert.ok(await page.locator('#explanation').isVisible());
+                await page.locator('#next').click();
+                assert.match(await page.locator('#cardLabel').innerText(),/RECALL CARD 2 OF 24/);
+                assert.deepEqual(await readHeader(),revisionHeader);
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Tissues Quick Learn overflow '+width);
+                for(const [selector,path] of [['#quizNavLink','/zoology-mcq.html'],['#cheatSheetNavLink','/zoology-topic-cheat-sheet.html']]){
+                  const url=new URL(await page.locator(selector).getAttribute('href'),page.url());
+                  assert.equal(url.pathname,path);
+                  assert.equal(url.searchParams.get('conceptId'),epithelialId);
+                  assert.equal(url.searchParams.get('concept'),'Epithelial Tissue');
+                }
+                console.log('PASS Epithelial Tissue shared revision and legacy route',width);
                 const connectiveId='zoo-Structural%20Organisation%20in%20Animals--Connective%20Tissue';
                 await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+new URLSearchParams({concept:'Connective Tissue',conceptId:connectiveId}));
                 await page.waitForURL('**/zoology-connective-tissue-cheat-sheet.html?*');

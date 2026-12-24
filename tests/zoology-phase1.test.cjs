@@ -262,6 +262,13 @@ test('Quick Learn resolves the same dedicated question bank as the main quiz for
 });
 
 
+test('Quick Learn retries its question-bank path and rejects incomplete banks',()=>{
+ assert.match(quickLearn,/new URL\('\/question-banks\/ '\+file,location\.origin\)/);
+ assert.match(quickLearn,/new URL\('question-banks\/ '\+file,document\.baseURI\)/);
+ assert.match(quickLearn,/if\(found&&found\.length>=30\)/,'Quick Learn must require a complete 30-question bank');
+ assert.match(quickLearn,/loadBankPath\(pathIndex\+1\)/,'Quick Learn must retry the alternate supported URL after a load failure');
+ assert.match(quickLearn,/20261224-zoology-quicklearn-loader-2/,'Quick Learn bank cache key must be refreshed');
+});
 test('MCQ bank loader retries a relative URL after the root-relative request fails',()=>{
  const start=quiz.indexOf('function loadBank(file){');
  const end=quiz.indexOf('async function persistZoologyProgress',start);

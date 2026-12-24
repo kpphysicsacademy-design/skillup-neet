@@ -187,6 +187,41 @@ jobs:
                   assert.equal(url.searchParams.get('concept'),'Taxonomic Categories');
                 }
                 console.log('PASS Taxonomic Categories revision and Quick Learn viewport',width);
+                const binId='zoo-Diversity%20in%20Living%20World--Binomial%20Nomenclature';
+                const binQuery=new URLSearchParams({concept:'Binomial Nomenclature',conceptId:binId});
+                await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+binQuery);
+                assert.equal(await page.locator('#binomOverview .living-card:visible').count(),5);
+                assert.equal(await page.locator('#binomOverview .revision-visual .concept-illustration:visible').count(),5);
+                assert.equal(await page.locator('#binomOverview .living-bytes li:visible').count(),15);
+                assert.equal(await page.locator('#binomRecall .living-traps li:visible').count(),4);
+                assert.equal(await page.locator('#livingSheet').isVisible(),false);
+                assert.equal(await page.locator('#taxCatOverview').isVisible(),false);
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Binomial Nomenclature overflow '+width);
+                assert.deepEqual(await readHeader(),revisionHeader);
+                for(const [selector,path] of [['#quickLearnLink','/zoology-quicklearn.html'],['#startQuiz','/zoology-mcq.html']]){
+                  const link=page.locator(selector);
+                  assert.ok(await link.isVisible());
+                  const url=new URL(await link.getAttribute('href'),page.url());
+                  assert.equal(url.pathname,path);
+                  assert.equal(url.searchParams.get('conceptId'),binId);
+                  assert.equal(url.searchParams.get('concept'),'Binomial Nomenclature');
+                  assert.ok((await page.request.get(url.href)).ok());
+                }
+                await page.goto('http://127.0.0.1:8765/zoology-quicklearn.html?'+binQuery);
+                assert.match(await page.locator('#cardLabel').innerText(),/RECALL CARD 1 OF 24/);
+                await page.locator('#reveal').click();
+                assert.ok(await page.locator('#explanation').isVisible());
+                await page.locator('#next').click();
+                assert.match(await page.locator('#cardLabel').innerText(),/RECALL CARD 2 OF 24/);
+                assert.deepEqual(await readHeader(),revisionHeader);
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Binomial Nomenclature Quick Learn overflow '+width);
+                for(const [selector,path] of [['#quizNavLink','/zoology-mcq.html'],['#cheatSheetNavLink','/zoology-topic-cheat-sheet.html']]){
+                  const url=new URL(await page.locator(selector).getAttribute('href'),page.url());
+                  assert.equal(url.pathname,path);
+                  assert.equal(url.searchParams.get('conceptId'),binId);
+                  assert.equal(url.searchParams.get('concept'),'Binomial Nomenclature');
+                }
+                console.log('PASS Binomial Nomenclature revision and Quick Learn viewport',width);
                 const tissueId='zoo-Structural%20Organisation%20in%20Animals--Animal%20Tissues';
                 await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+new URLSearchParams({concept:'Animal Tissues',conceptId:tissueId}));
                 await page.waitForURL('**/zoology-animal-tissues-cheat-sheet.html?*');

@@ -81,3 +81,78 @@ print("PASS: 3 pages share the versioned stylesheet, topic hero and complete 3-w
 print("PASS: neutral/selected/correct/incorrect answer states are explicit")
 print("PASS: all 30 MCQs, quiz controls and 9 converter families are present")
 print("PASS: service-worker cache version and fresh-theme policy are updated")
+
+# Unit 1 universal-design regression gate. Keep every existing entry route working;
+# Dimensions has a combined Learn/Simulator/Practice page rather than split routes.
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
+
+UNIT_ONE = """physical-quantities units-of-measurement si-base-units derived-units unit-systems
+si-prefixes unit-conversion dimensions dimensional-formulae dimensional-constants dimensional-equations
+principle-of-homogeneity significant-figures rounding-off errors-in-measurement least-count
+accuracy-and-precision absolute-uncertainty relative-uncertainty percentage-uncertainty""".split()
+UNIT_THEME = "assets/skillup-physics-topic.css?v=20261224-unit1-v1"
+
+class TopicMarkup(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.mode = None
+        self.theme = False
+        self.title = False
+        self.ids = set()
+        self.nav_depth = 0
+        self.nav = False
+        self.nav_links = []
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if "id" in a:
+            self.ids.add(a["id"])
+        if tag == "body":
+            self.mode = a.get("data-unit-design")
+        if tag == "link" and a.get("href") == UNIT_THEME:
+            self.theme = True
+        if tag == "h1" and "data-unit-heading" in a:
+            self.title = True
+        if tag in ("nav", "div") and "data-unit-nav" in a:
+            self.nav = True
+            self.nav_depth = 1
+        if self.nav_depth and tag == "a" and "data-unit-mode" in a:
+            self.nav_links.append((a["data-unit-mode"], a.get("href"), "hidden" in a))
+    def handle_endtag(self, tag):
+        if self.nav_depth and tag == "nav":
+            self.nav_depth = 0
+
+checked = 0
+for slug in UNIT_ONE:
+    suffixes = ("",) if slug == "dimensions" else ("", "-learn", "-practice", "-simulator")
+    for suffix in suffixes:
+        path = ROOT / f"physics-{slug}{suffix}.html"
+        if not path.is_file():
+            fail(f"Unit 1: missing {path.name}")
+        parser = TopicMarkup()
+        parser.feed(path.read_text(encoding="utf-8"))
+        if not (parser.mode and parser.theme and parser.title and parser.nav):
+            fail(f"Unit 1: missing design contract on {path.name}")
+        if parser.mode != "combined":
+            others = {"learn", "simulator", "practice"} - {parser.mode}
+            visible = [(mode, href) for mode, href, hidden in parser.nav_links if not hidden]
+            if len(visible) != 2 or {mode for mode, _ in visible} != others:
+                fail(f"Unit 1: expected two other learning modes on {path.name}")
+            for mode, href in visible:
+                if not href or not (ROOT / urlsplit(href).path.lstrip("/")).is_file():
+                    fail(f"Unit 1: invalid {mode} target on {path.name}: {href}")
+        if suffix == "-practice" or slug == "dimensions":
+            if not {"question", "options", "check", "feedback"}.issubset(parser.ids):
+                fail(f"Unit 1: quiz controls missing on {path.name}")
+        checked += 1
+
+unit_css = (ROOT / UNIT_THEME.split("?")[0]).read_text(encoding="utf-8")
+for case in ('[data-state="selected"]', '[data-state="correct"]', '[data-state="wrong"]', '#question', '#options', ':focus-visible', '[hidden]'):
+    if case not in unit_css:
+        fail(f"Unit 1: shared stylesheet lacks {case}")
+if "/assets/skillup-physics-topic.css" not in sw:
+    fail("Unit 1: service worker does not refresh shared design network-first")
+if checked != 77:
+    fail(f"Unit 1: expected 77 existing routes, checked {checked}")
+print(f"PASS: {len(UNIT_ONE)} Unit 1 concepts, {checked} routes share the versioned design")
+print("PASS: split routes have two valid alternative modes; combined modes and quiz controls retained")

@@ -1,6 +1,6 @@
 (() => {
   // Opt-in Practice Standard owns its own UI; retain shared services, skip legacy themes.
-  const standardPractice = document.body?.classList.contains('su-practice') === true;
+  const standardPractice = document.body?.classList.contains('su-practice') === true || document.body?.hasAttribute('data-unit-design') === true;
   // Keep PWA and same-site WebView support; restore the shared footer on app destinations.
   if (!document.querySelector('link[rel="manifest"]')) {
     const pwaManifest = document.createElement('link');

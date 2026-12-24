@@ -47,13 +47,18 @@ body.pq-bright main #options .option.selected:not(.correct):not(.wrong){backgrou
 body.pq-bright main .actions .btn{min-height:50px!important;border-radius:11px!important}
 body.pq-bright main :is(a,button):focus-visible{outline:3px solid #3478f6!important;outline-offset:3px!important}
 @media(max-width:430px){body.pq-bright main{width:calc(100% - 20px)!important;margin-top:12px!important}body.pq-bright main nav.pq-practice-nav{gap:8px!important}body.pq-bright main nav.pq-practice-nav>a.pq-practice-link{min-height:48px!important;padding:8px 5px!important;font-size:13px!important}}
-</style></head>
-<body class="pq-bright">
+</style><link rel="stylesheet" href="assets/skillup-physics-topic.css?v=20261224-unit1-v1">
+</head>
+<body class="pq-bright" data-unit-design="practice">
 <header><div class="nav"><a class="back" href="physics-home-fast.html" aria-label="Back to Physics Path">←</a><div class="brand">SkillUp<small>PHYSICS • EASY MODE</small></div><div class="pill xp">⭐ <span id="xp">0</span> XP</div><div class="pill streak">🔥 <span id="streak">0</span> streak</div></div></header>
 <main>
-<section class="hero page-hero" hidden aria-hidden="true"><h1><a href="physics-physical-quantities-practice.html" aria-current="page">Physical Quantities · Practice</a></h1></section>
-<nav class="pq-practice-nav page-tabs" aria-label="Physical Quantities pages"><a class="pq-practice-link" href="physics-physical-quantities.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v15M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v14h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/></svg>Learn</a><a class="pq-practice-link" href="physics-physical-quantities-simulator.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="white"/><circle cx="16" cy="12" r="2" fill="white"/><circle cx="10" cy="18" r="2" fill="white"/></svg>Simulator</a></nav>
+<h1 data-unit-heading="true"><a href="physics-physical-quantities-practice.html" aria-current="page">Physical Quantities</a> <span class="unit-mode-title">· Practice</span></h1>
+<nav class="pq-practice-nav page-tabs" aria-label="Physical Quantities pages" data-unit-nav="true"><a class="pq-practice-link" href="physics-physical-quantities.html" data-unit-mode="learn">Learn</a><a class="pq-practice-link" href="physics-physical-quantities-simulator.html" data-unit-mode="simulator">Simulator</a></nav>
+
+<section class="hero page-hero" hidden aria-hidden="true"></section>
+
 <div id="syncStatus" class="sync-status" role="status" aria-live="polite" data-state="syncing">⟳ Loading saved progress…</div>
+<div class="page-progress" id="pageProgress" role="status" aria-live="polite">Sign in to track page progress</div>
 <section class="progress-card" aria-label="Quiz progress"><div class="progress-line"><span id="progressText">Question 1 of 30</span><span id="percent">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></section>
 <section class="quiz-card" id="quiz" aria-live="polite"><div class="qmeta" id="qmeta">FOUNDATION · QUESTION 1</div><h2 class="question" id="question">Loading question…</h2><div class="options" id="options"></div><div class="feedback" id="feedback" role="status"></div><div class="actions"><button class="btn check" id="check" type="button" disabled>Check answer</button><button class="btn continue" id="continue" type="button" style="background:#e8f5e9!important;color:#14532d!important;border:1px solid #86b98a!important;box-shadow:none!important">Continue →</button></div></section>
 <div id="finishSlot"></div>
@@ -98,7 +103,7 @@ const bank=[
 const $=id=>document.getElementById(id);
 let questions=bank.map((x,i)=>({id:i+1,q:x[0],o:x[1],a:x[2],e:x[3]}));
 let index=0,score=0,streak=0,selected=null,locked=false,wrong=[];
-let storageKey=null,restored=false,completed=false,cloudRef=null,quizUid=null,writeQueue=Promise.resolve(),saveRevision=0;
+let storageKey=null,restored=false,completed=false,cloudRef=null,quizUid=null,writeQueue=Promise.resolve(),saveRevision=0,quizReady=false;
 const allQuestions=()=>bank.map((x,i)=>({id:i+1,q:x[0],o:x[1],a:x[2],e:x[3]}));
 const validState=s=>s&&s.v===2&&typeof s.updatedAt==='number'&&Number.isFinite(s.updatedAt)&&
  Array.isArray(s.questionIds)&&s.questionIds.length>0&&s.questionIds.length<=bank.length&&
@@ -149,6 +154,7 @@ async function initializeQuiz(uid){
   try{const snap=await cloudRef.get();if(snap.exists)remote=snap.data().quiz_state;}catch(e){console.warn('Cloud quiz load failed; using local copy',e);}
  }
  const chosen=validState(remote)&&(!validState(local)||remote.updatedAt>local.updatedAt)?remote:local;
+ quizReady=true;
  if(validState(chosen)){
   applyState(chosen);
   // Persist the recovered cursor immediately. Without this, each refresh after
@@ -160,9 +166,9 @@ async function initializeQuiz(uid){
  syncStatus('saved',validState(chosen)?'✓ Progress restored':'✓ Ready — auto-save enabled');
 }
 window.addEventListener('skillup-quiz-auth-ready',event=>{initializeQuiz(event.detail.uid).catch(console.error);});
-// Render the first question immediately; authentication should restore progress, not block the quiz UI.
+// Render the question immediately, but enable answers only after owner-scoped progress is restored.
 updateScore();
-syncStatus('ready','✓ Quiz ready — restoring saved progress when signed in');
+syncStatus('loading','⟳ Loading saved progress…');
 render();
 function stage(i){return 'PHYSICAL QUANTITIES'}
 function render(){
@@ -178,10 +184,10 @@ function render(){
  $('continue').className='btn continue';$('continue').hidden=true;
  const list=$('options');list.replaceChildren();
  item.o.forEach((answer,j)=>{
-  const b=document.createElement('button');b.type='button';b.className='option';
+  const b=document.createElement('button');b.type='button';b.className='option';b.disabled=!quizReady;
   const letter=document.createElement('span');letter.className='letter';letter.textContent=String.fromCharCode(65+j);
   const label=document.createElement('span');label.textContent=answer;b.append(letter,label);
-  b.addEventListener('click',()=>{if(locked)return;selected=j;list.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;});
+  b.addEventListener('click',()=>{if(!quizReady||locked)return;selected=j;list.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;});
   list.append(b);
  });
  if(!$('question').textContent||list.children.length!==4)throw new Error('Question failed to render');
@@ -234,5 +240,5 @@ try{if(bank.length!==30)throw new Error('Expected 30 questions');}catch(err){$('
 <script defer src="central-config.js"></script><script defer src="central-auth.js"></script>
 <script>document.addEventListener('DOMContentLoaded',async function(){if(window.SkillUpAuth){const session=await window.SkillUpAuth.requireAuth(location.href);if(session){const uid=session.user&&session.user.uid;if(uid)window.dispatchEvent(new CustomEvent('skillup-quiz-auth-ready',{detail:{uid}}));}}},{once:true});</script>
 <script src="/skillup-eye-shield.js?v=20261013-eye-shield-v1"></script>
-<script src="/shared-nav.js?v=20261125-central-design-system-v2"></script>
+<script src="/shared-nav.js?v=20261224-unit1-v1"></script>
 <script defer src="physics-page-completion.js?v=20261210-owner-v2"></script><script>document.addEventListener('DOMContentLoaded',()=>{window.PhysicsPageCompletion.mount({concept:'physical-quantities',kind:'practice',auth:window.SkillUpAuth?.auth,storage:localStorage,element:document.getElementById('pageProgress'),panel:document.querySelector('.card'),slot:document.getElementById('finishSlot'),reload:()=>location.reload()});},{once:true});</script></body></html>

@@ -348,5 +348,28 @@
     else initChemistryLearnHistory();
   }
 
+  // Shared MathJax standard for Physics Learn routes.
+  // Explicit *-learn pages plus legacy topic pages whose own navigation marks Learn as active.
+  const isPhysicsLearnRoute = /^\\/physics-.*(?:-learn)?\\.html$/i.test(location.pathname) &&
+    (/-learn\\.html$/i.test(location.pathname) || location.pathname === '/physics-velocity.html');
+  if (isPhysicsLearnRoute && !document.getElementById('MathJax-script')) {
+    window.MathJax = window.MathJax || {
+      tex: {
+        inlineMath: [['\\\\(', '\\\\)']],
+        displayMath: [['\\\\[', '\\\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      chtml: { scale: 1, displayAlign: 'center' }
+    };
+    const mathJaxScript = document.createElement('script');
+    mathJaxScript.id = 'MathJax-script';
+    mathJaxScript.async = true;
+    mathJaxScript.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js';
+    document.head.appendChild(mathJaxScript);
+  }
+
   // 548 quiz-related HTML routes verified to load this shared theme.
 })();

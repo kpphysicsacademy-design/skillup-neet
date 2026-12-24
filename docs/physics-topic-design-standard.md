@@ -11,6 +11,8 @@ Unit 1 (Physics & Measurement) is the reference rollout: 20 concepts, 77 existin
 - Keep a 720px maximum content column, readable dark text, white neutral answers, blue selection, green correct feedback, and red incorrect feedback. Maintain visible keyboard focus, mobile tap targets, and no forced visibility of hidden quiz or simulator panels.
 - Retain the existing question bank, quiz scoring, feedback, simulator calculations, progress ownership, authentication and completion logic. The rollout is a presentation migration, not a question-bank/engine migration.
 
+- Use SI Prefixes as the visual reference in Learn, Simulator and Practice: white content cards, plain progress indicators, paired navigation buttons and uncluttered titles. Do not show numbered mode-step banners or generic practice instructions that duplicate the actual progress indicator. Retain useful instructional content, real progress and authentication.
+
 ## Verification
 
 Run `python3 tests/test_physics_topic_release.py` before publishing. It gates the existing Physical Quantities release contract and verifies Unit 1 coverage, navigation targets, quiz control IDs, explicit answer states and the network-first theme policy.

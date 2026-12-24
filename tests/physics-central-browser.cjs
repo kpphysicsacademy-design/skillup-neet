@@ -33,6 +33,13 @@ async function verify(page,record){
    if(record.kind==='practice')await question.waitFor({timeout:4000});
    if(await question.isVisible()){
     await page.waitForFunction(()=>document.querySelector('#question')?.textContent.trim().length>0,null,{timeout:4000});
+    if(record.file==='physics-dimensional-analysis-legacy-practice.html'){
+     assert.equal(await page.locator('#options button').count(),4,'legacy quiz options');
+     await page.locator('#options button').first().click();
+     await page.locator('#check').click();
+     await page.locator('#next').click();
+     assert.match(await question.textContent(),/velocity/i,'legacy quiz advances');
+    }
     const color=await question.evaluate(e=>getComputedStyle(e).color);
     assert.equal(color,'rgb(23, 43, 77)','question contrast');
    }

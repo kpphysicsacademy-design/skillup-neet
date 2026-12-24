@@ -391,7 +391,7 @@ function loadBank(file){return new Promise((resolve,reject)=>{
  const tryNext=()=>{
   if(attempt>=paths.length){reject(lastError||new Error('Question bank unavailable: '+file));return;}
   const script=document.createElement('script');
-  script.src=paths[attempt++]+'?v=20261206-zoology-bank-isolation-3';
+  script.src=paths[attempt++]+'?v=20261224-zoology-biodiversity-loader-repair-1';
   script.async=true;
   script.onload=()=>{
    const found=resolveBankArray(file,window);
@@ -515,20 +515,13 @@ function startZoologyQuiz(source,conceptName){
  next.onclick=()=>{if(!checked){checkAnswer();return;}if(i<questions.length-1){i++;render();window.scrollTo({top:0,behavior:'smooth'});}else finish();};
  document.getElementById('restart').onclick=()=>reset(false);document.getElementById('retryWrong').onclick=()=>reset(true);render();
 }
-// Dedicated Biodiversity loading path: exact bank only, fresh script request on retry.
+// Biodiversity uses the same resilient loader as every other Zoology bank.
+// This preserves exact bank isolation while retrying both root-relative and
+// page-relative URLs instead of failing after a single root-path request.
 async function loadBiodiversityBank(){
  const file=candidates(requested)[0];
- const expected=BANK_GLOBALS[file];
- if(!expected)throw new Error('Unknown Biodiversity bank');
- return new Promise((resolve,reject)=>{
-  const script=document.createElement('script');
-  const url=new URL('/question-banks/'+file,location.origin);
-  url.searchParams.set('v','20261206-biodiversity-rebuild-1');
-  script.src=url.href;
-  script.onload=()=>{const bank=resolveBankArray(file,window);if(bank&&bank.length===30)resolve(bank);else reject(new Error('Invalid Biodiversity bank'));};
-  script.onerror=()=>reject(new Error('Biodiversity bank request failed'));
-  document.head.appendChild(script);
- });
+ if(!file||!BANK_GLOBALS[file])throw new Error('Unknown Biodiversity bank');
+ return loadBank(file);
 }
 async function load(){
  if(!requested){showNotice('No concept was supplied. Return to the Zoology Path and select a concept.');return;}

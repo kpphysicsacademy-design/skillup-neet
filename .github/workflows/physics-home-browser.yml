@@ -4,6 +4,7 @@ on:
     paths:
       - physics-home-fast.html
       - physics-400-concepts-base.js
+      - assets/skillup-physics-topic.css
       - .github/workflows/physics-home-browser.yml
 jobs:
   browser:
@@ -26,9 +27,22 @@ jobs:
               for(const width of [320,360,390,768,1440]){
                 const page=await browser.newPage({viewport:{width,height:850}});
                 await page.route('https://**/*',r=>r.abort());
-                await page.route('**/central-auth.js',r=>r.fulfill({contentType:'application/javascript',body:'window.SkillUpAuth={requireAuth:async()=>true};'}));
+                await page.route('**/central-auth.js',r=>r.fulfill({contentType:'application/javascript',body:`const user={uid:'layout-test'};let listener;window.SkillUpAuth={auth:{currentUser:user,onAuthStateChanged(fn){listener=fn;queueMicrotask(()=>fn(user));}},requireAuth:async()=>({user}),getProgress:async function(){return [{user_id:'layout-test',subject:'physics',topic:'physical_quantities_practice',quiz_state:{v:2,score:4,questionIds:[1,2,3,4,5],updatedAt:1}},{user_id:'layout-test',subject:'Physics',topic:'wave_motion_practice',quiz_state:{v:2,score:3,ids:[0,1,2],updatedAt:2}},{user_id:'other',subject:'physics',topic:'other_practice',quiz_state:{v:2,score:6,ids:[1,2,3,4,5,6],updatedAt:2}},{user_id:'layout-test',subject:'chemistry',topic:'other_practice',quiz_state:{v:2,score:5,ids:[1,2,3,4,5],updatedAt:2}},{user_id:'layout-test',subject:'physics',topic:'bad_practice',quiz_state:{v:2,score:9,ids:[1],updatedAt:2}}]}};window.testSignOut=()=>{window.SkillUpAuth.auth.currentUser=null;listener(null);};`}));
                 await page.goto('http://127.0.0.1:8765/physics-home-fast.html?v=12');
                 await page.locator('.chapter a').first().waitFor();
+                await page.locator('#physics-path-xp[data-status="ready"]').waitFor();
+                assert.equal(await page.locator('#physics-path-xp-value').textContent(),'70','saved XP uses valid owner-scoped practice scores');
+                const checkHeader=()=>page.evaluate(()=>{
+                  const h=document.querySelector('.su-subject-header').getBoundingClientRect();
+                  const items=['.su-subject-brand','#physics-path-xp','.home-menu-toggle'].map(s=>document.querySelector(s).getBoundingClientRect());
+                  return h.top>=-1&&h.top<=1&&items.every(r=>r.left>=0&&r.right<=innerWidth+1&&Math.abs((r.top+r.bottom)/2-(h.top+h.bottom)/2)<=2)&&items.every((r,i)=>i===0||r.left>=items[i-1].right-1);
+                });
+                assert(await checkHeader(),'brand, saved XP and menu share one row');
+                await page.evaluate(()=>window.scrollTo(0,900));
+                assert(await checkHeader(),'header and XP stay sticky while scrolling');
+                await page.evaluate(()=>window.testSignOut());
+                assert.equal(await page.locator('#physics-path-xp-value').textContent(),'—','sign-out clears saved XP');
+                await page.evaluate(()=>window.scrollTo(0,0));
                 const expected=await page.evaluate(()=>window.SKILLUP_PHYSICS_400.flatMap(u=>u[2]));
                 assert.equal(expected.length,400);
                 for(let i=0;i<25;i++){

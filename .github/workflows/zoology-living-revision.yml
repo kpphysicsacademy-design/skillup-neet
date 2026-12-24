@@ -246,6 +246,7 @@ jobs:
                   ['Muscular Tissue','Structural Organisation in Animals'],
                   ['Neural Tissue','Structural Organisation in Animals'],
                   ['Cockroach: Morphology and Anatomy','Structural Organisation in Animals'],
+                  ['Cockroach: Digestive System','Structural Organisation in Animals'],
                   ['Biodiversity','Ecology and Environment']
                 ]){
                   const practiceId='zoo-'+encodeURIComponent(unit)+'--'+encodeURIComponent(topic);
@@ -497,6 +498,41 @@ jobs:
                   assert.equal(url.searchParams.get('concept'),'Cockroach: Morphology and Anatomy');
                 }
                 console.log('PASS Cockroach: Morphology and Anatomy shared revision',width);
+                const cockroachDigestId='zoo-Structural%20Organisation%20in%20Animals--Cockroach%3A%20Digestive%20System';
+                const cockroachDigestQuery=new URLSearchParams({concept:'Cockroach: Digestive System',conceptId:cockroachDigestId});
+                await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+cockroachDigestQuery);
+                assert.equal(await page.locator('h1').textContent(),'Cockroach: Digestive System');
+                assert.equal(await page.locator('#cockroachDigestSheet .living-card:visible').count(),5);
+                assert.equal(await page.locator('#cockroachDigestSheet .revision-visual .concept-illustration:visible').count(),5);
+                assert.equal(await page.locator('#cockroachDigestSheet .living-bytes li:visible').count(),15);
+                assert.equal(await page.locator('#cockroachDigestTraps .living-traps li:visible').count(),4);
+                assert.equal(await page.locator('#livingSheet').isVisible(),false);
+                assert.deepEqual(await readHeader(),revisionHeader);
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'tissue overflow '+width);
+                for(const [selector,path] of [['#quickLearnLink','/zoology-quicklearn.html'],['#startQuiz','/zoology-mcq.html']]){
+                  const link=page.locator(selector);
+                  assert.ok(await link.isVisible());
+                  const url=new URL(await link.getAttribute('href'),page.url());
+                  assert.equal(url.pathname,path);
+                  assert.equal(url.searchParams.get('conceptId'),cockroachDigestId);
+                  assert.equal(url.searchParams.get('concept'),'Cockroach: Digestive System');
+                  assert.ok((await page.request.get(url.href)).ok());
+                }
+                await page.goto('http://127.0.0.1:8765/zoology-quicklearn.html?'+cockroachDigestQuery);
+                assert.match(await page.locator('#cardLabel').innerText(),/RECALL CARD 1 OF 24/);
+                await page.locator('#reveal').click();
+                assert.ok(await page.locator('#explanation').isVisible());
+                await page.locator('#next').click();
+                assert.match(await page.locator('#cardLabel').innerText(),/RECALL CARD 2 OF 24/);
+                assert.deepEqual(await readHeader(),revisionHeader);
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Tissues Quick Learn overflow '+width);
+                for(const [selector,path] of [['#quizNavLink','/zoology-mcq.html'],['#cheatSheetNavLink','/zoology-topic-cheat-sheet.html']]){
+                  const url=new URL(await page.locator(selector).getAttribute('href'),page.url());
+                  assert.equal(url.pathname,path);
+                  assert.equal(url.searchParams.get('conceptId'),cockroachDigestId);
+                  assert.equal(url.searchParams.get('concept'),'Cockroach: Digestive System');
+                }
+                console.log('PASS Cockroach: Digestive System shared revision',width);
                 await page.close();
               }
             }finally{await browser.close();}

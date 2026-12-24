@@ -120,12 +120,14 @@ test('every Zoology catalog concept resolves to an executable dedicated MCQ bank
     try{
      const bankContext={window:{}};vm.createContext(bankContext);
      vm.runInContext(fs.readFileSync(bankPath,'utf8'),bankContext);
-     const arrays=Object.values(bankContext.window).filter(Array.isArray);
-     const valid=arrays.some(rows=>rows.length>0&&rows.every(row=>
-      row&&typeof row==='object'&&typeof row.q==='string'&&Array.isArray(row.o)&&row.o.length>=2&&'a'in row&&
-      ((Number.isInteger(row.a)&&row.a>=0&&row.a<row.o.length)||(typeof row.a==='string'&&(row.o.includes(row.a)||(/^[A-D]$/i.test(row.a.trim())&&row.a.trim().toUpperCase().charCodeAt(0)-65<row.o.length))))
-     ));
-     result={valid,error:valid?'':'no valid q/o/a MCQ array exported'};
+     const resolver=loaderContext(id);
+     const rows=resolver.resolveBankArray(file,bankContext.window);
+     const valid=Array.isArray(rows)&&rows.length>=30&&rows.every(row=>
+      row&&typeof row==='object'&&typeof row.q==='string'&&row.q.trim()&&Array.isArray(row.o)&&row.o.length>=2&&
+      row.o.every(option=>typeof option==='string'&&option.trim())&&new Set(row.o.map(option=>option.trim())).size===row.o.length&&
+      resolver.answerIndex(row)>=0
+     );
+     result={valid,error:valid?'':!Array.isArray(rows)?'loader did not resolve the declared bank global':Array.isArray(rows)&&rows.length<30?'bank contains fewer than 30 valid questions':'resolved bank contains invalid MCQ rows'};
     }catch(error){result={valid:false,error:error.message};}
     bankCache.set(file,result);
    }

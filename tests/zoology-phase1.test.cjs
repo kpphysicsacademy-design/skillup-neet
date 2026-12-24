@@ -276,7 +276,21 @@ test('Quick Learn keeps the focused question-and-explanation experience',()=>{
  assert.ok(quickLearn.includes('id="previous"'));
  assert.ok(quickLearn.includes('id="next"'));
  assert.doesNotMatch(quickLearn,/id="(?:options|xp|streak|progress|sheetLink|startQuiz)"/);
- assert.doesNotMatch(quickLearn,/zoology-topic-cheat-sheet\.html/);
+ // Revision navigation is now explicitly permitted, without adding quiz controls or scoring.
+ assert.match(quickLearn,/id="cheatSheetNavLink" href="zoology-topic-cheat-sheet\.html"/);
+ assert.match(quickLearn,/getElementById\('cheatSheetNavLink'\)\.href='zoology-topic-cheat-sheet\.html\?concept='\+conceptUrl/,'Cheat Sheet must preserve topic and conceptId');
+ assert.doesNotMatch(quickLearn,/saveQuizProgress|submitQuizResult/);
+});
+test('Both revision pages share the Practice-style icons and two topic navigation links',()=>{
+ for(const page of [quickLearn,cheatSheet]){
+  assert.match(page,/⭐ <span class="revision-xp">0<\/span> XP/);
+  assert.match(page,/🔥 <span class="revision-streak">0<\/span> streak/);
+  assert.match(page,/background:#eaf0ff!important/);
+  const nav=page.match(/<nav class="learning-links revision-links"[^>]*>([\s\S]*?)<\/nav>/);
+  assert.ok(nav);
+  assert.equal((nav[1].match(/<a /g)||[]).length,2);
+ }
+ assert.match(cheatSheet,/getElementById\('quickLearnLink'\)\.href='zoology-quicklearn\.html\?concept='\+enc\+conceptSuffix/);
 });
 
 test('Quick Learn resolves the same dedicated question bank as the main quiz for every Zoology concept',()=>{

@@ -1,0 +1,209 @@
+name: Deploy Physics-only overlay to GitHub Pages
+
+# A separate release lane: leaves the full-site deploy and all its gates intact.
+on:
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: "Space-separated Physics HTML or central Physics asset paths"
+        required: true
+        default: "physics-velocity.html"
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - '.github/physics-release-paths.txt'
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Resolve approved Physics targets
+        env:
+          REQUESTED_PATHS: ${{ inputs.paths }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$REQUESTED_PATHS" ]]; then
+            printf '%s\n' "$REQUESTED_PATHS" > /tmp/physics-targets.txt
+          else
+            cp .github/physics-release-paths.txt /tmp/physics-targets.txt
+          fi
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          entries = Path('/tmp/physics-targets.txt').read_text().split()
+          allowed = re.compile(r'(?:physics-[a-z0-9-]+\.html|assets/skillup-physics-(?:routes\.js|shell\.js|topic\.css))')
+          if not entries or len(entries) != len(set(entries)):
+              raise SystemExit('Select a nonempty list of distinct Physics paths.')
+          for name in entries:
+              if not allowed.fullmatch(name) or not Path(name).is_file() or Path(name).is_symlink():
+                  raise SystemExit(f'Not a permitted Physics release target: {name}')
+          Path('/tmp/physics-targets.txt').write_text('\n'.join(entries) + '\n')
+          PY
+
+      - name: Locate the currently published Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 3 --max-time 30 \
+            "https://skillupedu.in/release-version.json?physics=${GITHUB_RUN_ID}" > /tmp/live-release.json
+          live_sha=$(jq -er '.commit | select(test("^[0-9a-f]{40}$"))' /tmp/live-release.json)
+          mkdir -p /tmp/physics-baseline-download
+          found=false
+          for run in $(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$live_sha&per_page=100" --jq '.workflow_runs[] | select(.status == "completed") | select(.name == "Deploy SkillUp NEET to GitHub Pages" or .name == "Deploy Physics-only overlay to GitHub Pages") | .id'); do
+            if ! gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" --jq '.jobs[] | select(.name == "deploy" and .conclusion == "success") | .id' | grep -q .; then
+              continue
+            fi
+            if ! gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id' | grep -q .; then
+              continue
+            fi
+            if gh run download "$run" --repo "$GITHUB_REPOSITORY" --name github-pages --dir /tmp/physics-baseline-download; then
+              found=true
+              break
+            fi
+          done
+          if [[ "$found" != true ]]; then
+            echo "::error::No retained artifact matches the live release. A successful full-site release must initialize the baseline; nothing will be published."
+            exit 1
+          fi
+          python3 - <<'PY'
+          import hashlib, json, tarfile
+          from pathlib import Path
+          root = Path('/tmp/physics-production')
+          root.mkdir()
+          with tarfile.open('/tmp/physics-baseline-download/artifact.tar') as archive:
+              for member in archive.getmembers():
+                  if not (member.isfile() or member.isdir()):
+                      raise ValueError('Unexpected archive entry: ' + member.name)
+              archive.extractall(root, filter='data')
+          expected = json.loads(Path('/tmp/live-release.json').read_text())
+          actual = json.loads((root / 'release-version.json').read_text())
+          if actual != expected:
+              raise SystemExit('Baseline artifact does not match live metadata.')
+          for name, digest in expected['files'].items():
+              file = (root / name).resolve()
+              if root.resolve() not in file.parents or hashlib.sha256(file.read_bytes()).hexdigest() != digest:
+                  raise SystemExit('Baseline file checksum differs: ' + name)
+          print('Verified published baseline:', expected['commit'])
+          PY
+
+      - name: Qualify and assemble Physics only
+        run: |
+          set -euo pipefail
+          python3 tests/test_physics_topic_release.py
+          node --test tests/physics-central-architecture.test.cjs
+          node scripts/standardize-physics-topics.cjs --apply --report /tmp/physics-central-routes.json
+          python3 .github/scripts/rewrite-question-bank-paths.py
+          python3 .github/scripts/seo-enrich.py
+
+      - name: Overlay selected Physics files and regenerate release fingerprint
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, shutil
+          from pathlib import Path
+          root = Path('/tmp/physics-production')
+          targets = Path('/tmp/physics-targets.txt').read_text().splitlines()
+          # Hash the full inherited artifact, not just the release manifest.
+          def snapshot():
+              return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file()}
+          before = snapshot()
+          for name in targets:
+              dest = root / name
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(name, dest)
+          after = snapshot()
+          changed = {name for name in before.keys() | after.keys() if before.get(name) != after.get(name)}
+          if not changed.issubset(set(targets)):
+              raise SystemExit('Non-Physics content changed: ' + repr(changed - set(targets)))
+          Path('/tmp/physics-baseline-hashes.json').write_text(json.dumps(before))
+          PY
+          python3 .github/scripts/release-consistency.py generate --root /tmp/physics-production --sha "$GITHUB_SHA"
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          root = Path('/tmp/physics-production')
+          targets = Path('/tmp/physics-targets.txt').read_text().splitlines()
+          metadata = root / 'release-version.json'
+          current = json.loads(metadata.read_text())
+          live = json.loads(Path('/tmp/live-release.json').read_text())
+          current.update(deployment_kind='physics-overlay', base_commit=live['commit'], physics_paths=targets)
+          # Unique cache epoch even when manually redeploying the same source SHA.
+          worker = root / 'service-worker.js'
+          source = worker.read_text()
+          old = "const CACHE_NAME = 'skillup-release-" + os.environ['GITHUB_SHA'] + "';"
+          if source.count(old) != 1:
+              raise SystemExit('Unexpected cache declaration')
+          new = old[:-2] + '-physics-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT'] + "';"
+          worker.write_text(source.replace(old, new))
+          current['files']['service-worker.js'] = hashlib.sha256(worker.read_bytes()).hexdigest()
+          for name in set(targets) | set(live['files']):
+              current['files'][name] = hashlib.sha256((root / name).read_bytes()).hexdigest()
+          metadata.write_text(json.dumps(current, sort_keys=True) + '\n')
+          before = json.loads(Path('/tmp/physics-baseline-hashes.json').read_text())
+          after = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file()}
+          changed = {p for p in before.keys() | after.keys() if before.get(p) != after.get(p)}
+          permitted = set(targets) | {'release-version.json', 'service-worker.js'}
+          if not changed.issubset(permitted):
+              raise SystemExit('Unauthorized overlay changes: ' + repr(changed - permitted))
+          print('Changed files:', sorted(changed))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: physics-expected-release
+          path: /tmp/physics-production/release-version.json
+          retention-days: 30
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: /tmp/physics-production
+          retention-days: 30
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+
+  verify-live:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-expected-release
+      - name: Verify selected Physics files and inherited release fingerprint
+        run: |
+          python3 - <<'PY'
+          import json, runpy, time
+          from pathlib import Path
+          api = runpy.run_path('.github/scripts/release-consistency.py')
+          expected = json.loads(Path('release-version.json').read_text())
+          for attempt in range(6):
+              try:
+                  api['verify'](expected, api['fetch_live'])
+                  print('Independent Physics deployment verified.')
+                  break
+              except (OSError, ValueError):
+                  if attempt == 5:
+                      raise
+                  time.sleep(20)
+          PY

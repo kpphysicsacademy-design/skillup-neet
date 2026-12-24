@@ -296,7 +296,21 @@ test('quiz ownership cannot transfer after account switch or logout and relogin'
 
 test('legacy pending result is retained but not written without completion time',async()=>{const start=quiz.indexOf('function showProgressSync('),end=quiz.indexOf('async function recoverProgress',start);let writes=0,removed=0;const result={owner:'A',score:2,total:3,pct:67};const raw=JSON.stringify(result);const c={window:{SkillUpAuth:{auth:{}}},pendingKey:()=> 'key',bindQuizOwner:()=>({owner:()=> 'A'}),sessionStorage:{getItem:()=>raw,removeItem:()=>removed++},document:{createElement:()=>({setAttribute(){}})},persistZoologyProgress:async()=>{writes++;return true;}};vm.runInNewContext(quiz.slice(start,end),c);let nodes; c.showProgressSync({replaceChildren(...items){nodes=items;}},result,false);await nodes[1].onclick();assert.equal(writes,0);assert.equal(removed,0);assert.match(nodes[0].textContent,/Legacy result/);});
 
- test('mistake practice bypasses full-result persistence and learning links retain the quiz tab',()=>{
+ test('30-question Practice journey preserves scoring, restart and mistake-only retry contracts',()=>{
+ const start=quiz.indexOf('function startZoologyQuiz(');
+ const end=quiz.indexOf('\n// Dedicated Biodiversity loading path',start);
+ assert.ok(start>=0&&end>start);
+ const journey=quiz.slice(start,end);
+ assert.match(journey,/const original=source\.slice\(0,30\)/,'Practice must use the first 30 bank questions');
+ assert.match(journey,/questions=onlyWrong\?wrongAttempts\.map\(w=>w\.item\):original\.slice\(\)/,'restart must restore the complete 30-question set');
+ assert.match(journey,/if\(sync&&!practiceOnly\)/,'only a full attempt may persist the normal quiz result');
+ assert.match(journey,/practiceOnly=true/,'mistake retry must remain a practice-only attempt');
+ assert.match(journey,/score\*10/,'XP scoring formula must remain unchanged');
+ assert.match(journey,/wrongAttempts\.push\(\{item,chosen:/,'incorrect answers must be retained for review and retry');
+ assert.match(journey,/document\.getElementById\('restart'\)\.onclick=\(\)=>reset\(false\)/,'restart must reset the full quiz');
+ assert.match(journey,/document\.getElementById\('retryWrong'\)\.onclick=\(\)=>reset\(true\)/,'retry must contain only mistakes');
+});
+test('mistake practice bypasses full-result persistence and learning links retain the quiz tab',()=>{
  assert.match(quiz,/if\(sync&&!practiceOnly\)/);
  assert.match(quiz,/practiceOnly=onlyWrong/);
  assert.match(quiz,/id="quickLearn" target="_blank" rel="noopener"/);

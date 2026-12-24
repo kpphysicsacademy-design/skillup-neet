@@ -208,6 +208,17 @@ test('Quick Learn answerIndex supports numeric, option-text and A-D answer keys'
  assert.equal(c.answerIndex({o:['red','blue'],a:'A'}),0);
  assert.equal(c.answerIndex({o:['red','blue'],a:'D'}),-1);
 });
+test('Learn, Simulator and Practice navigation preserve the selected concept identity',()=>{
+ assert.match(home,/zoology-mcq\.html\?concept='\+encodeURIComponent\(x\.c\)\+'&conceptId='\+encodeURIComponent\(x\.id\)/,'catalogue cards must open the selected concept');
+ assert.match(quiz,/quickLearn'\)\.href='zoology-quicklearn\.html\?concept='\+conceptUrl/,'Simulator must pass concept and conceptId to Learn');
+ assert.match(quiz,/cheatSheet'\)\.href='zoology-topic-cheat-sheet\.html\?concept='\+conceptUrl/,'Practice must pass concept and conceptId to revision');
+ assert.match(quickLearn,/const simulatorUrl='zoology-mcq\.html\?concept='\+conceptUrl/,'Learn must return to the same Simulator/Practice concept');
+ assert.match(quickLearn,/backQuiz'\)\.href='zoology-home\.html\?resumeId='\+encodeURIComponent\(conceptId\)\+'&resumeConcept='/,'Learn back navigation must resume the selected catalogue concept');
+ assert.match(cheatSheet,/const conceptSuffix=params\.get\('conceptId'\)\?'&conceptId='/,'revision must preserve conceptId');
+ assert.match(cheatSheet,/id='startQuiz'\)\.href='zoology-mcq\.html\?concept='\+enc\+conceptSuffix/,'revision Practice link must reopen the same concept');
+ assert.match(home,/function resolveResumeTarget\(list,id,title\)/,'catalogue must resolve resumeId back to the selected concept');
+ assert.match(home,/if\(id\)return list\.find\(function\(x\)\{return x\.id===id;\}\)\|\|null/,'resumeId must take precedence over ambiguous concept titles');
+});
 test('Quick Learn keeps the focused question-and-explanation experience',()=>{
  assert.ok(quickLearn.includes("const conceptUrl=encodeURIComponent(topic)+(conceptId?'&conceptId='+encodeURIComponent(conceptId):'')"));
  assert.ok(quickLearn.includes("'zoology-mcq.html?concept='+conceptUrl"));

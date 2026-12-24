@@ -7,7 +7,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-FILES = ("index.html", "service-worker.js", "shared-nav.js", "central-auth.js", "central-config.js", "central-login.html", "central-register.html", "physics-home-fast.html", "physics-path-concept-3.html", "assets/skillup-physics-routes.js", "assets/skillup-physics-topic.css", "assets/skillup-physics-shell.js", "physics-force-learn.html", "physics-elasticity.html", "physics-wave-motion.html")
+FILES = ("zoology-mcq.html", "zoology-quicklearn.html", "zoology-topic-cheat-sheet.html", "question-banks/what-is-living-question-bank.js", "question-banks/biodiversity-question-bank.js", "question-banks/biodiversity-patterns-question-bank.js", "question-banks/taxonomy-and-systematics-question-bank.js", "question-banks/taxonomic-categories-question-bank.js", "question-banks/binomial-nomenclature-question-bank.js", "question-banks/taxonomical-aids-question-bank.js", "index.html", "service-worker.js", "shared-nav.js", "central-auth.js", "central-config.js", "central-login.html", "central-register.html", "physics-home-fast.html", "physics-path-concept-3.html", "assets/skillup-physics-routes.js", "assets/skillup-physics-topic.css", "assets/skillup-physics-shell.js", "physics-force-learn.html", "physics-elasticity.html", "physics-wave-motion.html")
 BASE = "https://skillupedu.in/"
 
 def digest(data):

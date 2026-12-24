@@ -72,10 +72,14 @@ const assert=require('node:assert/strict');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  page.off('request',listener);
  }
- const retiredId='zoo-'+encodeURIComponent('Diversity in Living World')+'--Biodiversity';
- await page.goto(origin+'/zoology-mcq.html?'+new URLSearchParams({concept:'Biodiversity',conceptId:retiredId}));
- await page.waitForURL('**/zoology-home.html');
- console.log('PASS retired Biodiversity redirect',width);
+ // The introductory Biodiversity route is restored and must load a distinct bank.
+ const introId='zoo-'+encodeURIComponent('Diversity in Living World')+'--Biodiversity';
+ await page.goto(origin+'/zoology-mcq.html?'+new URLSearchParams({concept:'Biodiversity',conceptId:introId}));
+ await page.locator('.option').first().waitFor();
+ assert.equal(await page.locator('#counter').textContent(),'Question 1 of 30');
+ assert.equal(await page.evaluate(()=>window.skillUpBiodiversityQuestions.length),30);
+ assert.equal(await page.evaluate(()=>typeof window.skillUpBiodiversityPatternsQuestions),'undefined');
+ console.log('PASS restored introductory Biodiversity bank isolation',width);
  const cockroachBank='**/question-banks/cockroach-morphology-and-anatomy-question-bank.js*';
  await ctx.route(cockroachBank,r=>r.abort());
  const cockroachConcept='Cockroach: Morphology and Anatomy';

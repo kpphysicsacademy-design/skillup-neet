@@ -4,6 +4,9 @@ on:
     paths:
       - 'zoology-topic-cheat-sheet.html'
       - 'zoology-quicklearn.html'
+      - 'zoology-mcq.html'
+      - 'question-banks/**'
+      - '.github/scripts/rewrite-question-bank-paths.py'
       - 'zoology-animal-tissues-cheat-sheet.html'
       - 'zoology-epithelial-tissue-cheat-sheet.html'
       - 'zoology-connective-tissue-cheat-sheet.html'
@@ -21,6 +24,8 @@ jobs:
           node-version: 22
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
+      - name: Apply production question-bank rewrite before browser testing
+        run: python3 .github/scripts/rewrite-question-bank-paths.py
       - run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/revision-server.log 2>&1 &
           node <<'JS'
@@ -31,7 +36,12 @@ jobs:
             try {
               for(const width of [320,360,390,768,1440]){
                 const page=await browser.newPage({viewport:{width,height:900}});
-                await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+                await page.route('**/*',route=>{
+                  const url=new URL(route.request().url());
+                  if(url.hostname!=='127.0.0.1')return route.abort();
+                  if(/central-(auth|config)[.]js$/.test(url.pathname))return route.fulfill({contentType:'application/javascript',body:''});
+                  return route.continue();
+                });
                 const id='zoo-Diversity%20in%20Living%20World--What%20is%20Living%3F';
                 const query=new URLSearchParams({concept:'What is Living?',conceptId:id});
                 await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+query);
@@ -222,6 +232,38 @@ jobs:
                   assert.equal(url.searchParams.get('concept'),'Binomial Nomenclature');
                 }
                 console.log('PASS Binomial Nomenclature revision and Quick Learn viewport',width);
+                // Exercise actual question rendering after the production rewrite, not only HTTP 200.
+                for(const [topic,unit] of [
+                  ['What is Living?','Diversity in Living World'],
+                  ['Biodiversity','Diversity in Living World'],
+                  ['Taxonomy and Systematics','Diversity in Living World'],
+                  ['Taxonomic Categories','Diversity in Living World'],
+                  ['Binomial Nomenclature','Diversity in Living World'],
+                  ['Taxonomical Aids','Diversity in Living World'],
+                  ['Biodiversity','Ecology and Environment']
+                ]){
+                  const practiceId='zoo-'+encodeURIComponent(unit)+'--'+encodeURIComponent(topic);
+                  const practiceQuery=new URLSearchParams({concept:topic,conceptId:practiceId});
+                  const duplicatePaths=[];
+                  const watch=req=>{if(req.url().includes('/question-banks/question-banks/'))duplicatePaths.push(req.url());};
+                  page.on('request',watch);
+                  await page.goto('http://127.0.0.1:8765/zoology-mcq.html?'+practiceQuery);
+                  console.log('Checking rewritten practice route',topic,unit,width);
+                  await page.waitForFunction(()=>document.getElementById('counter')?.textContent==='Question 1 of 30'||document.getElementById('counter')?.textContent==='Question bank unavailable',{},{timeout:10000});
+                  assert.equal(await page.locator('#counter').innerText(),'Question 1 of 30',topic+' '+unit+' '+width);
+                  assert.equal(await page.locator('#notice').isVisible(),false,topic+' unavailable at '+width);
+                  assert.ok(await page.locator('#question').innerText()!=='Loading your questions…');
+                  assert.equal(await page.locator('#options .option').count(),4);
+                  assert.equal(duplicatePaths.length,0,topic+' duplicated question-bank path');
+                  page.off('request',watch);
+                  await page.locator('#options .option').first().click();
+                  await page.locator('#next').click();
+                  assert.ok(await page.locator('#explain').isVisible());
+                  await page.locator('#next').click();
+                  assert.equal(await page.locator('#counter').innerText(),'Question 2 of 30');
+                  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Practice overflow '+topic+' '+width);
+                }
+                console.log('PASS production-rewritten practice routes and answer flow',width);
                 const tissueId='zoo-Structural%20Organisation%20in%20Animals--Animal%20Tissues';
                 await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+new URLSearchParams({concept:'Animal Tissues',conceptId:tissueId}));
                 await page.waitForURL('**/zoology-animal-tissues-cheat-sheet.html?*');

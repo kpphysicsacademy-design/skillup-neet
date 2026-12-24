@@ -163,3 +163,13 @@ if checked != 77:
     fail(f"Unit 1: expected 77 existing routes, checked {checked}")
 print(f"PASS: {len(UNIT_ONE)} Unit 1 concepts, {checked} routes share the versioned design")
 print("PASS: split routes have two valid alternative modes; combined modes and quiz controls retained")
+
+# Compact practice status row preserves both independent live status messages.
+status_row = re.search(r'<div class="unit-status-row"[^>]*>\s*<div id="syncStatus"[^>]*role="status"[^>]*>[^<]*</div>\s*<div class="page-progress" id="pageProgress"[^>]*role="status"[^>]*>[^<]*</div>\s*</div>', practice)
+if not status_row:
+    fail("practice: compact status row must preserve cloud and page completion status")
+if "Compact topic shell" not in unit_css or "min-height:48px!important;padding:8px 10px!important" not in unit_css:
+    fail("Unit 1: compact mobile controls must retain comfortable 48px answers")
+if int(cache_match.group(1)) < 36:
+    fail("Unit 1: compact design cache revision missing")
+print("PASS: compact status presentation and mobile touch targets retained")

@@ -3,7 +3,7 @@
  * Firebase and all cross-origin requests remain network-only; user progress/API data
  * is never added to Cache Storage.
  */
-const CACHE_NAME = 'skillup-offline-v35-unit1-standard';
+const CACHE_NAME = 'skillup-offline-v36-unit1-compact';
 const PRECACHE_URLS = [
   '/index.html',
   '/learn.html',

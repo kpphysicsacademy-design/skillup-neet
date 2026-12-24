@@ -104,13 +104,136 @@ document.title=(topic||'Zoology')+' | Quick Learn | SkillUp';
 const simulatorUrl='zoology-mcq.html?concept='+conceptUrl;
 document.getElementById('backQuiz').href='zoology-home.html?resumeId='+encodeURIComponent(conceptId)+'&resumeConcept='+encodeURIComponent(topic);
 document.getElementById('quizNavLink').href=simulatorUrl;
+const livingRecallCards=[
+ {
+  "q": "What makes a system living?",
+  "answer": "Organised cellular activity",
+  "e": "Cells carry out metabolism, regulate internal processes and respond to their surroundings. Living populations also change through evolution."
+ },
+ {
+  "q": "Which three features are most useful for identifying life in this chapter?",
+  "answer": "Cellular organisation, metabolism and response to stimuli",
+  "e": "Growth and reproduction are common features, but neither alone is a universal test for life."
+ },
+ {
+  "q": "What two changes account for biological growth?",
+  "answer": "Increase in cell mass and/or number",
+  "e": "Cells divide to increase their number; individual cells can enlarge through synthesis and accumulation of cellular material."
+ },
+ {
+  "q": "Why does a growing crystal fail the test for life?",
+  "answer": "It gains material from outside",
+  "e": "A crystal enlarges by deposition onto its surface, not by organised cellular synthesis."
+ },
+ {
+  "q": "How does growth in most plants differ from growth in most animals?",
+  "answer": "Plants can grow throughout life; animal body growth is generally limited",
+  "e": "Plant meristems retain dividing cells. In animals, cell division may continue for tissue maintenance even after overall body growth slows or stops."
+ },
+ {
+  "q": "What happens during division of a unicellular organism?",
+  "answer": "Growth and reproduction overlap",
+  "e": "After growth, a dividing bacterium or Amoeba produces new individuals. An increase in cell number is also an increase in the population."
+ },
+ {
+  "q": "Is reproduction required for every living individual?",
+  "answer": "No",
+  "e": "A generally sterile mule or a sterile worker bee remains alive. Reproduction is important for continuity across generations, not for proving that each individual is alive."
+ },
+ {
+  "q": "How do sexual and asexual reproduction differ?",
+  "answer": "Sexual reproduction involves fusion of gametes; asexual reproduction does not",
+  "e": "Examples of asexual processes include budding in Hydra, binary fission in Amoeba and spore formation in many fungi."
+ },
+ {
+  "q": "What is regeneration, and when is it reproductive?",
+  "answer": "Restoration of lost parts; reproductive if a new individual forms",
+  "e": "A Planaria fragment may develop into a complete individual. Repair of a damaged tissue by itself is not reproduction."
+ },
+ {
+  "q": "What is metabolism?",
+  "answer": "The combined biochemical reactions of a living system",
+  "e": "These include reactions for building molecules, breaking them down and transferring energy."
+ },
+ {
+  "q": "What is anabolism?",
+  "answer": "Synthesis of more complex molecules",
+  "e": "Protein synthesis is a useful example. Building macromolecules generally requires energy."
+ },
+ {
+  "q": "What is catabolism?",
+  "answer": "Breakdown of molecules",
+  "e": "Glucose breakdown during cellular respiration is an example. Such pathways can release energy that cells capture in forms such as ATP."
+ },
+ {
+  "q": "Does a metabolic reaction in a test tube make the tube alive?",
+  "answer": "No",
+  "e": "An isolated enzyme-catalysed reaction can occur outside a cell. It is a biological reaction, but not an independently living organism."
+ },
+ {
+  "q": "Why is cellular organisation important?",
+  "answer": "It integrates life processes",
+  "e": "A single-celled organism carries out its essential activities in one cell. Multicellular organisms coordinate activities among specialised cells."
+ },
+ {
+  "q": "What does consciousness mean in this chapter?",
+  "answer": "Sensing stimuli and responding",
+  "e": "Here the term is used broadly for biological responsiveness, not exclusively for human thought or awareness."
+ },
+ {
+  "q": "Give examples of responses to physical and chemical stimuli.",
+  "answer": "A shoot responding to light; a bacterium responding to nutrients",
+  "e": "Light is a physical stimulus. A nutrient concentration gradient is a chemical stimulus. No nervous system is required for these responses."
+ },
+ {
+  "q": "Is locomotion necessary to be alive?",
+  "answer": "No",
+  "e": "A rooted plant can perceive and respond to stimuli without moving its entire body. Nonliving objects can also move because of external forces."
+ },
+ {
+  "q": "Why is a viable dormant seed alive?",
+  "answer": "Its activity is reduced, not irreversibly lost",
+  "e": "Dormancy is a reversible state. When suitable conditions return, the seed can resume active metabolism and growth."
+ },
+ {
+  "q": "What does self-regulation mean?",
+  "answer": "Maintaining and coordinating internal processes",
+  "e": "Living cells adjust their activities in response to internal and external changes, helping maintain conditions compatible with life."
+ },
+ {
+  "q": "Does an individual evolve during its lifetime?",
+  "answer": "Evolution refers to heritable changes in populations over generations",
+  "e": "Individual organisms can grow, develop or acclimatise. Evolution describes inherited changes across generations."
+ },
+ {
+  "q": "Why are viruses a boundary case?",
+  "answer": "They are acellular and rely on host cells to reproduce",
+  "e": "A virus does not carry out independent cellular metabolism. It can replicate and evolve through interactions with living host cells."
+ },
+ {
+  "q": "Exam trap: 'All living individuals reproduce and everything that grows is living.' True or false?",
+  "answer": "Both claims are false",
+  "e": "Sterile organisms refute the first claim; crystal growth refutes the second. Look for absolute words such as all and only."
+ },
+ {
+  "q": "Exam trap: 'An isolated biochemical reaction is itself an organism.' True or false?",
+  "answer": "False",
+  "e": "Metabolic activity belongs to life processes, but an organism requires an organised living system rather than a single reaction."
+ },
+ {
+  "q": "Summarise this topic in one memory rule.",
+  "answer": "Cells + metabolism + response; growth and reproduction need qualification",
+  "e": "Recall the exceptions: crystals grow externally, sterile individuals live, and isolated biochemical reactions do not constitute organisms."
+ }
+];
+const isLivingReview=slug(topic)==='what-is-living';
 let bank=null,index=0;
 const $=id=>document.getElementById(id);
 function render(){
  const item=bank[index],opts=Array.isArray(item.o)?item.o:[],correct=answerIndex(item);
- $('cardLabel').textContent='QUESTION '+(index+1)+' OF '+bank.length;
+ $('cardLabel').textContent=(isLivingReview?'RECALL CARD ':'QUESTION ')+(index+1)+' OF '+bank.length;
  $('question').textContent=item.q||'Question unavailable';
- $('answerText').textContent=correct>=0?'Correct answer: '+opts[correct]:'Answer unavailable';
+ $('answerText').textContent=isLivingReview?item.answer:(correct>=0?'Correct answer: '+opts[correct]:'Answer unavailable');
  $('explanationText').textContent=item.e||'No explanation is available for this question.';
  $('explanation').classList.remove('show');
  $('reveal').disabled=false;$('next').disabled=false;$('reveal').setAttribute('aria-expanded','false');
@@ -126,6 +249,11 @@ $('reveal').addEventListener('click',()=>{
 $('previous').addEventListener('click',()=>{if(bank&&index>0){index--;render();}});
 $('next').addEventListener('click',()=>{if(!bank)return;if(index<bank.length-1){index++;render();}else{index=0;render();$('cardLabel').textContent='REVIEW COMPLETE · START AGAIN';}});
 if(!topic){$('learnCard').innerHTML='<div class="status">Select a Zoology concept from the Zoology path or open Quick Learn from a topic quiz.</div>';return;}
+if(isLivingReview){
+ bank=livingRecallCards;render();
+ window.SkillUpLearnHistory?.record('Zoology',topic,conceptId);
+ return;
+}
 const file=bankFileForTopic(topic,conceptId),paths=[
  new URL('/question-banks/'+file,location.origin).href,
  new URL('question-banks/'+file,document.baseURI).href

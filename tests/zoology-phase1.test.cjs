@@ -304,7 +304,7 @@ test('legacy pending result is retained but not written without completion time'
  assert.match(journey,/const original=source\.slice\(0,30\)/,'Practice must use the first 30 bank questions');
  assert.match(journey,/questions=onlyWrong\?wrongAttempts\.map\(w=>w\.item\):original\.slice\(\)/,'restart must restore the complete 30-question set');
  assert.match(journey,/if\(sync&&!practiceOnly\)/,'only a full attempt may persist the normal quiz result');
- assert.match(journey,/practiceOnly=true/,'mistake retry must remain a practice-only attempt');
+ assert.match(journey,/practiceOnly=onlyWrong/,'mistake retry must remain a practice-only attempt');
  assert.match(journey,/score\*10/,'XP scoring formula must remain unchanged');
  assert.match(journey,/wrongAttempts\.push\(\{item,chosen:/,'incorrect answers must be retained for review and retry');
  assert.match(journey,/document\.getElementById\('restart'\)\.onclick=\(\)=>reset\(false\)/,'restart must reset the full quiz');

@@ -38,8 +38,9 @@ jobs:
                   return h.top>=-1&&h.top<=1&&items.every(r=>r.left>=0&&r.right<=innerWidth+1&&Math.abs((r.top+r.bottom)/2-(h.top+h.bottom)/2)<=2)&&items.every((r,i)=>i===0||r.left>=items[i-1].right-1);
                 });
                 assert(await checkHeader(),'brand, saved XP and menu share one row');
-                await page.evaluate(()=>window.scrollTo(0,900));
-                assert(await checkHeader(),'header and XP stay sticky while scrolling');
+                await page.evaluate(()=>window.scrollTo({top:900,behavior:'instant'}));
+                await page.waitForFunction(()=>window.scrollY>200);
+                assert(await checkHeader(),'header and XP stay sticky while scrolling: '+JSON.stringify(await page.locator('.su-subject-header').evaluate(e=>({top:e.getBoundingClientRect().top,position:getComputedStyle(e).position,overflow:getComputedStyle(document.body).overflow,scrollY:window.scrollY}))));
                 await page.evaluate(()=>window.testSignOut());
                 assert.equal(await page.locator('#physics-path-xp-value').textContent(),'—','sign-out clears saved XP');
                 await page.evaluate(()=>window.scrollTo(0,0));

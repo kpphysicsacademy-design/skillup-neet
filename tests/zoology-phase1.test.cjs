@@ -7,6 +7,7 @@ const pathModule=path;
 const home=fs.readFileSync(path.join(__dirname,'../zoology-home.html'),'utf8');
 const quiz=fs.readFileSync(path.join(__dirname,'../zoology-mcq.html'),'utf8');
 const quickLearn=fs.readFileSync(path.join(__dirname,'../zoology-quicklearn.html'),'utf8');
+const cheatSheet=fs.readFileSync(path.join(__dirname,'../zoology-topic-cheat-sheet.html'),'utf8');
 const start=home.indexOf('var units='),end=home.indexOf('var p=document',start);
 assert.ok(start>=0&&end>start);
 const ctx={};vm.createContext(ctx);vm.runInContext(home.slice(start,end),ctx);
@@ -47,7 +48,7 @@ test('Biodiversity uses the shared resilient loader with both URL fallbacks',()=
  const end=quiz.indexOf('\nasync function load(){',start);
  assert.ok(start>=0&&end>start,'dedicated Biodiversity loader must exist');
  const block=quiz.slice(start,end);
- assert.match(block,/return\s+loadBank\(file\)/);
+ assert.match(block,/return\s+(?:await\s+)?loadBank\(file\)/);
  assert.doesNotMatch(block,/document\.createElement\(['"]script['"]\)/);
  const genericStart=quiz.indexOf('function loadBank(file){');
  const genericEnd=quiz.indexOf('\nasync function persistZoologyProgress',genericStart);
@@ -199,6 +200,8 @@ test('answerIndex supports numeric, option-text and letter-coded answer keys',()
  assert.equal(context.answerIndex({o:['red','blue'],a:' BLUE '}),1);
  assert.equal(context.answerIndex({o:['red','blue'],a:0.5}),-1);
  assert.equal(context.answerIndex({o:['red','blue'],a:2}),-1);
+ assert.equal(context.answerIndex({o:['AA','Aa','aa','AABB'],a:'Aa'}),1);
+ assert.equal(context.answerIndex({o:['AA','Aa','aa','AABB'],a:'aA'}),-1);
 });
 
 test('Quick Learn routes duplicate titles and special Zoology banks correctly',()=>{
@@ -217,19 +220,21 @@ test('Quick Learn resolves the exact expected bank global, including the Zoology
  const start=quickLearn.indexOf('const slug=s=>');
  const end=quickLearn.indexOf("document.getElementById('topicTitle')",start);
  const c={encodeURIComponent};vm.createContext(c);vm.runInContext(quickLearn.slice(start,end),c);
- const enzymes=[{q:'Q',o:['A','B'],a:0}],biodiversity=[{q:'Q2',o:['A','B'],a:1}];
+ const enzymes=Array.from({length:30},(_,i)=>({q:'Enzyme question '+i,o:['A','B'],a:0})),biodiversity=Array.from({length:30},(_,i)=>({q:'Biodiversity question '+i,o:['A','B'],a:1}));
  assert.equal(c.findBank('zoology-enzymes-question-bank.js',{skillUpZoologyEnzymesQuestions:enzymes}),enzymes);
  assert.equal(c.findBank('biodiversity-question-bank.js',{skillUpBiodiversityQuestions:biodiversity}),biodiversity);
  assert.equal(c.findBank('zoology-enzymes-question-bank.js',{skillUpWrongQuestions:enzymes}),null);
 });
 test('Quick Learn rejects incomplete or malformed question banks before rendering',()=>{
- const start=quickLearn.indexOf('function findBank(file,scope){');
+ const start=quickLearn.indexOf('const slug=s=>');
  const end=quickLearn.indexOf("\ndocument.getElementById('topicTitle')",start);
  assert.ok(start>=0&&end>start);
  const c={};vm.createContext(c);
  vm.runInContext(quickLearn.slice(start,end)+';this.findBank=findBank;',c);
  const valid=Array.from({length:30},(_,i)=>({q:'Question '+i,o:['A','B','C','D'],a:0}));
  assert.equal(c.findBank('sample-question-bank.js',{skillUpSampleQuestions:valid}),valid);
+ const genetic=valid.slice();genetic[0]={q:'Which is heterozygous?',o:['AA','Aa','aa','AABB'],a:1};
+ assert.equal(c.findBank('sample-question-bank.js',{skillUpSampleQuestions:genetic}),genetic,'genotypes differing in case are distinct answers');
  assert.equal(c.findBank('sample-question-bank.js',{skillUpSampleQuestions:valid.slice(0,29)}),null);
  const malformed=valid.slice();malformed[12]={q:'',o:['A','B'],a:0};
  assert.equal(c.findBank('sample-question-bank.js',{skillUpSampleQuestions:malformed}),null);
@@ -248,6 +253,8 @@ test('Quick Learn answerIndex supports numeric, option-text and A-D answer keys'
  assert.equal(c.answerIndex({o:['red','blue'],a:'B'}),1);
  assert.equal(c.answerIndex({o:['red','blue'],a:'A'}),0);
  assert.equal(c.answerIndex({o:['red','blue'],a:'D'}),-1);
+ assert.equal(c.answerIndex({o:['AA','Aa','aa','AABB'],a:'Aa'}),1);
+ assert.equal(c.answerIndex({o:['AA','Aa','aa','AABB'],a:'aA'}),-1);
 });
 test('Learn, Simulator and Practice navigation preserve the selected concept identity',()=>{
  assert.match(home,/zoology-mcq\.html\?concept='\+encodeURIComponent\(x\.c\)\+'&conceptId='\+encodeURIComponent\(x\.id\)/,'catalogue cards must open the selected concept');
@@ -256,7 +263,7 @@ test('Learn, Simulator and Practice navigation preserve the selected concept ide
  assert.match(quickLearn,/const simulatorUrl='zoology-mcq\.html\?concept='\+conceptUrl/,'Learn must return to the same Simulator/Practice concept');
  assert.match(quickLearn,/backQuiz'\)\.href='zoology-home\.html\?resumeId='\+encodeURIComponent\(conceptId\)\+'&resumeConcept='/,'Learn back navigation must resume the selected catalogue concept');
  assert.match(cheatSheet,/const conceptSuffix=params\.get\('conceptId'\)\?'&conceptId='/,'revision must preserve conceptId');
- assert.match(cheatSheet,/id='startQuiz'\)\.href='zoology-mcq\.html\?concept='\+enc\+conceptSuffix/,'revision Practice link must reopen the same concept');
+ assert.match(cheatSheet,/getElementById\('startQuiz'\)\.href='zoology-mcq\.html\?concept='\+enc\+conceptSuffix/,'revision Practice link must reopen the same concept');
  assert.match(home,/function resolveResumeTarget\(list,id,title\)/,'catalogue must resolve resumeId back to the selected concept');
  assert.match(home,/if\(id\)return list\.find\(function\(x\)\{return x\.id===id;\}\)\|\|null/,'resumeId must take precedence over ambiguous concept titles');
 });
@@ -319,7 +326,7 @@ test('MCQ bank loader retries a relative URL after the root-relative request fai
  assert.ok(loader.includes("new URL('question-banks/'+file,document.baseURI)"));
  assert.ok(loader.includes('script.onerror=()=>{lastError=new Error'));
  assert.ok(loader.includes('tryNext();'));
- assert.ok(loader.includes('20261206-zoology-bank-isolation-3'));
+ assert.match(loader,/\?v=\d{8}-zoology-[a-z0-9-]+/,'cache-busting version must be present');
 });
 
 test('retry uses same owner and absolute XP, rejects account switch',async()=>{
@@ -357,7 +364,7 @@ test('legacy pending result is retained but not written without completion time'
 
  test('30-question Practice journey preserves scoring, restart and mistake-only retry contracts',()=>{
  const start=quiz.indexOf('function startZoologyQuiz(');
- const end=quiz.indexOf('\n// Dedicated Biodiversity loading path',start);
+ const end=quiz.indexOf('\nasync function loadBiodiversityBank()',start);
  assert.ok(start>=0&&end>start);
  const journey=quiz.slice(start,end);
  assert.match(journey,/const original=source\.slice\(0,30\)/,'Practice must use the first 30 bank questions');
@@ -375,3 +382,24 @@ test('mistake practice bypasses full-result persistence and learning links retai
  assert.match(quiz,/id="quickLearn" target="_blank" rel="noopener"/);
  assert.match(quiz,/id="cheatSheet" target="_blank" rel="noopener"/);
  });
+
+test('catalogue search tolerates punctuation and preserves unit identity',()=>{
+ const sourceStart=home.indexOf('function normalizeSearch(');
+ const sourceEnd=home.indexOf('function updateCatalogueStatus(',sourceStart);
+ assert.ok(sourceStart>=0&&sourceEnd>sourceStart);
+ const c={a:ctx.a};vm.runInNewContext(home.slice(sourceStart,sourceEnd),c);
+ assert.equal(c.matchingConcepts("Darwins natural selection",'').length,1);
+ const duplicates=c.matchingConcepts('Biodiversity','14');
+ assert.ok(duplicates.length>0&&duplicates.every(row=>row.u===14));
+ assert.ok(c.matchingConcepts('Biodiversity','1').some(row=>row.c==='Biodiversity'));
+ assert.equal(c.matchingConcepts('nonexistentxyz','').length,0);
+ assert.match(home,/id="unitPicker"/);
+ assert.match(home,/id="loadMore"/);
+});
+test('Quick Learn cannot navigate or reveal before its bank loads',()=>{
+ assert.match(quickLearn,/id="reveal"[^>]*disabled[^>]*aria-expanded="false"/);
+ assert.match(quickLearn,/id="next"[^>]*disabled/);
+ assert.ok(quickLearn.includes('if(!bank)return;if(index<bank.length-1)'));
+ assert.ok(quickLearn.includes("$('reveal').disabled=false;$('next').disabled=false"));
+ assert.ok(quickLearn.includes("$('cardLabel').textContent='CONTENT UNAVAILABLE';$('question').textContent=message"));
+});

@@ -44,9 +44,9 @@ function inspect(file,raw,files){
  if(!body)return {file,kind:'unsupported',reason:'no body'};
  const modeAttr=attr(body[1],'data-unit-design');
  const quiz=(hasId(html,'question')&&hasId(html,'options'))||hasId(html,'quiz');
- const hasModule=/\bid=["'](?:moduleNav|elasticNav|energyNav|dimensionNav|moduleTabs|topicTabs|modeTabs|studyTabs|moduleTitle|elasticTitle)["']/i.test(html)||/\bdata-(?:elastic|energy)-page=/i.test(html);
+ const hasModule=/\bid=["'](?:moduleNav|elasticNav|energyNav|dimensionNav|moduleTabs|topicTabs|modeTabs|studyTabs|moduleTitle|elasticTitle|thermalTitle|thermalMain)["']/i.test(html)||/\bdata-(?:elastic|energy)-page=/i.test(html);
  const hasPanels=/\bid=["'][^"']*learn[^"']*panel["']/i.test(html)&&/\bid=["'][^"']*sim(?:ulator)?[^"']*panel["']/i.test(html);
- const hasButtons=/<button\b[^>]*\bdata-(?:tab|page|module|mode|panel)=/i.test(html);
+ const hasButtons=/<button\b[^>]*\bdata-(?:tab|page|module|mode|panel|thermal)=/i.test(html);
  const links=getModeLinks(html,files);
  const explicit=normalizeMode(file.match(suffix)?.[1]);
  let kind=modeAttr||((hasModule||(hasPanels&&hasButtons))?'combined':explicit|| (quiz?'practice':(/\bid=["'](?:simulatorPanel|simPanel)["']/i.test(html)?'simulator':'learn')));

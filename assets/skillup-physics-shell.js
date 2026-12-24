@@ -16,7 +16,7 @@
   return /^(?:sim|simulate|simulation|simulator)$/.test(val)?'simulator':
    /^(?:practice|quiz)$/.test(val)?'practice':val==='learn'?'learn':null;
  };
- const controlMode=el=>modeOf(el.dataset.unitMode||el.dataset.page||el.dataset.module||el.dataset.mode||el.dataset.tab||el.dataset.panel)||modeOf(el.textContent);
+ const controlMode=el=>modeOf(el.dataset.unitMode||el.dataset.page||el.dataset.module||el.dataset.mode||el.dataset.tab||el.dataset.panel||el.dataset.thermal)||modeOf(el.textContent);
  const controls=nav=>[...nav.querySelectorAll('a,button')].filter(el=>controlMode(el));
  const flag=(el,key,on)=>{if(el&&el.hasAttribute(key)!==on)el.toggleAttribute(key,on)};
  const topicTitle=body.dataset.physicsTitle||'Physics';
@@ -25,7 +25,7 @@
   if(label&&mode){const value='Physics · '+modeName[mode];if(label.textContent!==value)label.textContent=value;}
  }
  function possibleNav(){
-  const identified=main.querySelector('#moduleNav,#elasticNav,#energyNav,#dimensionNav,#moduleTabs,#topicTabs,#modeTabs,#studyTabs');
+  const identified=main.querySelector('#moduleNav,#elasticNav,#energyNav,#dimensionNav,#moduleTabs,#topicTabs,#modeTabs,#studyTabs,.thermal-nav');
   if(identified)return identified;
   return [...main.querySelectorAll('nav,.tabs,.page-tabs,.study-tabs,.topic-tabs,.elastic-nav,.module-nav,.mode-nav')].find(nav=>controls(nav).length>=2)||null;
  }
@@ -77,21 +77,23 @@
    const mode=modeOf(main.dataset[k]);if(mode)return mode;
   }
   if(heading){
-   const m=heading.textContent.match(/(?:[·•—–-]\s*)(Learn|Simulator|Practice)\s*$/i);
+   const m=heading.textContent.match(/(?:[·•—–-]\s*)(Learn|Simulator|Practice)(?:\s*[·•—–-]?\s*[123]\s*\/\s*3)?\s*$/i);
    if(m)return modeOf(m[1]);
   }
   const active=nav?.querySelector('[aria-current="page"],[aria-selected="true"],.active,.selected');
   return active?controlMode(active):null;
  }
+ function stripCounter(el){if(!el)return;for(const node of el.childNodes){if(node.nodeType===3){const value=node.textContent.replace(/\s*(?:[·•—–-]\s*)?[123]\s*\/\s*3\s*$/,'');if(value!==node.textContent)node.textContent=value;}}}
  function syncCombined(){
   if(!nav||!nav.isConnected)nav=possibleNav();
   if(!heading||!heading.isConnected)heading=originalHeading();
-  if(heading)heading.dataset.unitHeading='true';
+  if(heading){heading.dataset.unitHeading='true';stripCounter(heading);}
   if(nav)nav.dataset.unitNav='true';
   const active=activeMode(),items=nav?controls(nav):[];
   if(active){subtitle(active);lastActive=active;}
   for(const control of items){
    const mode=controlMode(control);
+   stripCounter(control);
    control.dataset.unitMode=mode;
    // Controllers with two alternative buttons already own visibility. For older
    // three-tab controllers hide only the active tab, without replacing its node.

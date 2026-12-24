@@ -54,7 +54,7 @@ async function verify(page,record){
   }));
   for(const p of report.pages.filter(p=>!relevant.includes(p)))reviews.push(p.file);
   // Exercise native mode switching on one combined engine from each major template.
-  for(const file of ['physics-elasticity.html','physics-thermodynamic-system.html','physics-wave-motion.html','physics-electric-current.html','physics-bohr-model.html']){
+  for(const file of ['physics-elasticity.html','physics-thermodynamic-system.html','physics-thermal-conductivity.html','physics-wave-motion.html','physics-electric-current.html','physics-bohr-model.html']){
    const page=await browser.newPage({viewport:{width:320,height:700},reducedMotion:'reduce',serviceWorkers:'block'});
    await configure(page);
    try{

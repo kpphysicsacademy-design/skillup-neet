@@ -41,7 +41,7 @@
   "base unit": "physics-si-base-units.html",
   "base units": "physics-si-base-units.html",
   "beats": "physics-beats.html",
-  "bernoullis theorem": "physics-bernoullis-theorem.html",
+  "bernoullis theorem": "physics-bernoulli-theorem.html",
   "binding energy": "physics-binding-energy.html",
   "biot-savart law": "physics-biot-savart-law.html",
   "bohr model": "physics-bohr-model.html",

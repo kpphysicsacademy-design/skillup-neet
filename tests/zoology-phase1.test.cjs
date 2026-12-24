@@ -30,6 +30,11 @@ const loaderStart=quiz.indexOf('function slug('),loaderEnd=quiz.indexOf('functio
 assert.ok(loaderStart>=0&&loaderEnd>loaderStart);
 const loaderSource=quiz.slice(loaderStart,loaderEnd);
 function loaderContext(conceptId=''){const c={conceptId,encodeURIComponent};vm.createContext(c);vm.runInContext(loaderSource,c);return c;}
+test('Diversity in Living World Biodiversity route is not redirected away from its dedicated bank',()=>{
+ assert.doesNotMatch(quiz,/conceptId===['"]zoo-Diversity%20in%20Living%20World--Biodiversity['"]\)\s*\{\s*location\.replace/);
+ const id='zoo-Diversity%20in%20Living%20World--Biodiversity';
+ assert.equal(loaderContext(id).candidates('Biodiversity')[0],'biodiversity-question-bank.js');
+});
 test('duplicate Biodiversity routes select the correct independent bank',()=>{
  const ecology=ctx.a.find(x=>x.c==='Biodiversity'&&x.n==='Ecology and Environment');
  assert.ok(ecology);

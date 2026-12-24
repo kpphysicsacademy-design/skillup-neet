@@ -35,6 +35,21 @@ test('Diversity in Living World Biodiversity route is not redirected away from i
  const id='zoo-Diversity%20in%20Living%20World--Biodiversity';
  assert.equal(loaderContext(id).candidates('Biodiversity')[0],'biodiversity-question-bank.js');
 });
+test('dedicated animal-organisation routes preserve concept identity and resolve their exact banks',()=>{
+ const routes={
+  'zoo-Diversity%20in%20Living%20World--Diploblastic%20and%20Triploblastic%20Organisation':'zoology-diploblastic-and-triploblastic-organisation.html',
+  'zoo-Diversity%20in%20Living%20World--Coelom%20and%20Body%20Cavity':'zoology-coelom-and-body-cavity.html'
+ };
+ const routeBlock=quiz.slice(quiz.indexOf('const dedicated='),quiz.indexOf(';',quiz.indexOf('const dedicated='))+1);
+ for(const [id,file] of Object.entries(routes)){
+  assert.ok(routeBlock.includes(id+'":"'+file),id+' must retain its dedicated route');
+  assert.ok(fs.existsSync(pathModule.join(__dirname,'..',file)),'missing dedicated route '+file);
+  const conceptName=decodeURIComponent(id.split('--')[1]);
+  const expected=loaderContext(id).candidates(conceptName)[0];
+  assert.ok(fs.existsSync(pathModule.join(__dirname,'../question-banks',expected)),'missing dedicated bank '+expected);
+  assert.ok(fs.readFileSync(pathModule.join(__dirname,'..',file),'utf8').includes('conceptId=params.get(\'conceptId\')||\'\''),'dedicated route must preserve concept identity');
+ }
+});
 test('duplicate Biodiversity routes select the correct independent bank',()=>{
  const ecology=ctx.a.find(x=>x.c==='Biodiversity'&&x.n==='Ecology and Environment');
  assert.ok(ecology);

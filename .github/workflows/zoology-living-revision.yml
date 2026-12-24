@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'zoology-topic-cheat-sheet.html'
+      - 'zoology-quicklearn.html'
       - 'zoology-animal-tissues-cheat-sheet.html'
       - 'zoology-epithelial-tissue-cheat-sheet.html'
       - 'zoology-connective-tissue-cheat-sheet.html'
@@ -35,7 +36,15 @@ jobs:
                 const query=new URLSearchParams({concept:'What is Living?',conceptId:id});
                 await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+query);
                 assert.equal(await page.locator('#livingSheet .living-card:visible').count(),5);
-                assert.equal(await page.locator('#livingDistinctions tbody tr:visible').count(),5);
+                assert.equal(await page.locator('#livingSheet .living-bytes li:visible').count(),30);
+                assert.equal(await page.locator('#livingDistinctions .living-card:visible').count(),2);
+                assert.equal(await page.locator('#livingRecall .living-traps li:visible').count(),6);
+                assert.equal(await page.locator('.revision-links a:visible').count(),2);
+                const readHeader=async()=>page.locator('.top').evaluate(el=>({height:Math.round(el.getBoundingClientRect().height),back:getComputedStyle(el.querySelector('.back')).backgroundColor,xp:el.querySelector('.revision-xp').textContent,streak:el.querySelector('.revision-streak').textContent}));
+                const revisionHeader=await readHeader();
+                assert.equal(revisionHeader.back,'rgb(234, 240, 255)');
+                assert.equal(revisionHeader.xp,'0');
+                assert.equal(revisionHeader.streak,'0');
                 assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+width);
                 for(const [selector,path] of [['#quickLearnLink','/zoology-quicklearn.html'],['#startQuiz','/zoology-mcq.html']]){
                   const link=page.locator(selector);
@@ -47,7 +56,25 @@ jobs:
                   assert.ok((await page.request.get(url.href)).ok());
                 }
                 assert.equal(await page.locator('.redundant-revision-nav').isVisible(),false);
-                console.log('PASS viewport',width);
+                await page.goto('http://127.0.0.1:8765/zoology-quicklearn.html?'+query);
+                assert.equal(await page.locator('.revision-links a:visible').count(),2);
+                assert.deepEqual(await readHeader(),revisionHeader,'revision header parity '+width);
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Quick Learn overflow '+width);
+                for(const [selector,path] of [['#quizNavLink','/zoology-mcq.html'],['#cheatSheetNavLink','/zoology-topic-cheat-sheet.html']]){
+                  const link=page.locator(selector);
+                  assert.ok(await link.isVisible());
+                  const url=new URL(await link.getAttribute('href'),page.url());
+                  assert.equal(url.pathname,path);
+                  assert.equal(url.searchParams.get('conceptId'),id);
+                  assert.equal(url.searchParams.get('concept'),'What is Living?');
+                  assert.ok((await page.request.get(url.href)).ok());
+                }
+                assert.match(await page.locator('#cardLabel').innerText(),/RECALL CARD 1 OF 24/);
+                await page.locator('#reveal').click();
+                assert.ok(await page.locator('#explanation').isVisible());
+                await page.locator('#next').click();
+                assert.match(await page.locator('#cardLabel').innerText(),/RECALL CARD 2 OF 24/);
+                console.log('PASS revision and Quick Learn viewport',width);
                 const tissueId='zoo-Structural%20Organisation%20in%20Animals--Animal%20Tissues';
                 await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+new URLSearchParams({concept:'Animal Tissues',conceptId:tissueId}));
                 await page.waitForURL('**/zoology-animal-tissues-cheat-sheet.html?*');

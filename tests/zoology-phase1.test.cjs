@@ -30,6 +30,19 @@ const loaderStart=quiz.indexOf('function slug('),loaderEnd=quiz.indexOf('functio
 assert.ok(loaderStart>=0&&loaderEnd>loaderStart);
 const loaderSource=quiz.slice(loaderStart,loaderEnd);
 function loaderContext(conceptId=''){const c={conceptId,encodeURIComponent};vm.createContext(c);vm.runInContext(loaderSource,c);return c;}
+test('Biodiversity uses the shared resilient loader with both URL fallbacks',()=>{
+ const start=quiz.indexOf('async function loadBiodiversityBank(){');
+ const end=quiz.indexOf('\nasync function load(){',start);
+ assert.ok(start>=0&&end>start,'dedicated Biodiversity loader must exist');
+ const block=quiz.slice(start,end);
+ assert.match(block,/return\s+loadBank\(file\)/);
+ assert.doesNotMatch(block,/document\.createElement\(['"]script['"]\)/);
+ const genericStart=quiz.indexOf('function loadBank(file){');
+ const genericEnd=quiz.indexOf('\nasync function persistZoologyProgress',genericStart);
+ const generic=quiz.slice(genericStart,genericEnd);
+ assert.ok(generic.includes("new URL('/question-banks/'+file,location.origin)"));
+ assert.ok(generic.includes("new URL('question-banks/'+file,document.baseURI)"));
+});
 test('Diversity in Living World Biodiversity route is not redirected away from its dedicated bank',()=>{
  assert.doesNotMatch(quiz,/conceptId===['"]zoo-Diversity%20in%20Living%20World--Biodiversity['"]\)\s*\{\s*location\.replace/);
  const id='zoo-Diversity%20in%20Living%20World--Biodiversity';

@@ -36,9 +36,10 @@ jobs:
                 const query=new URLSearchParams({concept:'What is Living?',conceptId:id});
                 await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+query);
                 assert.equal(await page.locator('#livingSheet .living-card:visible').count(),5);
-                assert.equal(await page.locator('#livingSheet .living-bytes li:visible').count(),30);
-                assert.equal(await page.locator('#livingDistinctions .living-card:visible').count(),2);
-                assert.equal(await page.locator('#livingRecall .living-traps li:visible').count(),6);
+                assert.equal(await page.locator('#livingSheet .revision-visual svg:visible').count(),5);
+                assert.equal(await page.locator('#livingSheet .living-bytes li:visible').count(),15);
+                assert.equal(await page.locator('#livingDistinctions .note:visible').count(),1);
+                assert.equal(await page.locator('#livingRecall .living-traps li:visible').count(),4);
                 assert.equal(await page.locator('.revision-links a:visible').count(),2);
                 const readHeader=async()=>page.locator('.top').evaluate(el=>({height:Math.round(el.getBoundingClientRect().height),back:getComputedStyle(el.querySelector('.back')).backgroundColor,xp:el.querySelector('.revision-xp').textContent,streak:el.querySelector('.revision-streak').textContent}));
                 const revisionHeader=await readHeader();
@@ -79,8 +80,9 @@ jobs:
                 const bioQuery=new URLSearchParams({concept:'Biodiversity',conceptId:bioId});
                 await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+bioQuery);
                 assert.equal(await page.locator('#biodiversityIntroSheet .living-card:visible').count(),5);
-                assert.equal(await page.locator('#biodiversityIntroSheet .living-bytes li:visible').count(),30);
-                assert.equal(await page.locator('#biodiversityIntroRecall .living-traps li:visible').count(),6);
+                assert.equal(await page.locator('#biodiversityIntroSheet .revision-visual svg:visible').count(),5);
+                assert.equal(await page.locator('#biodiversityIntroSheet .living-bytes li:visible').count(),15);
+                assert.equal(await page.locator('#biodiversityIntroRecall .living-traps li:visible').count(),4);
                 assert.equal(await page.locator('#livingSheet').isVisible(),false);
                 assert.equal(await page.locator('#biodiversitySheet').isVisible(),false);
                 assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Biodiversity overflow '+width);

@@ -24,7 +24,8 @@ async function verify(page,record){
  }
  const bg=await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor);
  assert.equal(bg,'rgb(245, 248, 252)','shared background');
- assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal page overflow');
+ const overflow=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,wide:[...document.querySelectorAll('body *')].map(e=>({e,r:e.getBoundingClientRect()})).filter(({e,r})=>r.width>0&&r.right>innerWidth+1&&e.closest('main')).sort((a,b)=>b.r.right-a.r.right).slice(0,3).map(({e,r})=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,44),right:Math.round(r.right),width:Math.round(r.width)}))}));
+ assert.ok(overflow.scroll<=overflow.width+1,'horizontal page overflow '+JSON.stringify(overflow));
  if(record.kind==='practice'||record.kind==='combined'){
   const question=page.locator('#question');
   if(await question.count()){

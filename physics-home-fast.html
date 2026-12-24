@@ -163,7 +163,7 @@ html{background:#f4f7ff!important}body{background:radial-gradient(ellipse at 4% 
 /* SkillUp Physics v12 — consolidated accessible path styles */
 html:has(body.physics-path-refresh){background:#f7f8ff!important}
 html body.physics-path-refresh{
-  color:#29345d!important;overflow-x:hidden!important;
+  color:#29345d!important;
   background:radial-gradient(circle at 3% 4%,#e5f5ff 0,transparent 29%),
     radial-gradient(circle at 98% 17%,#f1e7ff 0,transparent 30%),
     radial-gradient(circle at 55% 70%,#eafbe9 0,transparent 42%),#f7f8ff!important;
@@ -285,12 +285,12 @@ html body.physics-path-refresh .path .chapter .title{font-size:15px!important;li
 html body.physics-path-refresh .path .chapter a:after{color:#667085!important}
 html body.physics-path-refresh .path .chapter a:hover{box-shadow:none!important;border-color:#9ca3af!important;transform:none!important}
 </style>
-<link rel="stylesheet" href="assets/skillup-physics-topic.css?v=20261224-physics-central-v1">
+<link rel="stylesheet" href="assets/skillup-physics-topic.css?v=20261224-physics-path-xp-v2">
 </head>
 <body class="physics-path-refresh" data-physics-path="true">
 <div id="google_translate_element" aria-hidden="true"></div>
-<header class="su-subject-header"><a class="su-subject-brand" href="index.html" aria-label="SkillUp Academy home"><span class="su-brand-name">SkillUp</span><span class="su-brand-divider">/</span><span class="su-subject-name">Physics</span></a><div class="home-menu">
-  <button class="home-menu-toggle" id="home-menu-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="home-menu-panel">
+<header class="su-subject-header"><a class="su-subject-brand" href="index.html" aria-label="SkillUp Academy home"><span class="su-brand-name">SkillUp</span><span class="su-brand-divider">/</span><span class="su-subject-name">Physics</span></a><output class="physics-path-xp" id="physics-path-xp" aria-live="polite" title="Saved current Physics practice scores: 10 XP per correct answer; not lifetime XP or unsaved rounds"><b id="physics-path-xp-value">—</b><span>Saved XP</span></output><div class="home-menu">
+  <button class="home-menu-toggle" id="home-menu-toggle" type="button" aria-label="Subject menu" aria-haspopup="true" aria-expanded="false" aria-controls="home-menu-panel">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     <span>Menu</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
@@ -408,7 +408,40 @@ if(mb&&mn){mb.onclick=function(){var o=mn.classList.toggle('open');mb.setAttribu
   const mo=new MutationObserver(resume);mo.observe(document.body,{childList:true,subtree:true});
   setTimeout(()=>mo.disconnect(),10000);
 })();
-</script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="central-config.js"></script><script src="central-auth.js"></script><script>(async function(){if(window.SkillUpAuth){await window.SkillUpAuth.requireAuth(location.href);}})();</script>
+</script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="central-config.js"></script><script src="central-auth.js"></script><script>
+(function(){
+  const A=window.SkillUpAuth, value=document.getElementById('physics-path-xp-value');
+  const badge=document.getElementById('physics-path-xp');
+  if(!A||!value||!badge)return;
+  let epoch=0;
+  const render=(count,status)=>{
+    value.textContent=count===null?'—':String(count);
+    badge.dataset.status=status;
+    badge.setAttribute('aria-label',count===null?'Saved Physics practice XP '+status:count+' saved Physics practice XP');
+  };
+  async function load(user){
+    const token=++epoch,uid=user?.uid;
+    render(null,uid?'loading':'unavailable');
+    if(!uid||typeof A.getProgress!=='function')return;
+    try{
+      const rows=await A.getProgress('physics');
+      if(token!==epoch||A.auth?.currentUser?.uid!==uid)return;
+      const byTopic=new Map();
+      for(const row of rows){
+        const q=row?.quiz_state,ids=q?.questionIds||q?.ids;
+        if(row?.user_id!==uid||String(row.subject).toLowerCase()!=='physics'||typeof row.topic!=='string'||!row.topic.endsWith('_practice')||q?.v!==2||!Array.isArray(ids)||!Number.isSafeInteger(q.score)||q.score<0||q.score>ids.length||!Number.isFinite(q.updatedAt))continue;
+        const prior=byTopic.get(row.topic);
+        if(!prior||prior.updatedAt<q.updatedAt)byTopic.set(row.topic,q);
+      }
+      render([...byTopic.values()].reduce((sum,q)=>sum+q.score*10,0),'ready');
+    }catch(_){if(token===epoch&&A.auth?.currentUser?.uid===uid)render(null,'unavailable');}
+  }
+  if(A.auth?.onAuthStateChanged)A.auth.onAuthStateChanged(load);
+  if(typeof A.requireAuth==='function')A.requireAuth(location.href);
+  // Re-read saved scores when returning from practice via browser history.
+  window.addEventListener('pageshow',event=>{if(event.persisted&&A.auth)load(A.auth.currentUser);});
+})();
+</script>
 
 <script src="/shared-nav.js?v=20261125-central-design-system-v2"></script>
 <script>

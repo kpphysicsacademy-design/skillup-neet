@@ -368,7 +368,11 @@ function answerIndex(item){
  let idx=typeof raw==='number'?raw:-1;
  if(typeof raw!=='number'){
   const answer=String(raw??'').trim();
-  idx=/^[A-D]$/i.test(answer)?answer.toUpperCase().charCodeAt(0)-65:opts.findIndex(option=>option.trim().toLowerCase()===answer.toLowerCase());
+  if(/^[A-D]$/i.test(answer))idx=answer.toUpperCase().charCodeAt(0)-65;
+  else{
+   idx=opts.findIndex(option=>String(option).trim()===answer);
+   if(idx<0){const matches=opts.map((option,i)=>String(option).trim().toLowerCase()===answer.toLowerCase()?i:-1).filter(i=>i>=0);idx=matches.length===1?matches[0]:-1;}
+  }
  }
  return Number.isInteger(idx)&&idx>=0&&idx<opts.length?idx:-1;
 }
@@ -395,7 +399,7 @@ function loadBank(file){return new Promise((resolve,reject)=>{
   script.async=true;
   script.onload=()=>{
    const found=resolveBankArray(file,window);
-   if(found){resolve(found);return;}
+   if(found&&found.length>=30){resolve(found);return;}
    lastError=new Error('Loaded '+file+' but its expected question array was missing or invalid.');
    script.remove();tryNext();
   };

@@ -199,7 +199,7 @@ test('Quick Learn resolves the exact expected bank global, including the Zoology
 });
 test('Quick Learn rejects incomplete or malformed question banks before rendering',()=>{
  const start=quickLearn.indexOf('function findBank(file,scope){');
- const end=quickLearn.indexOf('\nfunction answerIndex(item){',start);
+ const end=quickLearn.indexOf("\ndocument.getElementById('topicTitle')",start);
  assert.ok(start>=0&&end>start);
  const c={};vm.createContext(c);
  vm.runInContext(quickLearn.slice(start,end)+';this.findBank=findBank;',c);

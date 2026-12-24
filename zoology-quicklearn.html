@@ -242,14 +242,138 @@ const livingRecallCards=[
   "e": "Recall the exceptions: crystals grow externally, sterile individuals live, and isolated biochemical reactions do not constitute organisms."
  }
 ];
+const biodiversityRecallCards=[
+ {
+  "q": "What does biodiversity describe?",
+  "answer": "Variation in life at several biological levels",
+  "e": "It includes inherited variation within species, differences among species, and diversity of habitats and ecological systems."
+ },
+ {
+  "q": "What are the three main levels of biodiversity?",
+  "answer": "Genetic, species and ecosystem diversity",
+  "e": "Think within a species, among species, and among ecosystems."
+ },
+ {
+  "q": "What is genetic diversity?",
+  "answer": "Inherited variation within a species",
+  "e": "Individuals can carry different alleles, and populations of one species may differ in allele frequencies."
+ },
+ {
+  "q": "Why are varieties of rice an example of genetic diversity?",
+  "answer": "They are variations within the same species",
+  "e": "Differences in inherited traits across cultivars illustrate genetic variation, not necessarily new species."
+ },
+ {
+  "q": "What generates genetic variation?",
+  "answer": "Mutation and recombination",
+  "e": "Mutation introduces new genetic variants; recombination reshuffles existing variants."
+ },
+ {
+  "q": "Why does genetic diversity matter for populations?",
+  "answer": "It provides variation on which selection can act",
+  "e": "Some variants may be advantageous under new conditions, but variation does not guarantee survival."
+ },
+ {
+  "q": "What is species diversity?",
+  "answer": "Variety of species and their relative abundances",
+  "e": "Species richness counts the species; evenness describes how individuals are distributed among them."
+ },
+ {
+  "q": "What is species richness?",
+  "answer": "The number of distinct species",
+  "e": "A pond with eight fish species has fish species richness of eight, regardless of the number of individual fish."
+ },
+ {
+  "q": "What is species evenness?",
+  "answer": "How balanced species abundances are",
+  "e": "Two communities may have equal richness but different evenness if one is dominated by a single species."
+ },
+ {
+  "q": "Why are the Western Ghats an example of species diversity?",
+  "answer": "They support a high diversity of amphibian species",
+  "e": "Comparing the number and composition of amphibian species across regions illustrates species-level variation."
+ },
+ {
+  "q": "What is ecosystem diversity?",
+  "answer": "Variation among ecosystems",
+  "e": "Forests, deserts, mangroves and wetlands differ in communities and physical environments."
+ },
+ {
+  "q": "How do ecosystem and species diversity differ?",
+  "answer": "Ecosystem diversity compares systems; species diversity compares species",
+  "e": "Several species living in one habitat do not automatically imply a variety of ecosystems."
+ },
+ {
+  "q": "What is the general latitudinal pattern of biodiversity?",
+  "answer": "Species richness is often higher in the tropics",
+  "e": "This broad pattern has exceptions and varies with the organisms and habitats compared."
+ },
+ {
+  "q": "Why can tropical regions support high species richness?",
+  "answer": "Long evolutionary history, relatively stable climate and high energy availability",
+  "e": "These factors are proposed explanations; none alone guarantees high richness."
+ },
+ {
+  "q": "How does sampled area generally affect recorded species richness?",
+  "answer": "Richness increases as more area is sampled",
+  "e": "Additional habitats and individuals can reveal species not recorded in smaller samples."
+ },
+ {
+  "q": "What is the species–area relationship?",
+  "answer": "S = CA^Z",
+  "e": "S is species richness, A is sampled area, C is a fitted constant and Z describes the rate of increase."
+ },
+ {
+  "q": "What does Z represent on a log–log species–area graph?",
+  "answer": "The slope",
+  "e": "Taking logarithms gives log S = log C + Z log A."
+ },
+ {
+  "q": "What does endemic mean?",
+  "answer": "Naturally restricted to a particular region",
+  "e": "A species can be endemic without being endangered; a narrow range may increase vulnerability."
+ },
+ {
+  "q": "How can habitat loss reduce biodiversity?",
+  "answer": "It reduces the living space and resources available to organisms",
+  "e": "Conversion of natural habitat can cause population declines and local species loss."
+ },
+ {
+  "q": "How does overexploitation threaten species?",
+  "answer": "Removal can exceed the rate of population recovery",
+  "e": "Long-term unsustainable harvesting can contribute to population decline."
+ },
+ {
+  "q": "What distinguishes local extinction from global extinction?",
+  "answer": "Loss from one region versus loss everywhere",
+  "e": "A locally extinct species might still survive elsewhere; global extinction means no living members remain."
+ },
+ {
+  "q": "What is in-situ conservation?",
+  "answer": "Protecting species in their natural habitats",
+  "e": "Examples include national parks, wildlife sanctuaries and protected ecological areas."
+ },
+ {
+  "q": "What is ex-situ conservation?",
+  "answer": "Protecting biodiversity outside its natural habitat",
+  "e": "Seed banks, botanical gardens and carefully managed conservation breeding are examples."
+ },
+ {
+  "q": "What is the simplest memory rule for biodiversity?",
+  "answer": "Within species → among species → among ecosystems",
+  "e": "Connect these levels to inherited variation, richness and evenness, and habitat variety."
+ }
+];
 const isLivingReview=slug(topic)==='what-is-living';
+const isBiodiversityIntro=slug(topic)==='biodiversity'&&(!conceptId||conceptId==="zoo-Diversity%20in%20Living%20World--Biodiversity");
+const dedicatedRecall=isLivingReview?livingRecallCards:isBiodiversityIntro?biodiversityRecallCards:null;
 let bank=null,index=0;
 const $=id=>document.getElementById(id);
 function render(){
  const item=bank[index],opts=Array.isArray(item.o)?item.o:[],correct=answerIndex(item);
- $('cardLabel').textContent=(isLivingReview?'RECALL CARD ':'QUESTION ')+(index+1)+' OF '+bank.length;
+ $('cardLabel').textContent=(dedicatedRecall?'RECALL CARD ':'QUESTION ')+(index+1)+' OF '+bank.length;
  $('question').textContent=item.q||'Question unavailable';
- $('answerText').textContent=isLivingReview?item.answer:(correct>=0?'Correct answer: '+opts[correct]:'Answer unavailable');
+ $('answerText').textContent=dedicatedRecall?item.answer:(correct>=0?'Correct answer: '+opts[correct]:'Answer unavailable');
  $('explanationText').textContent=item.e||'No explanation is available for this question.';
  $('explanation').classList.remove('show');
  $('reveal').disabled=false;$('next').disabled=false;$('reveal').setAttribute('aria-expanded','false');
@@ -265,8 +389,8 @@ $('reveal').addEventListener('click',()=>{
 $('previous').addEventListener('click',()=>{if(bank&&index>0){index--;render();}});
 $('next').addEventListener('click',()=>{if(!bank)return;if(index<bank.length-1){index++;render();}else{index=0;render();$('cardLabel').textContent='REVIEW COMPLETE · START AGAIN';}});
 if(!topic){$('learnCard').innerHTML='<div class="status">Select a Zoology concept from the Zoology path or open Quick Learn from a topic quiz.</div>';return;}
-if(isLivingReview){
- bank=livingRecallCards;render();
+if(dedicatedRecall){
+ bank=dedicatedRecall;render();
  window.SkillUpLearnHistory?.record('Zoology',topic,conceptId);
  return;
 }

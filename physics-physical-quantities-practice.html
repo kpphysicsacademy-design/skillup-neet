@@ -11,7 +11,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js">
 <link rel="stylesheet" href="physics-physical-quantities-theme.css?v=20261224-topic-release-v1">
-<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script><style id="pq-quiz-refresh-v2">
+<script>window.MathJax={startup:{typeset:false},tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]}};</script><script id="pq-mathjax" async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script><style id="pq-quiz-refresh-v2">
 html body.pq-bright{background:#fff!important}
 html body.pq-bright main{max-width:640px!important;margin:16px auto 40px!important}
 html body.pq-bright main nav.pq-practice-nav>a{border:1px solid #dce5ef!important;color:#245a91!important;background:#f6faff!important;border-radius:12px!important}
@@ -61,8 +61,8 @@ body.pq-bright main :is(a,button):focus-visible{outline:3px solid #3478f6!import
 <div id="syncStatus" class="sync-status" role="status" aria-live="polite" data-state="syncing">⟳ Loading saved progress…</div>
 <div class="page-progress" id="pageProgress" role="status" aria-live="polite">Sign in to track page progress</div>
 </div>
-<section class="progress-card" aria-label="Quiz progress"><div class="progress-line"><span id="progressText">Question 1 of 30</span><span id="percent">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></section>
-<section class="quiz-card" id="quiz" aria-live="polite"><div class="qmeta" id="qmeta">FOUNDATION · QUESTION 1</div><h2 class="question" id="question">Loading question…</h2><div class="options" id="options"></div><div class="feedback" id="feedback" role="status"></div><div class="actions"><button class="btn check" id="check" type="button" disabled>Check answer</button><button class="btn continue" id="continue" type="button" style="background:#e8f5e9!important;color:#14532d!important;border:1px solid #86b98a!important;box-shadow:none!important">Continue →</button></div></section>
+<section class="progress-card" aria-label="Quiz progress"><div class="progress-line"><span id="progressText">Question 1 of 30</span><span id="percent">0%</span></div><div class="track" id="quizProgress" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><div class="fill" id="fill"></div></div></section>
+<section class="quiz-card" id="quiz"><div class="qmeta" id="qmeta">FOUNDATION</div><h2 class="question" id="question" aria-live="polite">Loading question…</h2><div class="options" id="options"></div><div class="feedback" id="feedback" role="status"></div><div class="actions"><button class="btn check" id="check" type="button" disabled>Check answer</button><button class="btn continue" id="continue" type="button" style="background:#e8f5e9!important;color:#14532d!important;border:1px solid #86b98a!important;box-shadow:none!important">Continue →</button></div></section>
 <div id="finishSlot"></div>
 </main>
 <script>
@@ -106,41 +106,44 @@ const $=id=>document.getElementById(id);
 let questions=bank.map((x,i)=>({id:i+1,q:x[0],o:x[1],a:x[2],e:x[3]}));
 let index=0,score=0,streak=0,selected=null,locked=false,wrong=[];
 let storageKey=null,restored=false,completed=false,cloudRef=null,quizUid=null,writeQueue=Promise.resolve(),saveRevision=0,quizReady=false;
+let practiceOnly=false,earnedScore=0,mathQueue=Promise.resolve(),mathRevision=0;
 const allQuestions=()=>bank.map((x,i)=>({id:i+1,q:x[0],o:x[1],a:x[2],e:x[3]}));
 const validState=s=>s&&s.v===2&&typeof s.updatedAt==='number'&&Number.isFinite(s.updatedAt)&&
  Array.isArray(s.questionIds)&&s.questionIds.length>0&&s.questionIds.length<=bank.length&&
  new Set(s.questionIds).size===s.questionIds.length&&s.questionIds.every(id=>Number.isInteger(id)&&id>=1&&id<=bank.length)&&
- Number.isInteger(s.index)&&s.index>=0&&s.index<s.questionIds.length&&
+ Number.isInteger(s.index)&&s.index>=0&&(s.index<s.questionIds.length||(s.completed&&s.index===s.questionIds.length))&&
  Number.isInteger(s.score)&&s.score>=0&&s.score<=s.questionIds.length&&
  Number.isInteger(s.streak)&&s.streak>=0&&s.streak<=s.score&&
  Array.isArray(s.wrong)&&typeof s.locked==='boolean'&&typeof s.completed==='boolean';
 function snapshot(){
- return {v:2,updatedAt:Date.now(),index,score,streak,wrong,locked,completed,questionIds:questions.map(q=>q.id)};
+ return {v:2,updatedAt:Date.now(),index:Math.min(index,questions.length-1),score,streak,wrong,locked,completed,questionIds:questions.map(q=>q.id)};
 }
 function applyState(s){
  const originals=allQuestions();
  questions=s.questionIds.map(id=>originals[id-1]);
- index=s.index;score=s.score;streak=s.streak;
+ index=Math.min(s.index,questions.length-1);score=s.score;earnedScore=score;streak=s.streak;
  wrong=s.wrong.filter(w=>w&&typeof w.q==='string'&&typeof w.your==='string'&&typeof w.answer==='string'&&typeof w.e==='string').slice(0,30);
  completed=s.completed;
  // An already-scored answer must not be scored again after refresh.
- if(!completed&&s.locked){index++;if(index>=questions.length)completed=true;}
+ if(!completed&&s.locked){if(index+1>=questions.length)completed=true;else index++;}
  updateScore();
  if(completed)finish(false);else render();
 }
+function ownsQuiz(){return Boolean(quizUid&&window.SkillUpAuth?.auth?.currentUser?.uid===quizUid);}
 function syncStatus(state,message){const el=$('syncStatus');if(el){el.dataset.state=state;el.textContent=message;}}
 function persist(){
- if(!storageKey)return;
+ if(!storageKey||practiceOnly||!ownsQuiz())return;
  const state=snapshot(),currentRevision=++saveRevision;
  let localSaved=false;
  try{localStorage.setItem(storageKey,JSON.stringify(state));localSaved=true;}catch(e){console.warn('Local quiz save failed',e);}
- syncStatus('syncing',cloudRef?'⟳ Syncing progress…':localSaved?'✓ Saved on this device':'⚠ Progress not saved');
+ syncStatus(cloudRef?'syncing':localSaved?'offline':'error',cloudRef?'⟳ Syncing progress…':localSaved?'✓ Saved on this device':'⚠ Progress not saved');
  if(cloudRef){
   // Serialize writes so slower earlier requests cannot overwrite newer answers.
-  writeQueue=writeQueue.catch(()=>{}).then(()=>cloudRef.set({
+  const target=cloudRef;
+  writeQueue=writeQueue.catch(()=>{}).then(()=>{if(!ownsQuiz())throw new Error('Account changed');return target.set({
    user_id:quizUid,subject:'physics',topic:'physical_quantities_practice',
    quiz_state:state,updated_at:new Date(state.updatedAt).toISOString()
-  },{merge:true})).then(()=>{if(currentRevision===saveRevision)syncStatus('saved','✓ Saved to cloud');}).catch(e=>{if(currentRevision===saveRevision)syncStatus(localSaved?'offline':'error',localSaved?'☁ Saved offline — cloud sync pending':'⚠ Progress not saved');console.warn('Cloud quiz save failed; local copy retained',e);});
+  },{merge:true});}).then(()=>{if(currentRevision===saveRevision&&!practiceOnly&&ownsQuiz())syncStatus('saved','✓ Saved to cloud');}).catch(e=>{if(currentRevision===saveRevision&&!practiceOnly&&ownsQuiz())syncStatus(localSaved?'offline':'error',localSaved?'☁ Saved offline — cloud sync pending':'⚠ Progress not saved');console.warn('Cloud quiz save failed; local copy retained',e);});
  }
 }
 async function initializeQuiz(uid){
@@ -153,8 +156,10 @@ async function initializeQuiz(uid){
  const db=window.SkillUpAuth&&window.SkillUpAuth.db;
  if(db){
   cloudRef=db.collection('skillup_progress').doc(uid+'_physics_physical_quantities_practice');
-  try{const snap=await cloudRef.get();if(snap.exists)remote=snap.data().quiz_state;}catch(e){console.warn('Cloud quiz load failed; using local copy',e);}
+  let timeout;
+  try{const snap=await Promise.race([cloudRef.get(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error('Cloud load timed out')),5000);})]);if(snap.exists)remote=snap.data().quiz_state;}catch(e){cloudRef=null;console.warn('Cloud quiz load failed; using local copy without overwriting cloud',e);}finally{clearTimeout(timeout);}
  }
+ if(!ownsQuiz()){syncStatus('error','Account changed — reload to continue');return;}
  const chosen=validState(remote)&&(!validState(local)||remote.updatedAt>local.updatedAt)?remote:local;
  quizReady=true;
  if(validState(chosen)){
@@ -162,64 +167,66 @@ async function initializeQuiz(uid){
   // Persist the recovered cursor immediately. Without this, each refresh after
   // an answered-but-not-continued question would advance the cursor again.
   persist();
-  try{localStorage.setItem(storageKey,JSON.stringify(snapshot()));}catch(e){}
   // Reconcile the recovered state to Firestore after reconnect.
- }else{updateScore();render();}
- syncStatus('saved',validState(chosen)?'✓ Progress restored':'✓ Ready — auto-save enabled');
+ }else{updateScore();render();syncStatus(cloudRef?'saved':'offline',cloudRef?'✓ Ready — auto-save enabled':'Ready · device-only saving');}
 }
-window.addEventListener('skillup-quiz-auth-ready',event=>{initializeQuiz(event.detail.uid).catch(console.error);});
-// Render the question immediately, but enable answers only after owner-scoped progress is restored.
-updateScore();
-syncStatus('loading','⟳ Loading saved progress…');
-render();
-function stage(i){return 'PHYSICAL QUANTITIES'}
+window.addEventListener('skillup-quiz-auth-ready',event=>{initializeQuiz(event.detail.uid).catch(error=>{syncStatus('error','Unable to restore quiz — reload to retry');console.error(error);});});
+function stage(i){return i<3?'Foundation':i<10?'SI base units':i<14?'Scalars and vectors':i<21?'Derived quantities':i<26?'Prefixes and conversions':i<29?'Dimensions':'SI notation';}
+function updateProgress(){const answered=completed?questions.length:Math.min(questions.length,index+(locked?1:0));const pct=Math.round(answered/questions.length*100);$('percent').textContent=pct+'%';$('fill').style.width=pct+'%';$('quizProgress').setAttribute('aria-valuemax',questions.length);$('quizProgress').setAttribute('aria-valuenow',answered);}
+// MathML remains readable natively when the optional MathJax CDN is unavailable.
+const mathNS='http://www.w3.org/1998/Math/MathML',supers={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'−'};
+function mathOption(label,answer){label.textContent=answer;if(!/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/u.test(answer))return;const parts=answer.match(/\d+|[A-Za-z]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+|[^A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/gu);if(!parts)return;const make=(tag,text)=>{const el=document.createElementNS(mathNS,tag);if(text!==undefined)el.textContent=text;return el;};const math=make('math');math.setAttribute('aria-label',answer);for(const part of parts){if(/^[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+$/u.test(part)&&math.lastElementChild){const base=math.lastElementChild,exp=make('mrow');for(const symbol of part)exp.append(make(symbol==='⁻'?'mo':'mn',supers[symbol]));const msup=make('msup');msup.append(base,exp);math.append(msup);}else if(/^\s$/u.test(part)){const space=make('mspace');space.setAttribute('width','0.2em');math.append(space);}else if(/^\d+$/u.test(part))math.append(make('mn',part));else if(/^[A-Za-z]+$/u.test(part)){const mi=make('mi',part);mi.setAttribute('mathvariant','normal');math.append(mi);}else math.append(make('mo',part));}label.replaceChildren(math);}
+function refreshMath(){const revision=++mathRevision,api=window.MathJax;if(!api?.startup?.promise||!api.typesetPromise)return;mathQueue=mathQueue.catch(()=>{}).then(()=>api.startup.promise).then(()=>{if(revision===mathRevision&&$('options').querySelector('math'))return api.typesetPromise([$('options')]);}).catch(()=>{});}
+$('pq-mathjax')?.addEventListener('load',refreshMath,{once:true});
+// Render immediately; answer controls enable only after owner-scoped restoration.
+updateScore();syncStatus('loading','⟳ Loading saved progress…');render();
 function render(){
  const item=questions[index];if(!item||item.o.length!==4)throw new Error('Question data error at '+index);
  selected=null;locked=false;
  $('progressText').textContent='Question '+(index+1)+' of '+questions.length;
- $('percent').textContent=Math.round(index/questions.length*100)+'%';
- $('fill').style.width=(index/questions.length*100)+'%';
- $('qmeta').textContent=stage(item.id-1)+' · QUESTION '+item.id;
+ updateProgress();
+ $('qmeta').textContent=stage(item.id-1);
  $('question').textContent=item.q;
  $('feedback').className='feedback';$('feedback').textContent='';
  $('check').hidden=false;$('check').disabled=true;
  $('continue').className='btn continue';$('continue').hidden=true;
- const list=$('options');list.replaceChildren();
+ const list=$('options');try{window.MathJax?.typesetClear?.([list]);}catch(_){}list.replaceChildren();
  item.o.forEach((answer,j)=>{
-  const b=document.createElement('button');b.type='button';b.className='option';b.disabled=!quizReady;
+  const b=document.createElement('button');b.type='button';b.className='option';b.disabled=!quizReady;b.setAttribute('aria-pressed','false');
   const letter=document.createElement('span');letter.className='letter';letter.textContent=String.fromCharCode(65+j);
-  const label=document.createElement('span');label.textContent=answer;b.append(letter,label);
-  b.addEventListener('click',()=>{if(!quizReady||locked)return;selected=j;list.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;});
+  const label=document.createElement('span');mathOption(label,answer);b.append(letter,label);
+  b.addEventListener('click',()=>{if(!quizReady||locked||!ownsQuiz())return;selected=j;list.querySelectorAll('button').forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false');});b.classList.add('selected');b.setAttribute('aria-pressed','true');$('check').disabled=false;});
   list.append(b);
  });
  if(!$('question').textContent||list.children.length!==4)throw new Error('Question failed to render');
+ refreshMath();
 }
-function updateScore(){ $('xp').textContent=score*10;$('streak').textContent=streak; }
+function updateScore(){if(!practiceOnly)earnedScore=score;$('xp').textContent=earnedScore*10;$('streak').textContent=streak;}
 $('check').addEventListener('click',()=>{
- if(selected===null||locked)return;locked=true;const item=questions[index],buttons=[...$('options').children];
+ if(!quizReady||!ownsQuiz()||selected===null||locked)return;locked=true;const item=questions[index],buttons=[...$('options').children];
  buttons.forEach((b,j)=>{b.disabled=true;if(j===item.a)b.classList.add('correct');});
  const f=$('feedback');
  if(selected===item.a){score++;streak++;f.className='feedback show good';f.textContent='Correct! '+item.e;}
  else{streak=0;wrong.push({q:item.q,your:item.o[selected],answer:item.o[item.a],e:item.e});buttons[selected].classList.add('wrong');f.className='feedback show bad';f.textContent='Not quite. '+item.e+' Correct answer: '+item.o[item.a]+'.';}
- updateScore();persist();$('check').hidden=true;$('continue').hidden=false;$('continue').className='btn continue show';
+ updateScore();updateProgress();persist();$('check').hidden=true;$('continue').hidden=false;$('continue').className='btn continue show';$('continue').textContent=index+1===questions.length?'View results':'Continue →';
 });
 function finish(save=true){
- completed=true;if(save)persist();$('quiz').hidden=true;$('fill').style.width='100%';$('progressText').textContent='Quiz complete';$('percent').textContent='100%';
+ completed=true;index=Math.min(index,questions.length-1);if(save)persist();$('quiz').hidden=true;$('progressText').textContent='Quiz complete';updateProgress();
  const pct=Math.round(score/questions.length*100),card=document.createElement('section');card.className='finish';
  const trophy=document.createElement('div');trophy.textContent='🏆';trophy.style.fontSize='54px';
  const h=document.createElement('h2');h.textContent='Physical Quantities Complete!';
  const sc=document.createElement('div');sc.className='score';sc.textContent=score+' / '+questions.length;
- const summary=document.createElement('p');summary.className='muted';summary.textContent=pct+'% correct · '+score*10+' XP earned';
+ const summary=document.createElement('p');summary.className='muted';summary.textContent=pct+'% correct · '+(practiceOnly?'Mistake review · no extra XP':score*10+' XP earned');
  const review=document.createElement('div');review.style.textAlign='left';review.style.marginTop='18px';
  if(wrong.length){const rh=document.createElement('h3');rh.textContent='🧠 Review your mistakes';review.append(rh);wrong.forEach((w,i)=>{const a=document.createElement('article');a.className='review';[[ (i+1)+'. '+w.q,''],['Your answer: '+w.your,'your'],['Correct answer: '+w.answer,'right'],[w.e,'muted']].forEach(([t,cl])=>{const p=document.createElement('p');p.textContent=t;p.className=cl;a.append(p)});review.append(a)});}
  else{const p=document.createElement('p');p.textContent='Perfect score! No wrong answers to review.';review.append(p)}
  const retryWrong=document.createElement('button');retryWrong.className='btn';retryWrong.textContent='↻ Retry wrong answers ('+wrong.length+')';retryWrong.hidden=!wrong.length;
  const retryAll=document.createElement('button');retryAll.className='btn';retryAll.textContent='Practice all 30 questions again';
  card.append(trophy,h,sc,summary,review,retryWrong,retryAll);$('finishSlot').replaceChildren(card);
- function reset(onlyWrong){questions=onlyWrong?bank.map((x,i)=>({x,i})).filter(({x})=>wrong.some(w=>w.q===x[0])).map(({x,i})=>({id:i+1,q:x[0],o:x[1],a:x[2],e:x[3]})):bank.map((x,i)=>({id:i+1,q:x[0],o:x[1],a:x[2],e:x[3]}));index=0;score=0;streak=0;wrong=[];locked=false;completed=false;persist();updateScore();$('quiz').hidden=false;$('finishSlot').replaceChildren();render();window.scrollTo({top:0,behavior:'smooth'});}
+ function reset(onlyWrong){if(!ownsQuiz())return;practiceOnly=onlyWrong;questions=onlyWrong?bank.map((x,i)=>({x,i})).filter(({x})=>wrong.some(w=>w.q===x[0])).map(({x,i})=>({id:i+1,q:x[0],o:x[1],a:x[2],e:x[3]})):bank.map((x,i)=>({id:i+1,q:x[0],o:x[1],a:x[2],e:x[3]}));index=0;score=0;streak=0;wrong=[];locked=false;completed=false;if(practiceOnly)syncStatus('offline','Mistake review · original score unchanged');else persist();updateScore();$('quiz').hidden=false;$('finishSlot').replaceChildren();render();window.scrollTo({top:0,behavior:'smooth'});}
  retryWrong.addEventListener('click',()=>reset(true));retryAll.addEventListener('click',()=>reset(false));
 }
-$('continue').addEventListener('click',()=>{if(!locked)return;index++;if(index<questions.length){render();persist();window.scrollTo({top:0,behavior:'smooth'});}else finish();});
+$('continue').addEventListener('click',()=>{if(!locked||!ownsQuiz())return;index++;if(index<questions.length){render();persist();window.scrollTo({top:0,behavior:'smooth'});}else finish();});
 try{if(bank.length!==30)throw new Error('Expected 30 questions');}catch(err){$('question').textContent='This quiz could not load. Please refresh the page.';$('options').replaceChildren();console.error(err);}
 })();
 }catch(error){
@@ -240,7 +247,7 @@ try{if(bank.length!==30)throw new Error('Expected 30 questions');}catch(err){$('
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script defer src="central-config.js"></script><script defer src="central-auth.js"></script>
-<script>document.addEventListener('DOMContentLoaded',async function(){if(window.SkillUpAuth){const session=await window.SkillUpAuth.requireAuth(location.href);if(session){const uid=session.user&&session.user.uid;if(uid)window.dispatchEvent(new CustomEvent('skillup-quiz-auth-ready',{detail:{uid}}));}}},{once:true});</script>
+<script>document.addEventListener('DOMContentLoaded',async function(){try{if(!window.SkillUpAuth)throw new Error('Authentication not available');const session=await window.SkillUpAuth.requireAuth(location.href);if(session){const uid=session.user&&session.user.uid;if(uid)window.dispatchEvent(new CustomEvent('skillup-quiz-auth-ready',{detail:{uid}}));}}catch(error){const status=document.getElementById('syncStatus');if(status){status.dataset.state='error';status.textContent='Unable to restore session — reload to retry';}console.warn(error);}},{once:true});</script>
 <script src="/skillup-eye-shield.js?v=20261013-eye-shield-v1"></script>
 <script src="/shared-nav.js?v=20261224-unit1-v1"></script>
 <script defer src="physics-page-completion.js?v=20261210-owner-v2"></script><script>document.addEventListener('DOMContentLoaded',()=>{window.PhysicsPageCompletion.mount({concept:'physical-quantities',kind:'practice',auth:window.SkillUpAuth?.auth,storage:localStorage,element:document.getElementById('pageProgress'),panel:document.querySelector('.card'),slot:document.getElementById('finishSlot'),reload:()=>location.reload()});},{once:true});</script></body></html>

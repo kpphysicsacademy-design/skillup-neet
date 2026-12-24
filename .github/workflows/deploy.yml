@@ -9,6 +9,8 @@ on:
       - '**.js'
       - '**.css'
       - 'assets/**'
+      - 'scripts/standardize-physics-topics.cjs'
+      - 'tests/physics-central-architecture.test.cjs'
       - 'icons/**'
       - 'question-banks/**'
       - 'data/**'
@@ -57,6 +59,11 @@ jobs:
 
       - name: FMEA/CAPA release gate for Physics topic experience
         run: python3 tests/test_physics_topic_release.py
+
+      - name: Assemble and validate centralized Physics topic design
+        run: |
+          node --test tests/physics-central-architecture.test.cjs
+          node scripts/standardize-physics-topics.cjs --apply --report /tmp/physics-central-routes.json
 
       - name: Rewrite question-bank paths for static hosting
         run: python3 .github/scripts/rewrite-question-bank-paths.py

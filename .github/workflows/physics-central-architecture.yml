@@ -1,0 +1,46 @@
+name: Physics central architecture qualification
+on:
+  pull_request:
+    paths:
+      - 'physics-*.html'
+      - 'physics-400-concepts-base.js'
+      - 'assets/skillup-physics-*.js'
+      - 'assets/skillup-physics-topic.css'
+      - 'scripts/standardize-physics-topics.cjs'
+      - 'tests/physics-central-*'
+      - '.github/workflows/physics-central-architecture.yml'
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Audit and validate all curriculum routes
+        run: |
+          node scripts/physics-route-integrity.cjs > /tmp/physics-path-audit.json
+          node -e "console.log(JSON.stringify(require('/tmp/physics-path-audit.json').summary,null,2))"
+          node scripts/standardize-physics-topics.cjs --report /tmp/physics-central-routes.json
+          node --test tests/physics-central-architecture.test.cjs
+      - name: Assemble actual production design
+        run: node scripts/standardize-physics-topics.cjs --apply --report /tmp/physics-central-routes.json
+      - name: Install browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Verify mobile design and mode switching
+        run: |
+          python3 -m http.server 8765 >/tmp/physics-central-server.log 2>&1 &
+          node tests/physics-central-browser.cjs /tmp/physics-central-routes.json
+      - name: Upload audit and browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: physics-central-qualification
+          path: |
+            /tmp/physics-path-audit.json
+            /tmp/physics-central-routes.json
+            /tmp/physics-central-browser-report.json
+          if-no-files-found: warn

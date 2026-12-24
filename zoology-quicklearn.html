@@ -73,12 +73,17 @@ const BANK_GLOBALS={
  'darwin-natural-selection-question-bank.js':'skillUpDarwinsNaturalSelectionQuestions'
 };
 function findBank(file,scope){
+ const valid=value=>Array.isArray(value)&&value.length>=30&&value.every(item=>{
+  if(!item||typeof item!=='object'||typeof item.q!=='string'||!item.q.trim()||!Array.isArray(item.o)||item.o.length<2||item.o.some(option=>typeof option!=='string'||!option.trim()))return false;
+  const options=item.o.map(option=>option.trim().toLowerCase());
+  return new Set(options).size===options.length&&answerIndex(item)>=0;
+ });
  const expected=BANK_GLOBALS[file];
- if(expected)return Array.isArray(scope[expected])&&scope[expected].length?scope[expected]:null;
+ if(expected)return valid(scope[expected])?scope[expected]:null;
  const token=norm(file.replace(/-question-bank\.js$/i,''));
- const name=Object.keys(scope).find(key=>/^skillUp.*Questions$/.test(key)&&norm(key.replace(/^skillUp/,'').replace(/Questions$/,'')).includes(token));
+ const name=Object.keys(scope).find(key=>/^skillUp.*Questions$/.test(key)&&norm(key.replace(/^skillUp/,'').replace(/Questions$/,'')).includes(token)&&valid(scope[key]));
  const value=name?scope[name]:null;
- return Array.isArray(value)&&value.length?value:null;
+ return valid(value)?value:null;
 }
 function answerIndex(item){
  const opts=Array.isArray(item.o)?item.o:[];

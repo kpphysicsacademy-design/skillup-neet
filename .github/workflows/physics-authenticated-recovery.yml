@@ -40,19 +40,19 @@ jobs:
               await page.goto(topic+'.html');await page.waitForFunction(()=>document.querySelector('#pageProgress')?.textContent.includes('0/3'));
               await page.locator('#learnPanel > :last-child').scrollIntoViewIfNeeded();await page.waitForFunction(()=>document.querySelector('#pageProgress')?.textContent.includes('1/3'));
               await page.goto(topic+'-simulator.html');await page.locator('#quantityValue').fill('2');await page.waitForFunction(()=>document.querySelector('#pageProgress')?.textContent.includes('2/3'));
-              await page.goto(topic+'-practice.html');await page.locator('#options button').first().waitFor();
+              await page.goto(topic+'-practice.html');await page.locator('#options button').first().waitFor();await page.waitForFunction(()=>document.querySelector('#syncStatus')?.dataset.state==='saved');
               await page.locator('#options button').first().click();await page.locator('#check').click();
               assert.equal(await page.locator('#xp').innerText(),'10');assert.equal(await page.locator('#streak').innerText(),'1');
               await page.waitForFunction(()=>document.querySelector('#syncStatus')?.textContent.includes('Saved to cloud'));
               await page.locator('#continue').click();await page.waitForFunction(()=>document.querySelector('#syncStatus')?.textContent.includes('Saved to cloud'));
-              await page.reload();await page.waitForFunction(()=>document.querySelector('#syncStatus')?.textContent.includes('Progress restored'));
+              await page.reload();await page.waitForFunction(()=>document.querySelector('#syncStatus')?.dataset.state==='saved'&&document.querySelector('#progressText')?.textContent==='Question 2 of 30'&&document.querySelector('#xp')?.textContent==='10');
               assert.equal(await page.locator('#xp').innerText(),'10');assert.equal(await page.locator('#streak').innerText(),'1');assert.equal(await page.locator('#progressText').innerText(),'Question 2 of 30');
               const b=await login('physics-b@example.test',true);assert.notEqual(a,b);
-              await page.goto(topic+'-practice.html');await page.locator('#options button').first().waitFor();
+              await page.goto(topic+'-practice.html');await page.locator('#options button').first().waitFor();await page.waitForFunction(()=>document.querySelector('#syncStatus')?.dataset.state==='saved');
               assert.equal(await page.locator('#xp').innerText(),'0');assert.equal(await page.locator('#streak').innerText(),'0');assert.equal(await page.locator('#progressText').innerText(),'Question 1 of 30');
               await page.waitForFunction(()=>document.querySelector('#pageProgress')?.textContent.includes('0/3'));
               assert.ok(await page.evaluate(async a=>{try{await SkillUpAuth.db.collection('skillup_progress').doc(a+'_physics_physical_quantities_practice').get({source:'server'});return false;}catch(e){return e.code==='permission-denied';}},a));
-              await login('physics-a@example.test',false);await page.goto(topic+'-practice.html');await page.waitForFunction(()=>document.querySelector('#syncStatus')?.textContent.includes('Progress restored'));
+              await login('physics-a@example.test',false);await page.goto(topic+'-practice.html');await page.waitForFunction(()=>document.querySelector('#syncStatus')?.dataset.state==='saved'&&document.querySelector('#progressText')?.textContent==='Question 2 of 30'&&document.querySelector('#xp')?.textContent==='10');
               assert.equal(await page.locator('#xp').innerText(),'10');assert.equal(await page.locator('#streak').innerText(),'1');await page.waitForFunction(()=>document.querySelector('#pageProgress')?.textContent.includes('2/3'));
               console.log('PASS emulator account isolation, cloud persistence, XP, streak and page recovery');
             }finally{await browser.close();}

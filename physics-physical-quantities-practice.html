@@ -103,7 +103,7 @@ const bank=[
 const $=id=>document.getElementById(id);
 let questions=bank.map((x,i)=>({id:i+1,q:x[0],o:x[1],a:x[2],e:x[3]}));
 let index=0,score=0,streak=0,selected=null,locked=false,wrong=[];
-let storageKey=null,restored=false,completed=false,cloudRef=null,quizUid=null,writeQueue=Promise.resolve(),saveRevision=0;
+let storageKey=null,restored=false,completed=false,cloudRef=null,quizUid=null,writeQueue=Promise.resolve(),saveRevision=0,quizReady=false;
 const allQuestions=()=>bank.map((x,i)=>({id:i+1,q:x[0],o:x[1],a:x[2],e:x[3]}));
 const validState=s=>s&&s.v===2&&typeof s.updatedAt==='number'&&Number.isFinite(s.updatedAt)&&
  Array.isArray(s.questionIds)&&s.questionIds.length>0&&s.questionIds.length<=bank.length&&
@@ -154,6 +154,7 @@ async function initializeQuiz(uid){
   try{const snap=await cloudRef.get();if(snap.exists)remote=snap.data().quiz_state;}catch(e){console.warn('Cloud quiz load failed; using local copy',e);}
  }
  const chosen=validState(remote)&&(!validState(local)||remote.updatedAt>local.updatedAt)?remote:local;
+ quizReady=true;
  if(validState(chosen)){
   applyState(chosen);
   // Persist the recovered cursor immediately. Without this, each refresh after
@@ -165,9 +166,9 @@ async function initializeQuiz(uid){
  syncStatus('saved',validState(chosen)?'✓ Progress restored':'✓ Ready — auto-save enabled');
 }
 window.addEventListener('skillup-quiz-auth-ready',event=>{initializeQuiz(event.detail.uid).catch(console.error);});
-// Render the first question immediately; authentication should restore progress, not block the quiz UI.
+// Render the question immediately, but enable answers only after owner-scoped progress is restored.
 updateScore();
-syncStatus('ready','✓ Quiz ready — restoring saved progress when signed in');
+syncStatus('loading','⟳ Loading saved progress…');
 render();
 function stage(i){return 'PHYSICAL QUANTITIES'}
 function render(){
@@ -183,10 +184,10 @@ function render(){
  $('continue').className='btn continue';$('continue').hidden=true;
  const list=$('options');list.replaceChildren();
  item.o.forEach((answer,j)=>{
-  const b=document.createElement('button');b.type='button';b.className='option';
+  const b=document.createElement('button');b.type='button';b.className='option';b.disabled=!quizReady;
   const letter=document.createElement('span');letter.className='letter';letter.textContent=String.fromCharCode(65+j);
   const label=document.createElement('span');label.textContent=answer;b.append(letter,label);
-  b.addEventListener('click',()=>{if(locked)return;selected=j;list.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;});
+  b.addEventListener('click',()=>{if(!quizReady||locked)return;selected=j;list.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false;});
   list.append(b);
  });
  if(!$('question').textContent||list.children.length!==4)throw new Error('Question failed to render');

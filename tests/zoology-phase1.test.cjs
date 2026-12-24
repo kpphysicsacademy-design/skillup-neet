@@ -197,6 +197,22 @@ test('Quick Learn resolves the exact expected bank global, including the Zoology
  assert.equal(c.findBank('biodiversity-question-bank.js',{skillUpBiodiversityQuestions:biodiversity}),biodiversity);
  assert.equal(c.findBank('zoology-enzymes-question-bank.js',{skillUpWrongQuestions:enzymes}),null);
 });
+test('Quick Learn rejects incomplete or malformed question banks before rendering',()=>{
+ const start=quickLearn.indexOf('function findBank(file,scope){');
+ const end=quickLearn.indexOf('\nfunction answerIndex(item){',start);
+ assert.ok(start>=0&&end>start);
+ const c={};vm.createContext(c);
+ vm.runInContext(quickLearn.slice(start,end)+';this.findBank=findBank;',c);
+ const valid=Array.from({length:30},(_,i)=>({q:'Question '+i,o:['A','B','C','D'],a:0}));
+ assert.equal(c.findBank('sample-question-bank.js',{skillUpSampleQuestions:valid}),valid);
+ assert.equal(c.findBank('sample-question-bank.js',{skillUpSampleQuestions:valid.slice(0,29)}),null);
+ const malformed=valid.slice();malformed[12]={q:'',o:['A','B'],a:0};
+ assert.equal(c.findBank('sample-question-bank.js',{skillUpSampleQuestions:malformed}),null);
+ const duplicate=valid.slice();duplicate[7]={q:'Duplicate options',o:['A','A','C','D'],a:0};
+ assert.equal(c.findBank('sample-question-bank.js',{skillUpSampleQuestions:duplicate}),null);
+ const invalidAnswer=valid.slice();invalidAnswer[3]={q:'Bad answer',o:['A','B','C','D'],a:'Z'};
+ assert.equal(c.findBank('sample-question-bank.js',{skillUpSampleQuestions:invalidAnswer}),null);
+});
 test('Quick Learn answerIndex supports numeric, option-text and A-D answer keys',()=>{
  const start=quickLearn.indexOf('function answerIndex(item){');
  const end=quickLearn.indexOf("\ndocument.getElementById('topicTitle')",start);

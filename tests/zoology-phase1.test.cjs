@@ -47,7 +47,7 @@ test('dedicated animal-organisation routes preserve concept identity and resolve
   const conceptName=decodeURIComponent(id.split('--')[1]);
   const expected=loaderContext(id).candidates(conceptName)[0];
   assert.ok(fs.existsSync(pathModule.join(__dirname,'../question-banks',expected)),'missing dedicated bank '+expected);
-  assert.ok(fs.readFileSync(pathModule.join(__dirname,'..',file),'utf8').includes('conceptId=params.get(\'conceptId\')||\'\''),'dedicated route must preserve concept identity');
+  assert.ok(fs.readFileSync(pathModule.join(__dirname,'..',file),'utf8').includes('const conceptId='+JSON.stringify(id)+';'),'dedicated route must preserve concept identity');
  }
 });
 test('duplicate Biodiversity routes select the correct independent bank',()=>{

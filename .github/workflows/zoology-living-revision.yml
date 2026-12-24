@@ -75,6 +75,46 @@ jobs:
                 await page.locator('#next').click();
                 assert.match(await page.locator('#cardLabel').innerText(),/RECALL CARD 2 OF 24/);
                 console.log('PASS revision and Quick Learn viewport',width);
+                const bioId='zoo-Diversity%20in%20Living%20World--Biodiversity';
+                const bioQuery=new URLSearchParams({concept:'Biodiversity',conceptId:bioId});
+                await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+bioQuery);
+                assert.equal(await page.locator('#biodiversityIntroSheet .living-card:visible').count(),5);
+                assert.equal(await page.locator('#biodiversityIntroSheet .living-bytes li:visible').count(),30);
+                assert.equal(await page.locator('#biodiversityIntroRecall .living-traps li:visible').count(),6);
+                assert.equal(await page.locator('#livingSheet').isVisible(),false);
+                assert.equal(await page.locator('#biodiversitySheet').isVisible(),false);
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Biodiversity overflow '+width);
+                assert.deepEqual(await readHeader(),revisionHeader);
+                for(const [selector,path] of [['#quickLearnLink','/zoology-quicklearn.html'],['#startQuiz','/zoology-mcq.html']]){
+                  const link=page.locator(selector);
+                  assert.ok(await link.isVisible());
+                  const url=new URL(await link.getAttribute('href'),page.url());
+                  assert.equal(url.pathname,path);
+                  assert.equal(url.searchParams.get('conceptId'),bioId);
+                  assert.equal(url.searchParams.get('concept'),'Biodiversity');
+                  assert.ok((await page.request.get(url.href)).ok());
+                }
+                await page.goto('http://127.0.0.1:8765/zoology-quicklearn.html?'+bioQuery);
+                assert.match(await page.locator('#cardLabel').innerText(),/RECALL CARD 1 OF 24/);
+                await page.locator('#reveal').click();
+                assert.ok(await page.locator('#explanation').isVisible());
+                await page.locator('#next').click();
+                assert.match(await page.locator('#cardLabel').innerText(),/RECALL CARD 2 OF 24/);
+                assert.deepEqual(await readHeader(),revisionHeader);
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Biodiversity Quick Learn overflow '+width);
+                for(const [selector,path] of [['#quizNavLink','/zoology-mcq.html'],['#cheatSheetNavLink','/zoology-topic-cheat-sheet.html']]){
+                  const url=new URL(await page.locator(selector).getAttribute('href'),page.url());
+                  assert.equal(url.pathname,path);
+                  assert.equal(url.searchParams.get('conceptId'),bioId);
+                }
+                const ecologyId='zoo-Ecology%20and%20Environment--Biodiversity';
+                const ecologyQuery=new URLSearchParams({concept:'Biodiversity',conceptId:ecologyId});
+                await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+ecologyQuery);
+                assert.equal(await page.locator('#biodiversitySheet').isVisible(),true);
+                assert.equal(await page.locator('#biodiversityIntroSheet').isVisible(),false);
+                await page.goto('http://127.0.0.1:8765/zoology-quicklearn.html?'+ecologyQuery);
+                await page.waitForFunction(()=>document.getElementById('cardLabel')?.textContent==='QUESTION 1 OF 30');
+                console.log('PASS Biodiversity routes and revision viewport',width);
                 const tissueId='zoo-Structural%20Organisation%20in%20Animals--Animal%20Tissues';
                 await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+new URLSearchParams({concept:'Animal Tissues',conceptId:tissueId}));
                 await page.waitForURL('**/zoology-animal-tissues-cheat-sheet.html?*');

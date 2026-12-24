@@ -30,6 +30,18 @@ const loaderStart=quiz.indexOf('function slug('),loaderEnd=quiz.indexOf('functio
 assert.ok(loaderStart>=0&&loaderEnd>loaderStart);
 const loaderSource=quiz.slice(loaderStart,loaderEnd);
 function loaderContext(conceptId=''){const c={conceptId,encodeURIComponent};vm.createContext(c);vm.runInContext(loaderSource,c);return c;}
+test('Biodiversity quiz has a validated embedded fallback when the static bank request fails',()=>{
+ const marker=quiz.indexOf('// Last-resort embedded copy of the canonical 30-question bank.');
+ assert.ok(marker>=0,'embedded fallback marker must exist');
+ const start=quiz.indexOf('const fallback=',marker);
+ const end=quiz.indexOf(';\n  const rows=resolveBankArray',start);
+ assert.ok(start>=0&&end>start,'embedded fallback array must be present');
+ const expression=quiz.slice(start+'const fallback='.length,end);
+ const c={};vm.createContext(c);
+ vm.runInContext('this.rows='+expression,c);
+ assert.equal(c.rows.length,30);
+ assert.ok(c.rows.every(row=>row&&typeof row.q==='string'&&row.q.trim()&&Array.isArray(row.o)&&row.o.length>=2&&Number.isInteger(row.a)&&row.a>=0&&row.a<row.o.length));
+});
 test('Biodiversity uses the shared resilient loader with both URL fallbacks',()=>{
  const start=quiz.indexOf('async function loadBiodiversityBank(){');
  const end=quiz.indexOf('\nasync function load(){',start);

@@ -263,6 +263,7 @@ jobs:
                   ['Cell Theory','Cell: Structure and Function'],
                   ['Prokaryotic Cell','Cell: Structure and Function'],
                   ['Eukaryotic Cell','Cell: Structure and Function'],
+                  ['Animal Cell','Cell: Structure and Function'],
                   ['Biodiversity','Ecology and Environment']
                 ]){
                   const practiceId='zoo-'+encodeURIComponent(unit)+'--'+encodeURIComponent(topic);
@@ -1109,6 +1110,41 @@ jobs:
                   assert.equal(url.searchParams.get('concept'),'Eukaryotic Cell');
                 }
                 console.log('PASS Eukaryotic Cell shared revision',width);
+                const animalCellId='zoo-Cell%3A%20Structure%20and%20Function--Animal%20Cell';
+                const animalCellQuery=new URLSearchParams({concept:'Animal Cell',conceptId:animalCellId});
+                await page.goto('http://127.0.0.1:8765/zoology-topic-cheat-sheet.html?'+animalCellQuery);
+                assert.equal(await page.locator('h1').textContent(),'Animal Cell');
+                assert.equal(await page.locator('#animalCellSheet .living-card:visible').count(),5);
+                assert.equal(await page.locator('#animalCellSheet .revision-visual .concept-illustration:visible').count(),5);
+                assert.equal(await page.locator('#animalCellSheet .living-bytes li:visible').count(),15);
+                assert.equal(await page.locator('#animalCellTraps .living-traps li:visible').count(),4);
+                assert.equal(await page.locator('#livingSheet').isVisible(),false);
+                assert.deepEqual(await readHeader(),revisionHeader);
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'tissue overflow '+width);
+                for(const [selector,path] of [['#quickLearnLink','/zoology-quicklearn.html'],['#startQuiz','/zoology-mcq.html']]){
+                  const link=page.locator(selector);
+                  assert.ok(await link.isVisible());
+                  const url=new URL(await link.getAttribute('href'),page.url());
+                  assert.equal(url.pathname,path);
+                  assert.equal(url.searchParams.get('conceptId'),animalCellId);
+                  assert.equal(url.searchParams.get('concept'),'Animal Cell');
+                  assert.ok((await page.request.get(url.href)).ok());
+                }
+                await page.goto('http://127.0.0.1:8765/zoology-quicklearn.html?'+animalCellQuery);
+                assert.match(await page.locator('#cardLabel').innerText(),/RECALL CARD 1 OF 24/);
+                await page.locator('#reveal').click();
+                assert.ok(await page.locator('#explanation').isVisible());
+                await page.locator('#next').click();
+                assert.match(await page.locator('#cardLabel').innerText(),/RECALL CARD 2 OF 24/);
+                assert.deepEqual(await readHeader(),revisionHeader);
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Tissues Quick Learn overflow '+width);
+                for(const [selector,path] of [['#quizNavLink','/zoology-mcq.html'],['#cheatSheetNavLink','/zoology-topic-cheat-sheet.html']]){
+                  const url=new URL(await page.locator(selector).getAttribute('href'),page.url());
+                  assert.equal(url.pathname,path);
+                  assert.equal(url.searchParams.get('conceptId'),animalCellId);
+                  assert.equal(url.searchParams.get('concept'),'Animal Cell');
+                }
+                console.log('PASS Animal Cell shared revision',width);
                 await page.close();
               }
             }finally{await browser.close();}

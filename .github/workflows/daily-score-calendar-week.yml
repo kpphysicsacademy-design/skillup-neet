@@ -1,0 +1,78 @@
+name: Daily score calendar week regression
+on:
+  pull_request:
+    paths:
+      - 'assets/daily-journey.js'
+      - 'daily-progress.html'
+      - '.github/workflows/daily-score-calendar-week.yml'
+jobs:
+  calendar-week:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check assets/daily-journey.js
+      - run: npm install --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
+      - name: Verify weekly scores in browser
+        run: |
+          python3 -m http.server 8765 >/tmp/daily-score-server.log 2>&1 &
+          node <<'JS'
+          const { chromium } = require('playwright');
+          const assert = require('node:assert/strict');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            try {
+              const row=(day,score,c,w,exam='NEET',hour=10)=>({completed:true,exam,test_date:day,topic:exam+'-'+day,score,scoring_version:2,total_questions:60,correct_answers:c,incorrect_answers:w,skipped_answers:60-c-w,quiz_finished_at:Date.parse(day+'T'+String(hour).padStart(2,'0')+':00:00Z'),completed_at:day+'T'+String(hour).padStart(2,'0')+':00:00Z',updated_at:day+'T'+String(hour).padStart(2,'0')+':00:00Z'});
+              const rows=[row('2026-12-21',100,25,0),row('2026-12-21',120,30,0,'NEET',11),row('2026-12-22',-5,0,5),row('2026-12-24',0,0,0),row('2026-12-25',90,23,2,'NEET',9),row('2026-12-26',200,50,0),row('2026-12-20',80,20,0),row('2026-12-21',60,15,0,'JEE')];
+              async function open(now,fixture){
+                const page=await browser.newPage({viewport:{width:390,height:844}});
+                await page.addInitScript(t=>{Date.now=()=>Date.parse(t)},now);
+                await page.route('**/*',route=>{
+                  const u=new URL(route.request().url());
+                  if(u.hostname!=='127.0.0.1')return route.abort();
+                  if(u.pathname==='/central-config.js')return route.fulfill({contentType:'application/javascript',body:''});
+                  if(u.pathname==='/central-auth.js')return route.fulfill({contentType:'application/javascript',body:'const user={uid:"week-test"};window.SkillUpAuth={auth:{currentUser:user,onAuthStateChanged:cb=>cb(user)},getProgress:async()=>'+JSON.stringify(fixture)+'}'});
+                  return route.continue();
+                });
+                await page.goto('http://127.0.0.1:8765/daily-progress.html?view=progress&exam=NEET');
+                await page.locator('.dt-score-week').waitFor({state:'visible'});
+                return page;
+              }
+              const page=await open('2026-12-25T10:00:00Z',rows);
+              const marks=()=>page.locator('.dt-score-week .dt-score-day strong').allTextContents();
+              assert.deepEqual(await marks(),['120','-5','—','0','90','—','—']);
+              assert.deepEqual(await page.locator('.dt-score-week .dt-score-day small:first-child').allTextContents(),['Mon','Tue','Wed','Thu','Fri','Sat','Sun']);
+              assert.deepEqual(await page.locator('.dt-activity-week .dt-day small').allTextContents(),['Mon','Tue','Wed','Thu','Fri','Sat','Sun']);
+              assert.match(await page.locator('.dt-score-week-total').textContent(),/205 \/ 960.*4\/7/);
+              assert.equal(await page.getByRole('button',{name:'Next score week'}).isDisabled(),true);
+              await page.getByRole('button',{name:'Previous score week'}).click();
+              assert.deepEqual(await marks(),['—','—','—','—','—','—','80']);
+              assert.equal(await page.getByRole('button',{name:'Previous score week'}).isDisabled(),true);
+              await page.getByRole('button',{name:'Next score week'}).click();
+              assert.deepEqual(await marks(),['120','-5','—','0','90','—','—']);
+              await page.getByRole('button',{name:'JEE',exact:true}).click();
+              assert.deepEqual(await marks(),['60','—','—','—','—','—','—']);
+              await page.getByRole('button',{name:'NEET',exact:true}).click();
+              for(const width of [320,390,1440]){
+                await page.setViewportSize({width,height:844});
+                assert.equal(await page.locator('.dt-score-week').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'score grid overflow at '+width);
+              }
+              await page.getByRole('button',{name:'History',exact:true}).click();
+              assert.deepEqual(await marks(),['120','-5','—','0','90','—','—']);
+              assert.equal(await page.locator('table[aria-label="Saved daily test attempts"]').count(),1);
+              await page.close();
+              const monday=await open('2026-12-20T18:30:00Z',[]);
+              assert.equal(await monday.locator('.dt-score-week .today').getAttribute('data-date'),'2026-12-21');
+              assert.equal(await monday.getByRole('button',{name:'Previous score week'}).isDisabled(),true);
+              assert.match(await monday.locator('.dt-score-week-total').textContent(),/0\/7/);
+              await monday.close();
+              const year=await open('2026-12-31T10:00:00Z',[]);
+              assert.equal(await year.locator('.dt-score-week .dt-score-day').first().getAttribute('data-date'),'2026-12-28');
+              assert.equal(await year.locator('.dt-score-week .dt-score-day').last().getAttribute('data-date'),'2027-01-03');
+              await year.close();
+              console.log('Monday–Sunday calendar, IST boundary, year boundary, daily best, exam filters, history, navigation and mobile grid passed.');
+            } finally { await browser.close(); }
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS

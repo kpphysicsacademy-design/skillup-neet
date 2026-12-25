@@ -350,13 +350,13 @@
 
   // Shared MathJax standard for Physics Learn routes.
   // Explicit *-learn pages plus legacy topic pages whose own navigation marks Learn as active.
-  const isPhysicsLearnRoute = /^\\/physics-.*(?:-learn)?\\.html$/i.test(location.pathname) &&
-    (/-learn\\.html$/i.test(location.pathname) || location.pathname === '/physics-velocity.html');
+  const isPhysicsLearnRoute = /^\/physics-.*(?:-learn)?\.html$/i.test(location.pathname) &&
+    (/-learn\.html$/i.test(location.pathname) || location.pathname === '/physics-velocity.html');
   if (isPhysicsLearnRoute && !document.getElementById('MathJax-script')) {
     window.MathJax = window.MathJax || {
       tex: {
-        inlineMath: [['\\\\(', '\\\\)']],
-        displayMath: [['\\\\[', '\\\\]']],
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']],
         processEscapes: true
       },
       options: {

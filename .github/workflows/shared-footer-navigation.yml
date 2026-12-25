@@ -1,0 +1,73 @@
+name: Shared footer navigation regression
+on:
+  pull_request:
+    paths:
+      - 'shared-nav.js'
+      - 'assets/skillup-footer-nav.js'
+      - 'index.html'
+      - 'service-worker.js'
+      - '.github/workflows/shared-footer-navigation.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --check shared-nav.js
+          node --check assets/skillup-footer-nav.js
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Verify fixed footer on mobile and desktop
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/footer-server.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch();
+            try {
+              for(const width of [320,390,1440]){
+                const page=await browser.newPage({viewport:{width,height:850},serviceWorkers:'block'});
+                await page.route('**/*',route=>{
+                  const url=new URL(route.request().url());
+                  if(url.hostname!=='127.0.0.1')return route.abort();
+                  if(/central-(auth|config)[.]js$/.test(url.pathname))return route.fulfill({contentType:'application/javascript',body:''});
+                  return route.continue();
+                });
+                const errors=[];
+                page.on('pageerror',error=>errors.push(error.message));
+                for(const [path,active] of [['/','home'],['/index.html','home'],['/index.html#subjects','learn'],['/zoology-home.html','learn']]){
+                  await page.goto('http://127.0.0.1:8765'+path);
+                  const nav=page.locator('#skillup-footer-navigation');
+                  await nav.waitFor({state:'visible'});
+                  assert.equal(await nav.count(),1);
+                  assert.equal(await nav.locator('a').count(),5);
+                  await nav.locator('[aria-current=page][data-tab='+active+']').waitFor({state:'visible'});
+                  assert.equal(await nav.locator('[aria-current=page]').getAttribute('data-tab'),active);
+                  const labels=await nav.locator('a span').allTextContents();
+                  assert.deepEqual(labels,['Home','Learn','Tests','Progress','Profile']);
+                  const hrefs=await nav.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
+                  assert.deepEqual(hrefs,['/index.html','/learn.html','/take-a-test.html','/daily-progress.html?view=progress','/profile.html']);
+                  const geometry=await nav.evaluate(el=>{const r=el.getBoundingClientRect();return {bottom:r.bottom,top:r.top,left:r.left,right:r.right,height:r.height,position:getComputedStyle(el).position,viewportHeight:innerHeight,viewportWidth:innerWidth};});
+                  assert.equal(geometry.position,'fixed');
+                  assert.ok(Math.abs(geometry.bottom-geometry.viewportHeight)<=1&&geometry.left>=0&&geometry.right<=geometry.viewportWidth+1&&geometry.height>=60,'footer geometry '+width+' '+path);
+                  assert.ok(await page.evaluate(()=>document.body.hasAttribute('data-skillup-footer')),'footer padding flag');
+                  assert.ok(await page.evaluate(()=>parseFloat(getComputedStyle(document.body).paddingBottom)>=60),'footer clearance');
+                  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow '+path+' '+width);
+                }
+                await page.goto('http://127.0.0.1:8765/zoology-quicklearn.html?concept=What%20is%20Living%3F');
+                await page.waitForFunction(()=>!!document.querySelector('script[data-skillup-footer-loader]'));
+                assert.equal(await page.locator('#skillup-footer-navigation').count(),0,'focused revision must not get primary footer');
+                assert.ok(!errors.some(e=>/Invalid regular expression flags|Unexpected token/.test(e)),errors.join('\n'));
+                await page.close();
+                console.log('PASS footer',width);
+              }
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS

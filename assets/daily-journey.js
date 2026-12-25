@@ -66,7 +66,7 @@
  root.classList.add('smart-track');
  const examOf=r=>String(r.exam||String(r.topic||'').split('-')[0]).toUpperCase();
  const requested=new URLSearchParams(location.search).get('exam');
- let selectedExam=['NEET','JEE'].includes(requested)?requested:rows.map(examOf).find(x=>['NEET','JEE'].includes(x))||'NEET',currentTab='Overview';
+ let selectedExam=['NEET','JEE'].includes(requested)?requested:rows.map(examOf).find(x=>['NEET','JEE'].includes(x))||'NEET',currentTab='Overview',weekOffset=0;
  const toolbar=el('div','',root);toolbar.className='dt-toolbar';
  const picker=el('div','',toolbar);picker.className='dt-exams';picker.setAttribute('role','group');picker.setAttribute('aria-label','Select exam');
  const examButtons={};for(const exam of ['NEET','JEE']){const button=el('button',exam,picker);button.type='button';examButtons[exam]=button;button.onclick=()=>{selectedExam=exam;show()}}
@@ -74,6 +74,9 @@
  const panel=el('section','',root),tabButtons={};for(const name of ['Overview','Achievements','History']){const b=el('button',name,tabs);b.type='button';tabButtons[name]=b;b.onclick=()=>{currentTab=name;show()}}
  const dayKey=t=>new Date(t+19800000).toISOString().slice(0,10),fmt=(day,year=false)=>{if(!day)return 'Unknown date';const t=new Date(day+'T00:00:00Z');return Number.isFinite(+t)?t.toLocaleDateString('en-GB',{day:'2-digit',month:'short',...(year?{year:'numeric'}:{}),timeZone:'UTC'}):'Unknown date'};
  const add=(tag,t,p,cls)=>{const n=el(tag,t,p);if(cls)n.className=cls;return n};
+ const weekDays=(today,offset=0)=>{const d=new Date(today+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7+offset*7);return Array.from({length:7},(_,i)=>new Date(+d+i*86400000).toISOString().slice(0,10))};
+ const weekLabel=days=>fmt(days[0],days[0].slice(0,4)!==days[6].slice(0,4))+' – '+fmt(days[6],true);
+ const weekdays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
  const scoreOf=r=>Number.isFinite(r.score)?r.score:4*count(r.correct_answers)-count(r.incorrect_answers);
  const maxOf=r=>4*(count(r.total_questions)||count(r.correct_answers)+count(r.incorrect_answers)+count(r.skipped_answers));
  function stats(list){const c=list.reduce((v,r)=>v+count(r.correct_answers),0),w=list.reduce((v,r)=>v+count(r.incorrect_answers),0);return {c,w,rate:c+w?100*c/(c+w):null}}
@@ -81,6 +84,25 @@
  function metrics(p,items){const tiles=add('div','',p,'dt-metrics');for(const [value,label] of items){const tile=add('div','',tiles,'dt-metric');el('strong',String(value),tile);el('small',label,tile)}return tiles}
  function listTable(p,labels,aria){const table=add('table','',p,'dt-table');table.setAttribute('aria-label',aria);const tr=el('tr','',el('thead','',table));for(const label of labels)el('th',label,tr).scope='col';return el('tbody','',table)}
  function paged(parent,items,renderRow,initial=10){let offset=0;const more=add('button','Show more',parent,'dt-more');more.type='button';function append(){const end=Math.min(items.length,offset+initial);for(;offset<end;offset++)renderRow(items[offset]);more.hidden=offset>=items.length;if(!more.hidden)more.textContent='Show more ('+(items.length-offset)+')'}more.onclick=append;append()}
+ function weeklyScores(parent,selected,today){
+  const controls=add('div','',parent,'dt-score-week-controls'),previous=add('button','‹',controls,'dt-score-week-button'),range=add('strong','',controls,'dt-score-week-range'),next=add('button','›',controls,'dt-score-week-button');
+  previous.type=next.type='button';previous.setAttribute('aria-label','Previous score week');next.setAttribute('aria-label','Next score week');range.setAttribute('aria-live','polite');
+  const grid=add('div','',parent,'dt-week dt-score-week');grid.setAttribute('role','group');grid.setAttribute('aria-label','Daily best scores, Monday to Sunday');
+  const aggregate=add('p','',parent,'dt-score-week-total');aggregate.setAttribute('aria-live','polite');
+  add('p','Best saved attempt per test date; total is out of the maximum marks of recorded tests. — means no saved score or upcoming day.',parent,'dt-caption');
+  const historyDays=selected.map(testDay).filter(day=>day&&day<=today).sort(),earliest=historyDays[0]||today;
+  const minOffset=Math.min(0,Math.round((Date.parse(weekDays(earliest)[0]+'T00:00:00Z')-Date.parse(weekDays(today)[0]+'T00:00:00Z'))/(7*86400000)));
+  weekOffset=Math.max(minOffset,Math.min(0,weekOffset));
+  function drawWeek(){
+   const days=weekDays(today,weekOffset),best=new Map();
+   for(const r of selected){const d=testDay(r);if(!days.includes(d)||d>today)continue;const old=best.get(d);if(!old||scoreOf(r)>scoreOf(old)||(scoreOf(r)===scoreOf(old)&&date(r)>date(old)))best.set(d,r)}
+   range.textContent=weekLabel(days);previous.disabled=weekOffset<=minOffset;next.disabled=weekOffset>=0;grid.replaceChildren();
+   days.forEach((key,i)=>{const r=best.get(key),future=key>today,cell=add('div','',grid,'dt-day dt-score-day'+(r?' done':'')+(key===today?' today':'')+(future?' future':''));cell.dataset.date=key;el('small',weekdays[i],cell);el('span',key.slice(8),cell);el('strong',r?String(scoreOf(r)):'—',cell);el('small',r?'/ '+maxOf(r):future?'Soon':'—',cell);cell.setAttribute('aria-label',weekdays[i]+' '+fmt(key,true)+', '+(r?scoreOf(r)+' out of '+maxOf(r)+' marks':future?'upcoming':'no saved score'))});
+   const marks=[...best.values()].reduce((sum,r)=>sum+scoreOf(r),0),max=[...best.values()].reduce((sum,r)=>sum+maxOf(r),0);
+   aggregate.textContent='Weekly total: '+(best.size?marks+' / '+max:'—')+' · '+best.size+'/7 days scored';
+  }
+  previous.onclick=()=>{if(weekOffset>minOffset){weekOffset--;drawWeek()}};next.onclick=()=>{if(weekOffset<0){weekOffset++;drawWeek()}};drawWeek()
+ }
  function show(){
   for(const [name,b] of Object.entries(examButtons))b.setAttribute('aria-pressed',String(name===selectedExam));for(const [name,b] of Object.entries(tabButtons))b.setAttribute('aria-pressed',String(name===currentTab));
   panel.replaceChildren();const selected=rows.filter(r=>examOf(r)===selectedExam),now=Date.now(),today=dayKey(now),valid=selected.filter(r=>count(r.correct_answers)+count(r.incorrect_answers)>0),active=new Set(valid.map(activityDay).filter(Boolean)),totals=stats(selected);
@@ -88,9 +110,10 @@
   if(currentTab==='Overview'){
    const dashboard=section('Daily activity'),hero=add('div','',dashboard,'dt-streak');const left=add('div','',hero,'dt-streak-number');el('strong',String(streak),left);el('small','day streak',left);
    const message=add('div','',hero,'dt-streak-copy');el('strong',active.has(today)?'Today completed':streak?'Keep your streak going':'Ready for today?',message);el('p',active.has(today)?'Return tomorrow to continue.':streak?'Complete today’s test.':'Complete a test to begin.',message);
-   const week=add('div','',dashboard,'dt-week');for(let i=6;i>=0;i--){const t=now-i*86400000,key=dayKey(t),done=active.has(key),cell=add('div','',week,'dt-day'+(done?' done':'')+(i===0?' today':''));el('small',new Date(t+19800000).toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'}),cell);el('strong',key.slice(8),cell);el('span',done?'✓':'–',cell);cell.setAttribute('aria-label',key+(done?' test attempted':' no attempted test')+(i===0?', today':''))}
-   add('p','Last 7 days · '+[...active].filter(d=>d>dayKey(now-7*86400000)&&d<=today).length+'/7 active',dashboard,'dt-caption');
+   const currentDays=weekDays(today),week=add('div','',dashboard,'dt-week dt-activity-week');currentDays.forEach((key,i)=>{const done=active.has(key),future=key>today,cell=add('div','',week,'dt-day'+(done?' done':'')+(key===today?' today':'')+(future?' future':''));cell.dataset.date=key;el('small',weekdays[i],cell);el('strong',key.slice(8),cell);el('span',done?'✓':'–',cell);cell.setAttribute('aria-label',key+(done?' test attempted':future?' upcoming':' no attempted test')+(key===today?', today':''))});
+   add('p','This week · '+weekLabel(currentDays)+' · '+currentDays.filter(d=>d<=today&&active.has(d)).length+'/7 active',dashboard,'dt-caption');
    metrics(dashboard,[[totals.c,'Correct'],[totals.c+totals.w,'Attempted'],[totals.rate===null?'—':accuracy(totals.c,totals.w),'Accuracy']]);
+   const scores=section('Daily scores');weeklyScores(scores,selected,today);
    const performance=section('Performance insights'),period=add('div','',performance,'dt-period'),inside=el('div','',performance),buttons={};period.setAttribute('role','group');period.setAttribute('aria-label','Performance period');
    function insight(days){for(const [d,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(Number(d)===days));inside.replaceChildren();const cutoff=dayKey(now-days*86400000),prevCutoff=dayKey(now-2*days*86400000),list=selected.filter(r=>testDay(r)>cutoff&&testDay(r)<=today),previous=selected.filter(r=>testDay(r)<=cutoff&&testDay(r)>prevCutoff),a=stats(list),b=stats(previous);
     metrics(inside,[[list.length,'Saved attempts'],[a.rate===null?'—':accuracy(a.c,a.w),'Accuracy'],[a.c+a.w,'Answered']]);
@@ -114,6 +137,7 @@
   }else{
    const n=section('Practice history');add('p',selected.length+' saved '+(selected.length===1?'attempt':'attempts')+' · '+selectedExam,n,'dt-caption');
    const groups=new Map();for(const r of selected){const day=testDay(r);if(!day)continue;const group=groups.get(day)||[];group.push(r);groups.set(day,group)}
+   const weekly=el('details','',n);el('summary','Weekly daily scores',weekly);weekly.open=true;weeklyScores(weekly,selected,today);
    const days=[...groups].sort((a,b)=>b[0].localeCompare(a[0]));const daily=el('details','',n);el('summary','Daily best scores',daily);
    if(days.length){const body=listTable(daily,['Date','Tests','Best marks'],'Daily best scores');paged(daily,days,([day,group])=>{const best=group.reduce((a,b)=>scoreOf(a)>=scoreOf(b)?a:b);const row=el('tr','',body);el('td',fmt(day,true),row);el('td',String(group.length),row);el('td',scoreOf(best)+'/'+maxOf(best),row)})}else add('p','No saved daily scores.',daily,'dt-caption');
    if(selected.length){const body=listTable(n,['Date','Marks','Accuracy'],'Saved daily test attempts');const ordered=selected.slice().sort((a,b)=>testDay(b).localeCompare(testDay(a))||date(b)-date(a));paged(n,ordered,r=>{const c=count(r.correct_answers),w=count(r.incorrect_answers),rate=c+w?Math.round(100*c/(c+w)):null,row=el('tr','',body),day=testDay(r),cell=el('td',fmt(day,true),row);if((groups.get(day)||[]).length>1){const group=groups.get(day).slice().sort((a,b)=>date(a)-date(b));add('small','Attempt '+(group.indexOf(r)+1),cell,'dt-caption')}el('td',scoreOf(r)+'/'+maxOf(r),row);const pct=el('td','',row);add('span',rate===null?'—':accuracy(c,w),pct,'dt-result '+(rate===null?'neutral':rate<25?'low':rate<75?'practice':'good'))});add('p','— No questions attempted',n,'dt-caption')}

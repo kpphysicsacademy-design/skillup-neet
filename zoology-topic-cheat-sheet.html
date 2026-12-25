@@ -3174,4 +3174,55 @@ main.innerHTML=`
 main.querySelectorAll('[data-tg]').forEach(b=>b.addEventListener('click',()=>{const load=b.dataset.tg==='load';main.querySelectorAll('[data-tg]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const box=document.getElementById('tgOxyInfo');box.innerHTML=load?'<b>Oxygen loading at lungs</b><p>High pO₂, lower pCO₂, lower H⁺ concentration and lower temperature favour oxygen binding to haemoglobin in pulmonary capillaries.</p>':'<b>Oxygen unloading at tissues</b><p>Lower pO₂ and higher CO₂, H⁺ concentration and temperature favour dissociation of oxyhaemoglobin, delivering oxygen to active tissues.</p>';}));
 })();
 </script>
+
+<style>
+html.topic-ohdc body{background:#f4faf8;color:#263b35}
+html.topic-ohdc main{width:min(100% - 24px,740px);padding:12px 4px 30px}
+html.topic-ohdc main>.hero{display:block!important}
+html.topic-ohdc main>.card{display:none!important}
+.oh-card{margin:12px 0;padding:15px;border:1px solid #dce9e5;border-radius:15px;background:#fff;box-shadow:0 3px 12px #233b2d08}
+.oh-card h2{margin:0 0 9px;color:#245b4b;font-size:17px}
+.oh-card p{color:#53675e;font-size:13px;line-height:1.6}
+.oh-graph{display:block;width:100%;height:auto;margin:8px 0}
+.oh-controls{display:flex;flex-wrap:wrap;gap:8px}
+.oh-controls button{border:1px solid #b9d8ce;border-radius:20px;padding:9px 13px;background:#fff;color:#246c58;font-weight:800}
+.oh-controls button[aria-pressed=true]{background:#e5f5ef;border-color:#32966f}
+.oh-info,.oh-note{padding:11px;border-radius:11px;background:#edf8f3;border:1px solid #cfe8dc;color:#286b55}
+.oh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.oh-tile{padding:11px;border:1px solid #dce9e5;border-radius:11px;background:#f8fcfa}
+.oh-tile b{color:#168b91}.oh-tile p{margin:5px 0 0}
+.oh-table{width:100%;border-collapse:collapse;font-size:12px}.oh-table th,.oh-table td{padding:9px 7px;border:1px solid #dce9e5;text-align:left}.oh-table th{background:#eef8f3;color:#245b4b}
+.oh-card details{padding:10px 0;border-top:1px solid #e4eee8}.oh-card summary{color:#246c58;font-weight:800;cursor:pointer}
+.oh-nav{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.oh-nav a{padding:12px;border:1px solid #cfe8dc;border-radius:11px;background:#fff;color:#247b63;text-decoration:none;text-align:center;font-weight:800;font-size:12px}
+@media(max-width:520px){.oh-grid,.oh-nav{grid-template-columns:1fr}.oh-card{padding:12px}}
+</style>
+<script>
+(()=>{const p=new URLSearchParams(location.search),name=(p.get('concept')||'').toLowerCase().replace(/\\s+/g,' ').trim();if(name!=='oxygen-haemoglobin dissociation curve')return;
+const main=document.querySelector('main');if(!main)return;document.documentElement.classList.add('topic-ohdc');
+main.innerHTML=`
+<section class="hero"><h1>Oxygen–Haemoglobin Dissociation Curve</h1><p>Explore how oxygen partial pressure determines haemoglobin saturation, why the curve is sigmoid, and how conditions in lungs and tissues favour loading or unloading.</p></section>
+<section class="oh-card"><h2>1. Read the dissociation curve</h2><p>The oxygen dissociation curve plots percentage saturation of haemoglobin with oxygen against the partial pressure of oxygen (pO₂). Its characteristic shape is sigmoid (S-shaped).</p>
+<svg class="oh-graph" viewBox="0 0 620 370" role="img" aria-label="Sigmoid oxygen haemoglobin dissociation curve with partial pressure of oxygen on the horizontal axis and percentage haemoglobin saturation on the vertical axis">
+<rect x="65" y="18" width="520" height="280" rx="8" fill="#fbfdfc" stroke="#dce9e5"/>
+<g stroke="#e5eee9" stroke-width="1"><path d="M65 242H585 M65 186H585 M65 130H585 M65 74H585 M169 18V298 M273 18V298 M377 18V298 M481 18V298"/></g>
+<path d="M65 18V298H585" fill="none" stroke="#526879" stroke-width="2"/>
+<g fill="#53675e" font-size="12"><text x="42" y="302">0</text><text x="28" y="246">20</text><text x="28" y="190">40</text><text x="28" y="134">60</text><text x="28" y="78">80</text><text x="20" y="22">100</text><text x="61" y="318">0</text><text x="161" y="318">20</text><text x="265" y="318">40</text><text x="369" y="318">60</text><text x="473" y="318">80</text><text x="572" y="318">100</text><text x="255" y="350" font-size="14" font-weight="700">pO₂ (mm Hg)</text><text transform="translate(13 250) rotate(-90)" font-size="13" font-weight="700">% Hb saturation</text></g>
+<path id="ohCurve" d="M65 295 C105 294 129 286 151 258 C174 226 190 170 226 119 C258 76 315 49 390 37 C460 28 520 26 585 25" fill="none" stroke="#168b91" stroke-width="5" stroke-linecap="round"/>
+<path id="ohMarker" d="M273 18V298" stroke="#d08b35" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="280" y="288" fill="#9a6728" font-size="12">Tissue pO₂ ≈ 40</text>
+<text x="405" y="15" fill="#168b91" font-size="12" font-weight="700">Sigmoid curve</text>
+</svg>
+<div class="oh-note">The steep middle portion allows substantial oxygen unloading with a relatively small fall in pO₂. The upper plateau helps haemoglobin remain highly saturated in the lungs.</div></section>
+<section class="oh-card"><h2>2. Explore conditions affecting the curve</h2><p>Select a condition to see how haemoglobin's oxygen affinity changes.</p>
+<div class="oh-controls"><button type="button" data-oh="normal" aria-pressed="true">Normal</button><button type="button" data-oh="right" aria-pressed="false">Right shift</button><button type="button" data-oh="left" aria-pressed="false">Left shift</button></div>
+<div class="oh-info" id="ohInfo"><b>Normal curve</b><p>At a given pO₂, the normal curve shows the corresponding percentage saturation of haemoglobin.</p></div>
+</section>
+<section class="oh-card"><h2>3. Lungs versus tissues</h2><div class="oh-grid"><div class="oh-tile"><b>Alveoli — oxygen loading</b><p>High pO₂, low pCO₂, lower H⁺ concentration and lower temperature favour oxyhaemoglobin formation.</p></div><div class="oh-tile"><b>Tissues — oxygen unloading</b><p>Low pO₂, high pCO₂, higher H⁺ concentration and higher temperature favour oxygen dissociation from oxyhaemoglobin.</p></div></div><p class="oh-note">Under normal physiological conditions, every 100 mL of oxygenated blood can deliver about 5 mL of O₂ to tissues.</p></section>
+<section class="oh-card"><h2>4. Factors and their effects</h2><table class="oh-table"><tr><th>Change</th><th>Curve shift</th><th>Effect on Hb</th></tr><tr><td>Increased pCO₂</td><td>Right</td><td>Lower O₂ affinity; unloading promoted</td></tr><tr><td>Increased H⁺ concentration</td><td>Right</td><td>Lower O₂ affinity; unloading promoted</td></tr><tr><td>Increased temperature</td><td>Right</td><td>Lower O₂ affinity; unloading promoted</td></tr><tr><td>Decreased pCO₂ / H⁺ / temperature</td><td>Left</td><td>Higher O₂ affinity; loading favoured</td></tr></table><p class="oh-note"><b>Bohr effect:</b> Increased CO₂ and H⁺ concentration in metabolically active tissues facilitate oxygen release from haemoglobin.</p></section>
+<section class="oh-card"><h2>5. Quick recall</h2><details><summary>What are the axes of the oxygen dissociation curve?</summary><p>X-axis: pO₂ (mm Hg). Y-axis: percentage saturation of haemoglobin with oxygen.</p></details><details><summary>Why is the curve sigmoid?</summary><p>It reflects cooperative binding: binding of oxygen facilitates the binding of additional oxygen molecules to haemoglobin.</p></details><details><summary>Which conditions favour oxyhaemoglobin formation in alveoli?</summary><p>High pO₂, low pCO₂, lower H⁺ concentration and lower temperature.</p></details><details><summary>What happens to the curve when CO₂ and H⁺ increase?</summary><p>It shifts to the right, facilitating oxygen unloading to tissues.</p></details><details><summary>How much oxygen can 100 mL of oxygenated blood deliver to tissues?</summary><p>About 5 mL under normal physiological conditions.</p></details></section>
+<nav class="oh-nav"><a href="zoology-topic-cheat-sheet.html?concept=Transport%20of%20Oxygen%20and%20Carbon%20Dioxide">Previous: Gas Transport</a><a href="zoology-mcq.html?concept=Oxygen-Haemoglobin%20Dissociation%20Curve&conceptId=zoo-Breathing%2520and%2520Respiration--Oxygen-Haemoglobin%2520Dissociation%2520Curve">Practice MCQs</a></nav>`;
+const states={normal:{d:'M65 295 C105 294 129 286 151 258 C174 226 190 170 226 119 C258 76 315 49 390 37 C460 28 520 26 585 25',title:'Normal curve',copy:'At a given pO₂, the normal curve shows the corresponding percentage saturation of haemoglobin.'},right:{d:'M65 295 C125 294 163 285 193 258 C222 226 243 170 279 119 C311 76 368 49 443 37 C513 28 550 26 585 25',title:'Right shift — oxygen unloading',copy:'Increased pCO₂, H⁺ concentration or temperature reduces haemoglobin affinity for oxygen. At a given pO₂, saturation is lower, so oxygen is released more readily to tissues.'},left:{d:'M65 295 C85 294 105 286 125 258 C148 226 164 170 200 119 C232 76 289 49 364 37 C434 28 500 26 585 25',title:'Left shift — oxygen binding',copy:'Decreased pCO₂, H⁺ concentration or temperature increases haemoglobin affinity for oxygen. At a given pO₂, saturation is higher and oxygen loading is favoured.'}};
+main.querySelectorAll('[data-oh]').forEach(b=>b.addEventListener('click',()=>{const s=states[b.dataset.oh];main.querySelectorAll('[data-oh]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.getElementById('ohCurve').setAttribute('d',s.d);const box=document.getElementById('ohInfo');box.innerHTML='<b></b><p></p>';box.querySelector('b').textContent=s.title;box.querySelector('p').textContent=s.copy;}));
+})();
+</script>
 <script src="/shared-nav.js?v=20261125-central-design-system-v2"></script></body></html>

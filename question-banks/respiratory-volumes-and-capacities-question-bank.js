@@ -1,4 +1,4 @@
-window.SkillUpRespiratoryVolumesCapacitiesQuestions = [
+window.skillUpRespiratoryVolumesCapacitiesQuestions = [
 {q:"The volume of air inspired or expired during a normal quiet breath is called:",o:["Tidal volume","Residual volume","Vital capacity","Inspiratory capacity"],a:0,e:"Tidal volume is the amount of air moved during a normal quiet respiratory cycle."},
 {q:"The average tidal volume of a healthy adult at rest is approximately:",o:["50 mL","500 mL","1500 mL","5000 mL"],a:1,e:"A commonly cited resting tidal volume in an adult is about 500 mL."},
 {q:"Inspiratory reserve volume is the:",o:["Air expired during a normal breath","Air remaining after maximal expiration","Additional air that can be forcibly inspired after a normal inspiration","Maximum air remaining in the lungs"],a:2,e:"IRV is the extra volume that can be inhaled beyond a normal tidal inspiration."},

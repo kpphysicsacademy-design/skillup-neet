@@ -7270,3 +7270,67 @@ next.addEventListener('click',()=>{if(next.textContent==='Restart quiz'){qi=0;sc
 render();
 })();
 </script>
+
+<style id="blood-pressure-style-v1">
+html.bp-map-v1 .bp-intro{margin:12px 0;padding:15px;border-radius:18px;background:linear-gradient(120deg,#172554,#4338ca 55%,#7c3aed);color:#fff}
+html.bp-map-v1 .bp-intro h2{margin:0 0 5px;color:#fff;font-size:20px}html.bp-map-v1 .bp-intro p{margin:0;color:#e0e7ff;font-size:14px;line-height:1.6}
+html.bp-map-v1 .bp-map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:13px 0}
+html.bp-map-v1 .bp-center{grid-column:1/-1;justify-self:center;width:min(100%,380px);padding:16px;border:3px solid #fff;border-radius:20px;text-align:center;color:#fff;background:linear-gradient(135deg,#be123c,#e11d48 55%,#f97316);box-shadow:0 7px 20px #be123c30}
+html.bp-map-v1 .bp-center strong{display:block;font-size:22px}html.bp-map-v1 .bp-center span{font-size:12px;color:#ffe4e6}
+html.bp-map-v1 .bp-branch{padding:13px;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:16px;background:var(--bg);color:#172033;box-shadow:0 4px 13px #0f172a0a}
+html.bp-map-v1 .bp-branch h3{margin:0 0 8px;color:var(--accent);font-size:16px}
+html.bp-map-v1 .bp-branch p,html.bp-map-v1 .bp-branch li{font-size:14px;line-height:1.65;color:#263244;margin:5px 0}
+html.bp-map-v1 .bp-branch ul{padding-left:19px}
+html.bp-map-v1 .bp-wide{grid-column:1/-1}
+html.bp-map-v1 .bp-flow{padding:11px;border-radius:12px;background:#fff;border:1px dashed var(--accent);text-align:center;color:#172033;font-size:14px;font-weight:850;line-height:1.9}
+html.bp-map-v1 .bp-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:7px}
+html.bp-map-v1 .bp-table th,html.bp-map-v1 .bp-table td{padding:8px 6px;text-align:left;vertical-align:top;border-bottom:1px solid #e5e7eb;color:#172033}
+html.bp-map-v1 .bp-table th{background:var(--chip)}
+html.bp-map-v1 .bp-pill{display:inline-block;margin:3px;padding:4px 8px;border-radius:20px;background:var(--chip);font-size:11px;font-weight:850;color:var(--accent)}
+html.bp-map-v1 .bp-quiz{padding:14px;border:1px solid #c7d2fe;border-radius:15px;background:linear-gradient(140deg,#eef2ff,#fff7ed)}
+html.bp-map-v1 .bp-quiz button{display:block;width:100%;text-align:left;padding:11px;margin:7px 0;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#172033;font-size:14px}
+html.bp-map-v1 .bp-quiz button:disabled{opacity:1}
+html.bp-map-v1 .bp-next{padding:10px 16px;border:0;border-radius:10px;background:#4338ca;color:#fff;font-weight:850}
+html.bp-map-v1 .bp-feedback{font-size:14px;line-height:1.6;color:#172033}
+@media(max-width:560px){html.bp-map-v1 .bp-map{grid-template-columns:1fr}html.bp-map-v1 .bp-center,html.bp-map-v1 .bp-wide{grid-column:1}html.bp-map-v1 .bp-branch p,html.bp-map-v1 .bp-branch li{font-size:15px}html.bp-map-v1 .bp-table{font-size:12px}}
+</style>
+<script id="blood-pressure-rebuild-v1">
+(()=>{'use strict';
+const q=new URLSearchParams(location.search),topic=(q.get('concept')||'').trim().toLowerCase();
+if(topic!=='blood pressure')return;
+const main=document.querySelector('main.wrap');if(!main)return;
+document.documentElement.classList.add('bp-map-v1');
+Array.from(main.children).forEach(el=>{if(!el.matches('nav.learning-links')&&!el.matches('.hero'))el.style.setProperty('display','none','important');});
+const hero=main.querySelector('.hero');
+if(hero){const h=hero.querySelector('h1');if(h)h.textContent='Blood Pressure';const p=hero.querySelector('p');if(p)p.textContent='A colourful mind map of systolic and diastolic pressure, arterial measurement, pulse pressure, regulation and common NEET traps.';const k=hero.querySelector('.hero-key');if(k)k.textContent='Systolic → Diastolic → Pulse pressure → Regulation';}
+const title=document.getElementById('topicTitle');if(title)title.textContent='Blood Pressure';
+const cid=q.get('conceptId')||'zoo-Body Fluids, Circulation and Excretion--Blood Pressure';
+['quickLearnLink','startQuiz'].forEach(id=>{const el=document.getElementById(id);if(el){const base=id==='quickLearnLink'?'zoology-quicklearn.html':'zoology-mcq.html';el.href=base+'?concept='+encodeURIComponent('Blood Pressure')+'&conceptId='+encodeURIComponent(cid);}});
+const branch=(color,bg,line,chip,title,body,wide='')=>'<section class="bp-branch '+wide+'" style="--accent:'+color+';--bg:'+bg+';--line:'+line+';--chip:'+chip+'"><h3>'+title+'</h3>'+body+'</section>';
+const parts=[];
+parts.push(branch('#1d4ed8','#eff6ff','#bfdbfe','#dbeafe','🧭 1. What is blood pressure?','<p>Blood pressure is the lateral pressure exerted by circulating blood on the walls of blood vessels. In routine clinical measurement, it refers to pressure in systemic arteries.</p><span class="bp-pill">Measured in mm Hg</span><span class="bp-pill">Arterial pressure</span>'));
+parts.push(branch('#047857','#ecfdf5','#a7f3d0','#d1fae5','🔴 2. Systolic pressure','<p>Maximum arterial pressure during ventricular systole, when ventricles contract and eject blood into the aorta and pulmonary artery.</p><div class="bp-flow">VENTRICULAR CONTRACTION<br>↓<br>Arterial pressure rises<br>↓<br>~120 mm Hg (typical reference)</div>'));
+parts.push(branch('#c2410c','#fff7ed','#fed7aa','#ffedd5','🔵 3. Diastolic pressure','<p>Minimum arterial pressure during ventricular diastole, when ventricles relax. Arterial pressure does not fall to zero because elastic arteries recoil and maintain flow.</p><div class="bp-flow">VENTRICULAR RELAXATION<br>↓<br>Arterial pressure falls<br>↓<br>~80 mm Hg (typical reference)</div>'));
+parts.push(branch('#7c3aed','#f5f3ff','#ddd6fe','#ede9fe','➗ 4. Reading 120/80 mm Hg','<table class="bp-table"><tr><th>Term</th><th>Meaning</th><th>Reference</th></tr><tr><td>Systolic</td><td>Peak pressure during ventricular contraction</td><td>~120 mm Hg</td></tr><tr><td>Diastolic</td><td>Lowest pressure during ventricular relaxation</td><td>~80 mm Hg</td></tr><tr><td>Pulse pressure</td><td>Systolic − diastolic</td><td>~40 mm Hg</td></tr></table><div class="bp-flow">Pulse pressure = 120 − 80 = 40 mm Hg</div><p>These are conventional textbook reference values, not a diagnosis for an individual.</p>','bp-wide'));
+parts.push(branch('#be123c','#fff1f2','#fecdd3','#ffe4e6','🩺 5. How is it measured?','<ul><li>Measured using a sphygmomanometer with an inflatable cuff, commonly on the upper arm.</li><li>The cuff temporarily compresses the brachial artery.</li><li>In the manual method, Korotkoff sounds help identify systolic and diastolic readings as cuff pressure is released.</li><li>Rest, cuff size, posture and repeated measurements affect accuracy.</li></ul>'));
+parts.push(branch('#0e7490','#ecfeff','#a5f3fc','#cffafe','🎛️ 6. What influences arterial pressure?','<ul><li><b>Cardiac output:</b> heart rate × stroke volume.</li><li><b>Peripheral resistance:</b> especially arteriolar diameter.</li><li><b>Blood volume and vessel elasticity:</b> also influence pressure.</li><li>Autonomic control and hormones help regulate heart rate, vessel tone and fluid balance.</li></ul><div class="bp-flow">Arterial pressure is influenced by<br>Cardiac output + Peripheral resistance</div>'));
+parts.push(branch('#a16207','#fefce8','#fde68a','#fef3c7','⚖️ 7. Pulse vs blood pressure','<table class="bp-table"><tr><th>Pulse</th><th>Blood pressure</th></tr><tr><td>Rhythmic expansion of an artery with each heartbeat.</td><td>Force per unit area exerted by blood on vessel walls.</td></tr><tr><td>Usually assessed by palpation or pulse sensor.</td><td>Measured with a cuff/device.</td></tr></table>'));
+parts.push(branch('#6d28d9','#faf5ff','#e9d5ff','#f3e8ff','🎯 8. NEET high-yield traps','<ul><li>Systolic = ventricular contraction; diastolic = ventricular relaxation.</li><li>120/80 is written as systolic/diastolic, not the reverse.</li><li>Pulse pressure = systolic pressure − diastolic pressure.</li><li>Blood pressure is not the same as pulse rate or cardiac output.</li><li>Arterial pressure persists during diastole due partly to elastic recoil of arteries.</li></ul>','bp-wide'));
+const quiz='<section class="bp-branch bp-wide" style="--accent:#4338ca;--bg:#eef2ff;--line:#c7d2fe;--chip:#e0e7ff"><h3>📝 9. Test your recall</h3><div class="bp-quiz" id="bpQuiz"></div><p class="bp-feedback" id="bpFeedback" aria-live="polite"></p><button class="bp-next" id="bpNext" type="button">Next question</button></section>';
+const html='<section class="bp-intro"><h2>🩺 BLOOD PRESSURE — COLOUR MIND MAP</h2><p>Start with 120/80 mm Hg, then connect the two phases of ventricular activity, pulse pressure and regulation.</p></section><div class="bp-map"><div class="bp-center"><strong>🩸 BLOOD PRESSURE</strong><span>Arterial pressure • Systolic • Diastolic</span></div>'+parts.join('')+quiz+'</div>';
+main.insertAdjacentHTML('beforeend',html);
+const qs=[
+['A typical textbook reference blood pressure in a healthy resting adult is:',['80/120 mm Hg','120/80 mm Hg','140/100 mm Hg','100/60 mm Hg'],1,'The conventional reference value taught in basic physiology is about 120/80 mm Hg.'],
+['Systolic pressure occurs during:',['Atrial diastole','Ventricular systole','Ventricular diastole','Joint diastole only'],1,'Systolic pressure is the peak arterial pressure during ventricular contraction.'],
+['Diastolic pressure is the:',['Maximum arterial pressure','Minimum arterial pressure','Pressure in the ventricles only','Pulse rate'],1,'Diastolic pressure is the minimum arterial pressure during ventricular relaxation.'],
+['Pulse pressure is calculated as:',['Diastolic − systolic','Systolic + diastolic','Systolic − diastolic','Heart rate × stroke volume'],2,'Pulse pressure is systolic pressure minus diastolic pressure.'],
+['The unit commonly used for blood pressure is:',['mL/min','beats/min','mm Hg','mL/beat'],2,'Blood pressure is conventionally expressed in millimetres of mercury (mm Hg).'],
+['Which factor contributes to maintenance of arterial pressure during diastole?',['Elastic recoil of arteries','Opening of AV valves only','Complete stoppage of blood flow','Atrial depolarisation'],0,'Elastic recoil of large arteries helps sustain arterial pressure and blood flow during diastole.']
+];
+let qi=0,score=0,locked=false;
+const quizBox=document.getElementById('bpQuiz'),fb=document.getElementById('bpFeedback'),next=document.getElementById('bpNext');
+function render(){locked=false;fb.textContent='';next.textContent=qi===qs.length-1?'View score':'Next question';const x=qs[qi];quizBox.innerHTML='<p><b>Q'+(qi+1)+'/'+qs.length+' · '+x[0]+'</b></p>'+x[1].map((v,i)=>'<button type="button" data-i="'+i+'">'+String.fromCharCode(65+i)+'. '+v+'</button>').join('');quizBox.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{if(locked)return;locked=true;const chosen=Number(btn.dataset.i),ok=chosen===x[2];if(ok)score++;quizBox.querySelectorAll('button').forEach((z,i)=>{z.disabled=true;if(i===x[2])z.style.border='2px solid #15803d';else if(i===chosen)z.style.border='2px solid #dc2626';});fb.textContent=(ok?'Correct! ':'Review this one. ')+x[3]+' Score: '+score+'/'+(qi+1)+'.';}));}
+next.addEventListener('click',()=>{if(next.textContent==='Restart quiz'){qi=0;score=0;render();return;}if(!locked)return;if(qi===qs.length-1){quizBox.innerHTML='<b>Quiz complete: '+score+'/'+qs.length+'</b><p>Review the mind map and try again.</p>';fb.textContent='';next.textContent='Restart quiz';return;}qi++;render();});
+render();
+})();
+</script>

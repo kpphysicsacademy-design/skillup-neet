@@ -7142,3 +7142,67 @@ next.addEventListener('click',()=>{if(next.textContent==='Restart quiz'){qi=0;sc
 render();
 })();
 </script>
+
+<style id="ecg-style-v1">
+html.ecg-map-v1 .ecg-intro{margin:12px 0;padding:15px;border-radius:18px;background:linear-gradient(120deg,#172554,#4338ca 55%,#7c3aed);color:#fff}
+html.ecg-map-v1 .ecg-intro h2{margin:0 0 5px;color:#fff;font-size:20px}html.ecg-map-v1 .ecg-intro p{margin:0;color:#e0e7ff;font-size:14px;line-height:1.6}
+html.ecg-map-v1 .ecg-map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:13px 0}
+html.ecg-map-v1 .ecg-center{grid-column:1/-1;justify-self:center;width:min(100%,370px);padding:16px;border:3px solid #fff;border-radius:20px;text-align:center;color:#fff;background:linear-gradient(135deg,#be123c,#e11d48 55%,#f97316);box-shadow:0 7px 20px #be123c30}
+html.ecg-map-v1 .ecg-center strong{display:block;font-size:22px}html.ecg-map-v1 .ecg-center span{font-size:12px;color:#ffe4e6}
+html.ecg-map-v1 .ecg-branch{padding:13px;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:16px;background:var(--bg);color:#172033;box-shadow:0 4px 13px #0f172a0a}
+html.ecg-map-v1 .ecg-branch h3{margin:0 0 8px;color:var(--accent);font-size:16px}
+html.ecg-map-v1 .ecg-branch p,html.ecg-map-v1 .ecg-branch li{font-size:14px;line-height:1.65;color:#263244;margin:5px 0}
+html.ecg-map-v1 .ecg-branch ul{padding-left:19px}
+html.ecg-map-v1 .ecg-wide{grid-column:1/-1}
+html.ecg-map-v1 .ecg-flow{padding:11px;border-radius:12px;background:#fff;border:1px dashed var(--accent);text-align:center;color:#172033;font-size:14px;font-weight:850;line-height:1.9}
+html.ecg-map-v1 .ecg-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:7px}
+html.ecg-map-v1 .ecg-table th,html.ecg-map-v1 .ecg-table td{padding:8px 6px;text-align:left;vertical-align:top;border-bottom:1px solid #e5e7eb;color:#172033}
+html.ecg-map-v1 .ecg-table th{background:var(--chip)}
+html.ecg-map-v1 .ecg-pill{display:inline-block;margin:3px;padding:4px 8px;border-radius:20px;background:var(--chip);font-size:11px;font-weight:850;color:var(--accent)}
+html.ecg-map-v1 .ecg-quiz{padding:14px;border:1px solid #c7d2fe;border-radius:15px;background:linear-gradient(140deg,#eef2ff,#fff7ed)}
+html.ecg-map-v1 .ecg-quiz button{display:block;width:100%;text-align:left;padding:11px;margin:7px 0;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#172033;font-size:14px}
+html.ecg-map-v1 .ecg-quiz button:disabled{opacity:1}
+html.ecg-map-v1 .ecg-next{padding:10px 16px;border:0;border-radius:10px;background:#4338ca;color:#fff;font-weight:850}
+html.ecg-map-v1 .ecg-feedback{font-size:14px;line-height:1.6;color:#172033}
+@media(max-width:560px){html.ecg-map-v1 .ecg-map{grid-template-columns:1fr}html.ecg-map-v1 .ecg-center,html.ecg-map-v1 .ecg-wide{grid-column:1}html.ecg-map-v1 .ecg-branch p,html.ecg-map-v1 .ecg-branch li{font-size:15px}html.ecg-map-v1 .ecg-table{font-size:12px}}
+</style>
+<script id="ecg-rebuild-v1">
+(()=>{'use strict';
+const q=new URLSearchParams(location.search),topic=(q.get('concept')||'').trim().toLowerCase();
+if(topic!=='ecg')return;
+const main=document.querySelector('main.wrap');if(!main)return;
+document.documentElement.classList.add('ecg-map-v1');
+Array.from(main.children).forEach(el=>{if(!el.matches('nav.learning-links')&&!el.matches('.hero'))el.style.setProperty('display','none','important');});
+const hero=main.querySelector('.hero');
+if(hero){const h=hero.querySelector('h1');if(h)h.textContent='ECG (Electrocardiogram)';const p=hero.querySelector('p');if(p)p.textContent='A colourful mind map of the electrical events of the heart, the P wave, QRS complex, T wave and their physiological meaning.';const k=hero.querySelector('.hero-key');if(k)k.textContent='P wave → QRS complex → T wave';}
+const title=document.getElementById('topicTitle');if(title)title.textContent='ECG (Electrocardiogram)';
+const cid=q.get('conceptId')||'zoo-Body Fluids, Circulation and Excretion--ECG';
+['quickLearnLink','startQuiz'].forEach(id=>{const el=document.getElementById(id);if(el){const base=id==='quickLearnLink'?'zoology-quicklearn.html':'zoology-mcq.html';el.href=base+'?concept='+encodeURIComponent('ECG')+'&conceptId='+encodeURIComponent(cid);}});
+const branch=(color,bg,line,chip,title,body,wide='')=>'<section class="ecg-branch '+wide+'" style="--accent:'+color+';--bg:'+bg+';--line:'+line+';--chip:'+chip+'"><h3>'+title+'</h3>'+body+'</section>';
+const parts=[];
+parts.push(branch('#1d4ed8','#eff6ff','#bfdbfe','#dbeafe','🧭 1. What is an ECG?','<p>An electrocardiogram (ECG) is a graphic recording of the electrical activity of the heart during a cardiac cycle. Electrodes placed on the body detect electrical potential changes; the instrument records them as waves.</p><span class="ecg-pill">Records electrical activity</span><span class="ecg-pill">Not a direct recording of blood flow</span>'));
+parts.push(branch('#047857','#ecfdf5','#a7f3d0','#d1fae5','🌊 2. The three main waves','<table class="ecg-table"><tr><th>ECG component</th><th>Electrical event</th></tr><tr><td><b>P wave</b></td><td>Atrial depolarisation</td></tr><tr><td><b>QRS complex</b></td><td>Ventricular depolarisation</td></tr><tr><td><b>T wave</b></td><td>Ventricular repolarisation</td></tr></table><p>Depolarisation is the electrical activation associated with contraction; repolarisation is electrical recovery.</p>'));
+parts.push(branch('#c2410c','#fff7ed','#fed7aa','#ffedd5','⚡ 3. P wave — atria','<div class="ecg-flow">P WAVE<br>↓<br>Atrial depolarisation<br>↓<br>Atrial contraction follows</div><p>The P wave represents depolarisation of both atria. The mechanical contraction follows the electrical event and helps complete ventricular filling.</p>'));
+parts.push(branch('#7c3aed','#f5f3ff','#ddd6fe','#ede9fe','💥 4. QRS complex — ventricles','<div class="ecg-flow">QRS COMPLEX<br>↓<br>Ventricular depolarisation<br>↓<br>Ventricular contraction follows</div><p>Atrial repolarisation occurs around the same time as the QRS complex but is usually hidden by the much larger ventricular electrical signal.</p>'));
+parts.push(branch('#be123c','#fff1f2','#fecdd3','#ffe4e6','🌅 5. T wave — recovery','<div class="ecg-flow">T WAVE<br>↓<br>Ventricular repolarisation<br>↓<br>Ventricular relaxation follows</div><p>The T wave represents electrical recovery (repolarisation) of the ventricles.</p>'));
+parts.push(branch('#0e7490','#ecfeff','#a5f3fc','#cffafe','📈 6. Read the sequence','<div class="ecg-flow">P → QRS → T<br>↓ &nbsp;&nbsp; ↓ &nbsp;&nbsp; ↓<br>Atria activate → Ventricles activate → Ventricles recover</div><p>Remember: P = atria depolarise; QRS = ventricles depolarise; T = ventricles repolarise. The electrical events precede the associated mechanical events.</p>','ecg-wide'));
+parts.push(branch('#a16207','#fefce8','#fde68a','#fef3c7','🫀 7. What about atrial repolarisation?','<p>Atrial repolarisation is not usually seen as a separate wave because it occurs during the QRS complex and is masked by ventricular depolarisation.</p><span class="ecg-pill">Atrial repolarisation = hidden in QRS</span>'));
+parts.push(branch('#6d28d9','#faf5ff','#e9d5ff','#f3e8ff','🎯 8. NEET high-yield traps','<ul><li>ECG records electrical activity, not the mechanical contraction itself.</li><li>P wave = atrial depolarisation, not atrial repolarisation.</li><li>QRS = ventricular depolarisation, not repolarisation.</li><li>T wave = ventricular repolarisation.</li><li>Atrial repolarisation is obscured by QRS complex.</li><li>Electrical activation occurs before the corresponding contraction.</li></ul>','ecg-wide'));
+const quiz='<section class="ecg-branch ecg-wide" style="--accent:#4338ca;--bg:#eef2ff;--line:#c7d2fe;--chip:#e0e7ff"><h3>📝 9. Test your recall</h3><div class="ecg-quiz" id="ecgQuiz"></div><p class="ecg-feedback" id="ecgFeedback" aria-live="polite"></p><button class="ecg-next" id="ecgNext" type="button">Next question</button></section>';
+const html='<section class="ecg-intro"><h2>💓 ECG — COLOUR MIND MAP</h2><p>Follow the electrical sequence of one heartbeat. Link each wave to the chamber event it represents.</p></section><div class="ecg-map"><div class="ecg-center"><strong>📈 ECG</strong><span>Electrical record of the cardiac cycle</span></div>'+parts.join('')+quiz+'</div>';
+main.insertAdjacentHTML('beforeend',html);
+const qs=[
+['The P wave of a normal ECG represents:',['Atrial depolarisation','Ventricular depolarisation','Atrial repolarisation','Ventricular repolarisation'],0,'P wave represents atrial depolarisation.'],
+['The QRS complex represents:',['Atrial depolarisation','Ventricular depolarisation','Ventricular repolarisation','Atrial contraction'],1,'QRS complex represents ventricular depolarisation.'],
+['The T wave represents:',['Atrial depolarisation','Atrial repolarisation','Ventricular depolarisation','Ventricular repolarisation'],3,'T wave represents ventricular repolarisation.'],
+['Why is atrial repolarisation usually not visible as a separate ECG wave?',['It never occurs','It is masked by the QRS complex','It occurs after T wave','It is recorded by a different instrument'],1,'Atrial repolarisation occurs around the QRS complex and is obscured by ventricular depolarisation.'],
+['An ECG primarily records the heart’s:',['Blood pressure','Electrical activity','Blood volume','Valve movements'],1,'ECG records electrical potential changes associated with cardiac activity.'],
+['Which sequence is correct?',['T → P → QRS','QRS → T → P','P → QRS → T','P → T → QRS'],2,'The usual sequence is P wave, QRS complex, then T wave.']
+];
+let qi=0,score=0,locked=false;
+const quizBox=document.getElementById('ecgQuiz'),fb=document.getElementById('ecgFeedback'),next=document.getElementById('ecgNext');
+function render(){locked=false;fb.textContent='';next.textContent=qi===qs.length-1?'View score':'Next question';const x=qs[qi];quizBox.innerHTML='<p><b>Q'+(qi+1)+'/'+qs.length+' · '+x[0]+'</b></p>'+x[1].map((v,i)=>'<button type="button" data-i="'+i+'">'+String.fromCharCode(65+i)+'. '+v+'</button>').join('');quizBox.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{if(locked)return;locked=true;const chosen=Number(btn.dataset.i),ok=chosen===x[2];if(ok)score++;quizBox.querySelectorAll('button').forEach((z,i)=>{z.disabled=true;if(i===x[2])z.style.border='2px solid #15803d';else if(i===chosen)z.style.border='2px solid #dc2626';});fb.textContent=(ok?'Correct! ':'Review this one. ')+x[3]+' Score: '+score+'/'+(qi+1)+'.';}));}
+next.addEventListener('click',()=>{if(next.textContent==='Restart quiz'){qi=0;score=0;render();return;}if(!locked)return;if(qi===qs.length-1){quizBox.innerHTML='<b>Quiz complete: '+score+'/'+qs.length+'</b><p>Review the mind map and try again.</p>';fb.textContent='';next.textContent='Restart quiz';return;}qi++;render();});
+render();
+})();
+</script>

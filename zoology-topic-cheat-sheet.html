@@ -6998,6 +6998,13 @@ const items=[
 ['Which is a major function of the lymphatic system?',['Pumping blood from the heart','Returning excess tissue fluid to blood','Producing haemoglobin in lungs','Filtering urine'],1,'The lymphatic system returns excess interstitial fluid and proteins to the venous circulation.']
 ];
 let index=0,score=0,answered=false;
+const meta=document.getElementById('lyMeta'),question=document.getElementById('lyQuestion'),options=document.getElementById('lyOptions'),feedback=document.getElementById('lyFeedback'),next=document.getElementById('lyNext'),scoreEl=document.getElementById('lyScore');
+function render(){answered=false;const x=items[index];meta.textContent='Question '+(index+1)+' of '+items.length;question.textContent=x[0];options.innerHTML=x[1].map((v,i)=>'<button type="button" class="ly-option" data-i="'+i+'">'+String.fromCharCode(65+i)+'. '+v+'</button>').join('');feedback.textContent='Choose an answer to see the explanation.';next.disabled=true;next.textContent=index===items.length-1?'View score':'Next question →';}
+options.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b||answered)return;answered=true;const x=items[index],ok=Number(b.dataset.i)===x[2];if(ok)score++;options.querySelectorAll('button').forEach((v,i)=>{v.disabled=true;if(i===x[2])v.classList.add('correct');else if(v===b)v.classList.add('wrong');});feedback.textContent=(ok?'Correct. ':'Review. ')+x[3];next.disabled=false;});
+next.addEventListener('click',()=>{if(!answered)return;if(index<items.length-1){index++;render();}else{question.textContent='Your score: '+score+' / '+items.length;options.innerHTML='';feedback.textContent='Quick check completed. Revisit the explanations and revise the key facts.';next.disabled=true;scoreEl.textContent='Well done — keep revising!';}});
+render();
+})();
+</script>
 
 <style id="human-heart-style-v1">
 html.human-heart-v1 .hh-card{background:#fff;color:#111827;border:1px solid #e5e7eb;border-radius:15px;padding:15px;margin:12px 0;box-shadow:0 3px 12px #1118270a}
@@ -7058,3 +7065,4 @@ next.addEventListener('click',()=>{if(!locked&&qi<qs.length)return;if(qi===qs.le
 render();
 })();
 </script>
+

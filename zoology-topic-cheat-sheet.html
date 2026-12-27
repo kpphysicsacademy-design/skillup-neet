@@ -6770,3 +6770,76 @@ next.addEventListener('click',()=>{if(!answered)return;if(index<items.length-1){
 render();
 })();
 </script>
+<style id="blood-groups-style-v1">
+html.blood-groups-v1 body{background:#fff;color:#111827}
+html.blood-groups-v1 main.wrap{width:min(100% - 24px,900px)}
+html.blood-groups-v1 .bg-card{display:block!important;margin:14px 0;padding:clamp(16px,3vw,24px);border:1px solid #dbe3ec;border-radius:16px;background:#fff;color:#111827}
+html.blood-groups-v1 .bg-card h2{margin:0 0 12px;color:#111827;font-size:clamp(20px,4vw,25px);line-height:1.3}
+html.blood-groups-v1 .bg-card h3{margin:0 0 7px;color:#172033;font-size:18px}
+html.blood-groups-v1 .bg-card p,html.blood-groups-v1 .bg-card li{color:#111827;font-size:17px;line-height:1.7}
+html.blood-groups-v1 .bg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+html.blood-groups-v1 .bg-tile{padding:14px;border:1px solid #dbe3ec;border-radius:13px;background:#f8fafc}
+html.blood-groups-v1 .bg-tile p{margin:0}
+html.blood-groups-v1 .bg-note{margin-top:12px;padding:13px;border-left:4px solid #2563eb;border-radius:8px;background:#eff6ff;color:#111827;font-size:16px;line-height:1.65}
+html.blood-groups-v1 .bg-table-wrap{overflow-x:auto}
+html.blood-groups-v1 .bg-table{width:100%;border-collapse:collapse;font-size:15px}
+html.blood-groups-v1 .bg-table th,html.blood-groups-v1 .bg-table td{padding:10px;border:1px solid #cbd5e1;text-align:left;vertical-align:top;color:#111827}
+html.blood-groups-v1 .bg-table th{background:#eaf0f7;font-weight:800}
+html.blood-groups-v1 .bg-quiz button{display:block;width:100%;margin:8px 0;padding:12px 14px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#111827;text-align:left;font-size:16px;line-height:1.5}
+html.blood-groups-v1 .bg-quiz button.correct{border-color:#15803d;background:#dcfce7}
+html.blood-groups-v1 .bg-quiz button.wrong{border-color:#b91c1c;background:#fee2e2}
+html.blood-groups-v1 .bg-quiz button:disabled{opacity:1}
+html.blood-groups-v1 .bg-next{width:auto!important;background:#1d4ed8!important;color:#fff!important;font-weight:800}
+html.blood-groups-v1 .bg-feedback{font-size:16px!important;line-height:1.65!important}
+@media(max-width:620px){html.blood-groups-v1 .bg-grid{grid-template-columns:1fr}html.blood-groups-v1 .bg-table{font-size:13px}html.blood-groups-v1 .bg-table th,html.blood-groups-v1 .bg-table td{padding:8px}}
+</style>
+<script id="blood-groups-rebuild-v1">
+(()=>{'use strict';
+const q=new URLSearchParams(location.search),topic=(q.get('concept')||'').trim().toLowerCase();
+if(topic!=='blood groups')return;
+const main=document.querySelector('main.wrap');if(!main)return;
+document.documentElement.classList.add('blood-groups-v1');
+Array.from(main.children).forEach(el=>{if(!el.matches('nav.learning-links')&&!el.matches('.hero'))el.style.setProperty('display','none','important');});
+const hero=main.querySelector('.hero');
+if(hero){const h=hero.querySelector('h1');if(h)h.textContent='Blood Groups';const p=hero.querySelector('p');if(p)p.textContent='Understand the ABO and Rh blood-group systems, antigen–antibody reactions, transfusion compatibility and Rh incompatibility in pregnancy.';const k=hero.querySelector('.hero-key');if(k)k.textContent='ABO system • Antigens • Antibodies • Rh factor • Transfusion';}
+const title=document.getElementById('topicTitle');if(title)title.textContent='Blood Groups';
+const cid=q.get('conceptId')||'zoo-Body Fluids, Circulation and Excretion--Blood Groups';
+['quickLearnLink','startQuiz'].forEach(id=>{const a=document.getElementById(id);if(a){const base=id==='quickLearnLink'?'zoology-quicklearn.html':'zoology-mcq.html';a.href=base+'?concept='+encodeURIComponent('Blood Groups')+'&conceptId='+encodeURIComponent(cid);}});
+const sec=(id,h,b)=>'<section class="card bg-card" id="'+id+'"><h2>'+h+'</h2>'+b+'</section>';
+const intro='<p>Human blood groups are classified using specific antigens on the surface of red blood cells (RBCs). In the ABO system, the key antigens are A and B; in the Rh system, the clinically important antigen is D. Plasma contains antibodies that can react with foreign RBC antigens.</p><div class="bg-note"><b>Core principle:</b> A dangerous transfusion reaction can occur when recipient antibodies bind to antigens on donor RBCs, causing agglutination and haemolysis. Compatibility testing is essential before transfusion.</div>';
+const abo='<div class="bg-table-wrap"><table class="bg-table"><thead><tr><th>ABO group</th><th>Antigen on RBC</th><th>Antibody in plasma</th><th>Can receive packed RBCs from*</th><th>Can donate packed RBCs to*</th></tr></thead><tbody><tr><th>A</th><td>A</td><td>Anti-B</td><td>A, O</td><td>A, AB</td></tr><tr><th>B</th><td>B</td><td>Anti-A</td><td>B, O</td><td>B, AB</td></tr><tr><th>AB</th><td>A and B</td><td>Neither anti-A nor anti-B</td><td>A, B, AB, O</td><td>AB</td></tr><tr><th>O</th><td>Neither A nor B</td><td>Anti-A and anti-B</td><td>O</td><td>A, B, AB, O</td></tr></tbody></table></div><p><small>*Simplified ABO packed-RBC compatibility only. Rh type, antibody screen, cross-match and clinical factors must also be considered. Plasma transfusion compatibility follows different rules.</small></p>';
+const visual='<div class="bg-grid"><article class="bg-tile"><h3>Group A</h3><p>RBCs carry A antigen; plasma has anti-B antibody.</p></article><article class="bg-tile"><h3>Group B</h3><p>RBCs carry B antigen; plasma has anti-A antibody.</p></article><article class="bg-tile"><h3>Group AB</h3><p>RBCs carry both A and B antigens; neither anti-A nor anti-B is normally present in plasma.</p></article><article class="bg-tile"><h3>Group O</h3><p>RBCs carry neither A nor B antigen; plasma normally has both anti-A and anti-B antibodies.</p></article></div><div class="bg-note"><b>Memory aid:</b> The letter in the ABO group tells you which antigen(s) are present on the RBC. The naturally occurring ABO antibody is directed against the A or B antigen that the person does not have.</div>';
+const rh='<p>The Rh blood-group system includes several antigens; the D antigen is the most important in routine clinical typing. A person with D antigen is called <b>Rh-positive (Rh⁺)</b>; a person without it is <b>Rh-negative (Rh⁻)</b>.</p><div class="bg-grid"><article class="bg-tile"><h3>Rh-positive</h3><p>D antigen is present on the RBC surface.</p></article><article class="bg-tile"><h3>Rh-negative</h3><p>D antigen is absent. Anti-D is not usually naturally present; it can develop after exposure to Rh-positive RBCs.</p></article></div><div class="bg-note">Unlike the ABO antibodies, anti-D antibodies generally develop after sensitisation, such as through transfusion or fetomaternal blood exposure during pregnancy.</div>';
+const transfusion='<p>Before transfusion, donor and recipient blood are typed and tested for compatibility. In an incompatible RBC transfusion, antibodies may bind donor RBC antigens, leading to agglutination and destruction of RBCs (haemolysis). Severe reactions can be life-threatening.</p><div class="bg-table-wrap"><table class="bg-table"><thead><tr><th>Term</th><th>Meaning</th><th>Exam point</th></tr></thead><tbody><tr><th>Agglutination</th><td>Clumping of RBCs due to antigen–antibody interaction.</td><td>Can occur in an incompatible transfusion.</td></tr><tr><th>Haemolysis</th><td>Rupture / destruction of RBCs with release of haemoglobin.</td><td>May follow a severe immune transfusion reaction.</td></tr><tr><th>Cross-matching</th><td>Laboratory testing of donor and recipient compatibility.</td><td>ABO/Rh typing alone is not sufficient.</td></tr></tbody></table></div><div class="bg-note"><b>Universal donor / recipient caution:</b> O-negative RBCs are often called the universal packed-RBC donor type and AB-positive individuals the universal packed-RBC recipient type, but this is a simplified teaching rule. Other RBC antigens and clinical circumstances matter; cross-matching remains important.</div>';
+const pregnancy='<p>Rh incompatibility can arise when an Rh-negative mother carries an Rh-positive fetus. Small amounts of fetal RBCs may enter maternal circulation, particularly around delivery or during a sensitising event. The mother may then produce anti-D antibodies.</p><div class="bg-grid"><article class="bg-tile"><h3>First sensitising exposure</h3><p>Maternal immune system may become sensitised to the D antigen and produce anti-D antibodies.</p></article><article class="bg-tile"><h3>Subsequent Rh-positive pregnancy</h3><p>Maternal IgG anti-D can cross the placenta and destroy fetal RBCs, causing haemolytic disease of the fetus and newborn (HDFN; historically erythroblastosis fetalis).</p></article></div><div class="bg-note"><b>Prevention:</b> Anti-D immunoglobulin is given to eligible unsensitised Rh-negative pregnant individuals according to clinical protocols, including after potential sensitising events and at recommended stages of pregnancy/postpartum. It prevents sensitisation; it does not treat established maternal anti-D alloimmunisation.</div>';
+const compare='<div class="bg-table-wrap"><table class="bg-table"><thead><tr><th>Feature</th><th>ABO system</th><th>Rh system</th></tr></thead><tbody><tr><th>Main antigen discussed</th><td>A and B</td><td>D (most important in routine typing)</td></tr><tr><th>Antibodies</th><td>Anti-A / anti-B occur naturally when the corresponding antigen is absent.</td><td>Anti-D generally develops after exposure / sensitisation.</td></tr><tr><th>Clinical importance</th><td>Major determinant of transfusion compatibility.</td><td>Important in transfusion and Rh haemolytic disease of fetus/newborn.</td></tr><tr><th>Notation</th><td>A, B, AB, O</td><td>Positive or negative (e.g. A+, O−)</td></tr></tbody></table></div>';
+const traps='<ul><li>ABO antigens are present on RBC membranes; ABO antibodies are found in plasma.</li><li>Group O has no A or B antigen on RBCs, but has both anti-A and anti-B antibodies in plasma.</li><li>Group AB has both A and B antigens and normally lacks anti-A and anti-B antibodies.</li><li>Anti-D is generally acquired after sensitisation; it is not naturally present in every Rh-negative person.</li><li>Rh incompatibility can cause HDFN when maternal anti-D IgG crosses the placenta.</li><li>O-negative / AB-positive universal donor-recipient labels are simplified packed-RBC rules, not a substitute for cross-matching.</li></ul>';
+const recap='<div class="bg-note"><b>30-second recall:</b> ABO groups depend on A/B RBC antigens and corresponding plasma antibodies. Rh status mainly refers to D antigen. Incompatible RBC transfusion can cause agglutination and haemolysis. Rh-negative mother can become sensitised by Rh-positive fetal RBCs; anti-D immunoglobulin helps prevent sensitisation when appropriately administered.</div>';
+const quiz='<div class="bg-quiz"><p id="bgMeta">Question 1 of 6</p><h3 id="bgQuestion"></h3><div id="bgOptions"></div><p id="bgFeedback" class="bg-feedback" aria-live="polite">Choose an answer.</p><button type="button" id="bgNext" class="bg-next" disabled>Next question →</button><p id="bgScore"></p></div>';
+hero.insertAdjacentHTML('afterend',
+sec('bgIntro','1. What determines a blood group?',intro)+
+sec('bgABO','2. ABO blood-group system',abo)+
+sec('bgGroups','3. Antigens and antibodies in each group',visual)+
+sec('bgRh','4. Rh blood-group system',rh)+
+sec('bgTransfusion','5. Blood transfusion and compatibility',transfusion)+
+sec('bgPregnancy','6. Rh incompatibility in pregnancy',pregnancy)+
+sec('bgCompare','7. ABO versus Rh system',compare)+
+sec('bgTraps','8. Common NEET revision traps',traps)+
+sec('bgRecall','9. Quick recap',recap)+
+sec('bgQuiz','10. Interactive quick check',quiz));
+const items=[
+['Which antigen is present on the RBCs of a person with blood group AB?',['Only A','Only B','Both A and B','Neither A nor B'],2,'AB RBCs carry both A and B antigens.'],
+['Which antibodies are normally present in the plasma of a person with blood group O?',['Neither anti-A nor anti-B','Anti-A only','Anti-B only','Both anti-A and anti-B'],3,'Group O RBCs have neither A nor B antigen, so the plasma normally contains both anti-A and anti-B.'],
+['The Rh-positive phenotype is associated with the presence of which antigen?',['A antigen','B antigen','D antigen','H antigen only'],2,'Routine Rh-positive typing indicates that the D antigen is present on RBCs.'],
+['Anti-D antibodies in an Rh-negative person usually develop after:',['Birth in every case','Exposure to Rh-positive RBCs','Eating certain foods','Normal ageing'],1,'Anti-D generally develops following sensitisation through transfusion or fetomaternal exposure.'],
+['Which maternal-fetal combination can lead to Rh haemolytic disease in a subsequent pregnancy?',['Rh-positive mother, Rh-negative fetus','Rh-negative mother, Rh-positive fetus','Both always Rh-negative','Both always Rh-positive'],1,'An Rh-negative mother can become sensitised to D antigen from an Rh-positive fetus; maternal IgG anti-D can affect a later Rh-positive fetus.'],
+['Why is cross-matching performed before a blood transfusion?',['To measure haemoglobin only','To check donor-recipient compatibility','To count platelets only','To determine blood glucose'],1,'Cross-matching helps identify clinically significant incompatibility beyond a simple ABO label.']
+];
+let index=0,score=0,answered=false;
+const meta=document.getElementById('bgMeta'),question=document.getElementById('bgQuestion'),options=document.getElementById('bgOptions'),feedback=document.getElementById('bgFeedback'),next=document.getElementById('bgNext'),scoreEl=document.getElementById('bgScore');
+function render(){answered=false;const x=items[index];meta.textContent='Question '+(index+1)+' of '+items.length;question.textContent=x[0];options.innerHTML=x[1].map((v,i)=>'<button type="button" class="bg-option" data-i="'+i+'">'+String.fromCharCode(65+i)+'. '+v+'</button>').join('');feedback.textContent='Choose an answer to see the explanation.';next.disabled=true;next.textContent=index===items.length-1?'View score':'Next question →';}
+options.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b||answered)return;answered=true;const x=items[index],ok=Number(b.dataset.i)===x[2];if(ok)score++;options.querySelectorAll('button').forEach((v,i)=>{v.disabled=true;if(i===x[2])v.classList.add('correct');else if(v===b)v.classList.add('wrong');});feedback.textContent=(ok?'Correct. ':'Review. ')+x[3];next.disabled=false;});
+next.addEventListener('click',()=>{if(!answered)return;if(index<items.length-1){index++;render();}else{question.textContent='Your score: '+score+' / '+items.length;options.innerHTML='';feedback.textContent='Quick check completed. Revisit the explanations and revise the key facts.';next.disabled=true;scoreEl.textContent='Well done — keep revising!';}});
+render();
+})();
+</script>

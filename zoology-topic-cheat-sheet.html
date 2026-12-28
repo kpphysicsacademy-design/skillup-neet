@@ -7568,6 +7568,102 @@ el('reflex-next').addEventListener('click',()=>{if(!locked)return;if(qi<qs.lengt
 render();
 })();
 </script>
+
+<style id="reflex-arc-mindmap-v1">
+.ra-page{max-width:980px;margin:12px auto;padding:10px;color:#111827;font-family:inherit}
+.ra-hero{padding:22px;border-radius:18px;background:linear-gradient(135deg,#172554,#1d4ed8);color:#fff}
+.ra-hero .kicker{font-size:11px;font-weight:900;letter-spacing:.12em;opacity:.85}
+.ra-hero h1{font-size:clamp(25px,5vw,36px);margin:8px 0;color:#fff}.ra-hero p{color:#eaf2ff;margin:0}
+.ra-card{margin:13px 0;padding:17px;border:1px solid #dbe3ef;border-radius:16px;background:#fff;box-shadow:0 5px 18px #0f172a0a}
+.ra-card h2{margin:0 0 9px;color:#172554;font-size:20px}.ra-map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ra-node{padding:13px;border:1px solid #cbd5e1;border-radius:13px;background:#f8fafc;color:#111827;text-align:left;cursor:pointer;min-height:76px}
+.ra-node b{display:block;color:#172554;font-size:14px}.ra-node small{display:block;margin-top:5px;color:#475569;font-size:12px;line-height:1.4}
+.ra-node[aria-pressed=true]{border:2px solid #2563eb;background:#eff6ff}
+.ra-node.root{grid-column:1/-1;text-align:center;background:#172554;color:#fff;border-color:#172554}.ra-node.root b{color:#fff;font-size:18px}
+.ra-detail{margin-top:10px;padding:13px;border-left:5px solid #2563eb;border-radius:10px;background:#eff6ff;color:#172033;min-height:76px}
+.ra-flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:12px 0}
+.ra-flow span{padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#172033;font-size:13px;font-weight:800;text-align:center}
+.ra-flow i{font-style:normal;color:#2563eb;font-weight:950}
+.ra-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ra-branch{padding:12px;border:1px solid #dbeafe;border-radius:12px;background:#f8fbff;color:#172033}
+.ra-branch strong{display:block;color:#1e3a8a;margin-bottom:5px}.ra-branch ul{margin:0;padding-left:19px}.ra-branch li{margin:4px 0;font-size:14px}
+.ra-table{width:100%;min-width:460px;border-collapse:collapse;font-size:13px}.ra-table th,.ra-table td{padding:9px;border:1px solid #dbe3ef;text-align:left;vertical-align:top;color:#172033}.ra-table th{background:#eaf1ff;color:#172554}
+.ra-note{padding:12px;border-left:5px solid #d97706;border-radius:10px;background:#fffbeb;color:#422006;font-size:14px}
+.ra-q{font-size:17px;font-weight:850;color:#172554}.ra-option{display:block;width:100%;margin:7px 0;padding:11px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#111827;text-align:left;font-size:14px;cursor:pointer}
+.ra-option.correct{border:2px solid #15803d;background:#dcfce7}.ra-option.wrong{border:2px solid #dc2626;background:#fee2e2}
+.ra-option:disabled{opacity:1}.ra-btn{min-height:43px;padding:9px 15px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-weight:850;cursor:pointer}
+.ra-foot{margin:12px 0;color:#64748b;font-size:11px;text-align:center}
+@media(max-width:600px){.ra-page{padding:8px}.ra-card{padding:12px}.ra-map,.ra-branches{grid-template-columns:1fr}.ra-node.root{grid-column:auto}}
+</style>
+
+<script id="reflex-arc-mindmap-script-v1">
+(()=>{'use strict';
+const p=new URLSearchParams(location.search);
+if((p.get('concept')||'').trim().toLowerCase()!=='reflex arc')return;
+document.documentElement.classList.add('reflex-arc-mindmap');
+const main=document.querySelector('main.wrap')||document.querySelector('main');if(!main)return;
+const nav=main.querySelector('nav.learning-links');
+Array.from(main.children).forEach(el=>{if(el!==nav)el.style.setProperty('display','none','important');});
+const cid=p.get('conceptId')||'zoo-Neural and Chemical Coordination--Reflex Arc';
+const enc=encodeURIComponent,quick='zoology-quicklearn.html?concept='+enc('Reflex Arc')+'&conceptId='+enc(cid),practice='zoology-mcq.html?concept='+enc('Reflex Arc')+'&conceptId='+enc(cid);
+const root=document.createElement('section');root.className='ra-page';
+root.innerHTML=`
+<header class="ra-hero"><div class="kicker">ZOOLOGY · CLASS XI · NEURAL CONTROL & COORDINATION</div><h1>Reflex Arc</h1><p>Interactive mind map: trace the pathway that produces a rapid, automatic response to a stimulus.</p></header>
+<section class="ra-card"><h2>🧠 Interactive master mind map</h2><p>Tap each node to explore its role in the reflex pathway.</p>
+<div class="ra-map" id="ra-map">
+<button class="ra-node root" data-node="overview" aria-pressed="true"><b>REFLEX ARC</b><small>Neural pathway underlying a reflex action</small></button>
+<button class="ra-node" data-node="stimulus"><b>⚡ 1. Stimulus</b><small>A change detected by a receptor</small></button>
+<button class="ra-node" data-node="receptor"><b>👆 2. Receptor</b><small>Detects the stimulus and initiates a signal</small></button>
+<button class="ra-node" data-node="sensory"><b>📥 3. Sensory neuron</b><small>Afferent impulse travels towards CNS</small></button>
+<button class="ra-node" data-node="integration"><b>🧠 4. Integration centre</b><small>Spinal cord; synapse(s) with interneuron(s)</small></button>
+<button class="ra-node" data-node="motor"><b>📤 5. Motor neuron</b><small>Efferent impulse leaves CNS</small></button>
+<button class="ra-node" data-node="effector"><b>💪 6. Effector</b><small>Muscle or gland performs the response</small></button>
+<button class="ra-node" data-node="response"><b>✅ 7. Response</b><small>Rapid, involuntary action</small></button>
+</div><div class="ra-detail" id="ra-detail"><h3>Overview</h3><p>A reflex arc is the neural pathway followed by nerve impulses during a reflex action. It links a receptor to an effector through the CNS.</p></div></section>
+<section class="ra-card"><h2>1. Pathway at a glance</h2>
+<div class="ra-flow"><span>Stimulus</span><i>→</i><span>Receptor</span><i>→</i><span>Sensory neuron</span><i>→</i><span>Spinal cord</span><i>→</i><span>Motor neuron</span><i>→</i><span>Effector</span><i>→</i><span>Response</span></div>
+<div class="ra-note"><b>Example — withdrawing your hand:</b> Heat/pain receptors in the skin detect a harmful stimulus. Sensory impulses reach the spinal cord; motor impulses activate flexor muscles, withdrawing the hand. The brain is informed, but the rapid protective response is coordinated through spinal circuits.</div></section>
+<section class="ra-card"><h2>2. Components and functions</h2><div class="ra-branches">
+<article class="ra-branch"><strong>Receptor</strong><ul><li>Specialised sensory ending or receptor cell.</li><li>Detects a specific stimulus such as heat, pressure or pain.</li><li>Transduction converts stimulus energy into an electrical signal.</li></ul></article>
+<article class="ra-branch"><strong>Sensory (afferent) neuron</strong><ul><li>Carries impulses from receptor towards CNS.</li><li>Enters the spinal cord through the dorsal root.</li><li>Cell body of a typical spinal sensory neuron lies in the dorsal root ganglion.</li></ul></article>
+<article class="ra-branch"><strong>Integration centre</strong><ul><li>Located in spinal cord for a spinal reflex.</li><li>Synaptic processing may involve one or more interneurons.</li><li>Determines the appropriate motor output.</li></ul></article>
+<article class="ra-branch"><strong>Motor (efferent) neuron</strong><ul><li>Carries impulses away from CNS.</li><li>Leaves the spinal cord through the ventral root.</li><li>Activates the target effector.</li></ul></article>
+<article class="ra-branch"><strong>Effector</strong><ul><li>Usually a skeletal muscle in a withdrawal reflex.</li><li>Some reflexes act on smooth muscle, cardiac muscle or glands.</li><li>Contraction or secretion produces the response.</li></ul></article>
+<article class="ra-branch"><strong>Synapse</strong><ul><li>Junction where a neuron communicates with another cell.</li><li>Most neuronal synapses in this pathway are chemical.</li><li>Neurotransmitter crosses the synaptic cleft.</li></ul></article>
+</div></section>
+<section class="ra-card"><h2>3. Types of reflex pathway</h2><div style="overflow-x:auto"><table class="ra-table"><tr><th>Feature</th><th>Monosynaptic reflex</th><th>Polysynaptic reflex</th></tr><tr><td>Synapses in central pathway</td><td>One</td><td>Two or more</td></tr><tr><td>Interneuron</td><td>Absent in the simple pathway</td><td>One or more usually present</td></tr><tr><td>Example</td><td>Knee-jerk (stretch) reflex</td><td>Withdrawal reflex</td></tr><tr><td>Pathway</td><td>Sensory neuron → motor neuron</td><td>Sensory neuron → interneuron(s) → motor neuron</td></tr></table></div>
+<p class="ra-note"><b>Exam distinction:</b> “Monosynaptic” refers to the number of synapses in the central reflex connection, not to the absence of a receptor or effector.</p></section>
+<section class="ra-card"><h2>4. Reflex arc vs reflex action</h2><div style="overflow-x:auto"><table class="ra-table"><tr><th>Reflex arc</th><th>Reflex action</th></tr><tr><td>The neural pathway</td><td>The rapid, automatic response</td></tr><tr><td>Includes receptor, neurons, CNS integration and effector</td><td>Example: withdrawal of hand from a hot object</td></tr></table></div></section>
+<section class="ra-card"><h2>5. NEET quick-recall facts</h2><ul><li>Dorsal root: sensory / afferent fibres enter spinal cord.</li><li>Ventral root: motor / efferent fibres leave spinal cord.</li><li>Dorsal root ganglion contains sensory neuron cell bodies.</li><li>Knee-jerk is a classic monosynaptic stretch reflex.</li><li>Withdrawal reflex is polysynaptic and protective.</li><li>Reflexes are rapid and involuntary; not every reflex is coordinated exclusively by the spinal cord.</li></ul></section>
+<section class="ra-card"><h2>6. Test your understanding</h2><p id="ra-progress">Question 1 of 5</p><p id="ra-question" class="ra-q"></p><div id="ra-options"></div><p id="ra-feedback" aria-live="polite"></p><button class="ra-btn" id="ra-next" disabled>Next question</button></section>
+<nav class="ra-actions" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px"><a href="${quick}" style="display:flex;justify-content:center;align-items:center;min-height:46px;padding:9px;border:1px solid #cbd5e1;border-radius:11px;background:#eff6ff;color:#1e40af;text-decoration:none;text-align:center;font-weight:850">📘 Quick Learn</a><a href="${practice}" style="display:flex;justify-content:center;align-items:center;min-height:46px;padding:9px;border:1px solid #cbd5e1;border-radius:11px;background:#eff6ff;color:#1e40af;text-decoration:none;text-align:center;font-weight:850">🎯 Practice MCQs</a></nav><p class="ra-foot">SkillUp · Neural and Chemical Coordination · Reflex Arc revision</p>`;
+if(nav)nav.insertAdjacentElement('afterend',root);else main.append(root);
+const info={
+overview:['Overview','A reflex arc is the neural pathway followed by impulses during a reflex action. It links a receptor to an effector through the CNS.'],
+stimulus:['Stimulus','A change in the internal or external environment, such as heat, pain or stretch, activates an appropriate receptor.'],
+receptor:['Receptor','A specialised sensory ending or receptor cell detects the stimulus and converts it into an electrical signal.'],
+sensory:['Sensory neuron','The afferent neuron carries impulses from the receptor towards the CNS. In a spinal reflex it enters through the dorsal root; its cell body is in the dorsal root ganglion.'],
+integration:['Integration centre','The spinal cord integrates many rapid spinal reflexes. Synapses may connect the sensory neuron directly to a motor neuron or through interneurons.'],
+motor:['Motor neuron','The efferent neuron carries the command away from the CNS through the ventral root towards the effector.'],
+effector:['Effector','A muscle or gland carries out the response. Withdrawal reflexes commonly activate skeletal muscles.'],
+response:['Response','The resulting action is rapid and involuntary, helping protect the body or maintain posture.']
+};
+const detail=root.querySelector('#ra-detail');
+root.querySelectorAll('.ra-node').forEach(b=>b.addEventListener('click',()=>{const d=info[b.dataset.node];root.querySelectorAll('.ra-node').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));detail.innerHTML='<h3></h3><p></p>';detail.querySelector('h3').textContent=d[0];detail.querySelector('p').textContent=d[1];}));
+const qs=[
+['Which sequence correctly represents a typical spinal withdrawal reflex?',['Receptor → motor neuron → sensory neuron → effector','Receptor → sensory neuron → CNS → motor neuron → effector','Effector → sensory neuron → CNS → receptor','CNS → receptor → effector → sensory neuron'],1,'The sensory (afferent) neuron carries information to the CNS; the motor (efferent) neuron carries output to the effector.'],
+['The sensory neuron enters the spinal cord through the:',['Ventral root','Dorsal root','Ventral horn only','Central canal'],1,'The dorsal root carries sensory fibres into the spinal cord.'],
+['The cell bodies of spinal sensory neurons are located in the:',['Ventral root ganglion','Dorsal root ganglion','Motor end plate','Cerebellar cortex'],1,'The dorsal root ganglion contains the cell bodies of primary sensory neurons.'],
+['Which is a classic monosynaptic reflex?',['Withdrawal reflex','Knee-jerk reflex','Pupillary light reflex','Crossed-extensor reflex'],1,'The stretch (knee-jerk) reflex has a direct sensory-to-motor synapse in its basic pathway.'],
+['The motor neuron leaves the spinal cord through the:',['Dorsal root','Dorsal root ganglion','Ventral root','Posterior column'],2,'Motor (efferent) fibres leave through the ventral root.']
+];
+let qi=0,locked=false,score=0;
+const el=id=>root.querySelector('#'+id);
+function render(){locked=false;el('ra-progress').textContent='Question '+(qi+1)+' of '+qs.length+' · Score '+score;el('ra-question').textContent=qs[qi][0];el('ra-options').innerHTML='';el('ra-feedback').textContent='';el('ra-next').disabled=true;el('ra-next').textContent=qi===qs.length-1?'Finish':'Next question';qs[qi][1].forEach((v,i)=>{const b=document.createElement('button');b.className='ra-option';b.textContent=String.fromCharCode(65+i)+'. '+v;b.addEventListener('click',()=>{if(locked)return;locked=true;const ok=i===qs[qi][2];if(ok)score++;b.classList.add(ok?'correct':'wrong');el('ra-options').querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(j===qs[qi][2])x.classList.add('correct')});el('ra-feedback').textContent=(ok?'Correct. ':'Not quite. ')+qs[qi][3];el('ra-next').disabled=false;});el('ra-options').append(b);});}
+el('ra-next').addEventListener('click',()=>{if(!locked)return;if(qi===qs.length-1){el('ra-question').textContent='Completed: '+score+'/'+qs.length;el('ra-options').innerHTML='';el('ra-feedback').textContent='Review the mind map and retry to strengthen recall.';el('ra-progress').textContent='Quiz complete';el('ra-next').textContent='Restart quiz';el('ra-next').disabled=false;el('ra-next').onclick=()=>{qi=0;score=0;el('ra-next').onclick=null;render();};return;}qi++;render();});
+render();
+})();
+</script>
 </body></html>
 
 <style id="porifera-focus-style">

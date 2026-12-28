@@ -6032,6 +6032,18 @@ let i=0,score=0,locked=false;const $=id=>document.getElementById(id);
 function render(){locked=false;const q=qs[i];$('joints-progress').textContent='Question '+(i+1)+' / '+qs.length+' · Score '+score;$('joints-question').textContent=q[0];$('joints-options').innerHTML='';$('joints-feedback').textContent='';q[1].forEach((v,j)=>{const b=document.createElement('button');b.type='button';b.className='joints-opt';b.textContent=String.fromCharCode(65+j)+'. '+v;b.addEventListener('click',()=>{if(locked)return;locked=true;if(j===q[2])score++;[...$('joints-options').children].forEach((x,k)=>{x.disabled=true;if(k===q[2]){x.style.background='#dcfce7';x.style.borderColor='#15803d'}else if(k===j){x.style.background='#fee2e2';x.style.borderColor='#dc2626'}});$('joints-feedback').textContent=(j===q[2]?'Correct. ':'Not quite. ')+q[3]+' Score: '+score+'/'+(i+1);});$('joints-options').append(b);});$('joints-next').textContent=i===qs.length-1?'Finish quiz':'Next question';}
 $('joints-next').addEventListener('click',()=>{if($('joints-next').textContent==='Restart quiz'){i=0;score=0;render();return;}if(!locked)return;if(i===qs.length-1){$('joints-question').textContent='Quiz complete: '+score+'/'+qs.length;$('joints-options').innerHTML='';$('joints-feedback').textContent='Review the mind map and try again.';$('joints-progress').textContent='Completed';$('joints-next').textContent='Restart quiz';return;}i++;render();});render();
 })();</script>
+
+<!-- JOINTS-PRACTICE-PREVIOUS-NAV-20261228 -->
+<style>
+html.topic-joints #backQuiz{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid #c7d2fe;border-radius:10px;background:#eef2ff;color:#1e3a8a;font-size:13px;font-weight:850;white-space:nowrap}
+</style>
+<script>
+(()=>{const p=new URLSearchParams(location.search);if(p.get('concept')!=='Joints')return;
+document.documentElement.classList.add('topic-joints');
+const back=document.getElementById('backQuiz');
+if(back){const concept=encodeURIComponent('Joints');const cid=encodeURIComponent(p.get('conceptId')||'zoo-Locomotion%20and%20Movement--Joints');back.href='zoology-mcq.html?concept='+concept+'&conceptId='+cid;back.textContent='← Previous: Practice';back.setAttribute('aria-label','Previous page: Joints practice');}
+})();
+</script>
 </body></html>
 
 <style id="porifera-focus-style">

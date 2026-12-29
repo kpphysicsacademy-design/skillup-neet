@@ -50,6 +50,7 @@
     'cell theory': [['Schleiden & Schwann','Classical cell theory: plants and animals are made of cells.'],['Cellular organisation','All organisms consist of one or more cells.'],['Basic unit','The cell is the structural and functional unit of life.'],['Virchow','New cells arise from pre-existing cells.'],['Exception','Viruses are acellular and depend on host cells.']],
     'prokaryotic cell': [['Nucleoid','DNA not enclosed by a nuclear membrane.'],['Cell envelope','Plasma membrane and usually a cell wall; Mycoplasma lacks a wall.'],['70S ribosomes','50S and 30S subunits synthesise proteins.'],['Other structures','Plasmids, inclusion bodies, capsule and flagella may occur.'],['Organelles','No membrane-bound nucleus or membrane-bound organelles.']],
     'eukaryotic cell': [['Nucleus','Nuclear envelope contains the chromosomes.'],['Organelles','ER, Golgi apparatus and mitochondria perform specialised functions.'],['Ribosomes','Typically 80S in cytoplasm; 70S-type in mitochondria and chloroplasts.'],['Cell membrane','Selectively permeable membrane separates the cell from its surroundings.']],
+    'pancreas and islets': [['Mixed gland','Exocrine acini secrete digestive enzymes via ducts; endocrine islets release hormones into blood.'],['Islet cells','Alpha → glucagon; beta → insulin; delta → somatostatin.'],['Insulin','High glucose stimulates beta cells; glucose uptake and glycogenesis lower blood glucose.'],['Glucagon','Low glucose stimulates alpha cells; hepatic glycogenolysis and gluconeogenesis raise blood glucose.'],['Negative feedback','Opposing insulin and glucagon responses restore glucose homeostasis.']],
     'what is living': [['Organisation','Cells form the structural and functional basis of life.'],['Metabolism','Anabolism builds; catabolism breaks down.'],['Response','Organisms sense and respond to stimuli.'],['Growth','Internal living growth contrasts with crystal deposition.'],['Reproduction','Not universal in individuals: sterile mules and worker bees.']]
   };
   const clean = s => String(s || '').replace(/\s+/g,' ').trim();
@@ -120,6 +121,7 @@
     return found;
   }
   function render(main) {
+    if(path==='zoology-topic-cheat-sheet.html' && document.documentElement.dataset.zooRevisionState!=='ready')return;
     const previous=main.querySelector('.sum-map'); if(previous) return;
     const title=topicName(main);
     if(!title||generic(title))return;
@@ -153,6 +155,7 @@
     const main=document.querySelector('main')||document.querySelector('.wrap');
     if(!main)return;
     render(main);
+    document.addEventListener('zoo:revision-ready',()=>render(main));
     // Existing shared routes occasionally replace their main content at load; retry after their scripts settle.
     let queued=false;
     const observer=new MutationObserver(()=>{

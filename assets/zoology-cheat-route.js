@@ -1,0 +1,119 @@
+/* Zoology route ownership and explicit unavailable states.
+ * The curriculum is mirrored from zoology-home.html; CI checks exact parity.
+ * A matching title alone never qualifies a lesson as published.
+ */
+(() => {
+  'use strict';
+  const curriculum = [["Diversity in Living World",["What is Living?","Biodiversity","Taxonomy and Systematics","Taxonomic Categories","Binomial Nomenclature","Taxonomical Aids","Animal Kingdom: Basis of Classification","Symmetry","Diploblastic and Triploblastic Organisation","Coelom and Body Cavity","Segmentation","Notochord","Porifera","Cnidaria","Ctenophora","Platyhelminthes","Aschelminthes","Annelida","Arthropoda","Mollusca","Echinodermata","Hemichordata","Chordata","Cyclostomata","Chondrichthyes","Osteichthyes","Amphibia","Reptilia","Aves","Mammalia"]],["Structural Organisation in Animals",["Animal Tissues","Epithelial Tissue","Connective Tissue","Muscular Tissue","Neural Tissue","Cockroach: Morphology and Anatomy","Cockroach: Digestive System","Cockroach: Circulatory System","Cockroach: Respiratory System","Cockroach: Excretory System","Cockroach: Nervous System","Cockroach: Reproductive System","Frog: Morphology and Anatomy","Frog: Digestive System","Frog: Circulatory System","Frog: Respiratory System","Frog: Nervous System","Frog: Reproductive System","Cartilage and Bone","Smooth, Skeletal and Cardiac Muscle"]],["Cell: Structure and Function",["Cell Theory","Prokaryotic Cell","Eukaryotic Cell","Animal Cell","Plasma Membrane","Fluid Mosaic Model","Membrane Transport","Cell Wall","Endoplasmic Reticulum","Golgi Apparatus","Lysosomes","Mitochondria","Ribosomes","Cilia, Flagella and Centrioles","Nucleus, Chromatin and Nucleolus","Cell Cycle","Mitosis","Meiosis","Osmosis and Plasmolysis"]],["Biomolecules",["Carbohydrates","Monosaccharides and Polysaccharides","Proteins and Amino Acids","Protein Structure","Lipids","Nucleic Acids","DNA and RNA","Enzymes","Enzyme Classification","Mechanism of Enzyme Action","Factors Affecting Enzyme Activity","Cofactors and Coenzymes"]],["Breathing and Respiration",["Breathing and Respiration","Human Respiratory System","Mechanism of Breathing","Respiratory Volumes and Capacities","Exchange of Gases","Transport of Oxygen and Carbon Dioxide","Oxygen-Haemoglobin Dissociation Curve","Regulation of Respiration","Respiratory Disorders","Inspiration and Expiration","Vital Capacity and Tidal Volume"]],["Body Fluids, Circulation and Excretion",["Body Fluids and Circulation","Blood and Its Components","RBCs and Haemoglobin","WBCs and Platelets","Blood Groups","Blood Coagulation","Lymph","Human Heart","Cardiac Cycle","ECG","Double Circulation","Blood Pressure","Disorders of Circulatory System","Excretory Products and Elimination","Human Excretory System","Urine Formation","Counter-current Mechanism","Osmoregulation","Role of ADH","Role of RAAS","Micturition","Renal Regulation","Dialysis","Disorders of Excretory System"]],["Locomotion and Movement",["Types of Movement","Skeletal System","Joints","Skeletal Muscle","Structure of Muscle Fibre","Actin and Myosin","Sliding Filament Theory","Mechanism of Muscle Contraction","Role of Calcium in Contraction","Muscle Fatigue","Disorders of Muscular and Skeletal System","Red and White Muscle Fibres"]],["Neural and Chemical Coordination",["Neural Control and Coordination","Neuron Structure","Generation of Nerve Impulse","Conduction of Nerve Impulse","Synapse","Central Nervous System","Peripheral Nervous System","Autonomic Nervous System","Reflex Action","Reflex Arc","Endocrine Glands","Pituitary Gland","Thyroid and Parathyroid","Adrenal Gland","Pancreas and Islets","Pineal and Thymus","Hypothalamus","Hormone Action","Hormonal Disorders"]],["Human Reproduction",["Human Male Reproductive System","Human Female Reproductive System","Gametogenesis","Spermatogenesis","Structure of Sperm","Oogenesis","Structure of Ovum","Menstrual Cycle","Hormonal Regulation of Menstrual Cycle","Fertilisation","Cleavage and Blastocyst Formation","Implantation","Pregnancy and Embryonic Development","Placenta and Functions","Parturition","Lactation","Reproductive Health","Contraceptive Methods","MTP","STIs","Infertility","Assisted Reproductive Technologies","Reproductive Hormones","Ovulation","Zygote to Embryo","Foetal Development"]],["Genetics and Molecular Biology",["Mendelian Inheritance","Test Cross","Incomplete Dominance","Codominance","Multiple Alleles","Polygenic Inheritance","Pleiotropy","Chromosomal Theory of Inheritance","Linkage","Crossing Over","Chromosome Mapping","Sex Determination","Sex-linked Inheritance","Pedigree Analysis","Human Genetic Disorders","DNA as Genetic Material","DNA Structure","DNA Replication","Transcription","Genetic Code","Translation","Lac Operon","Human Genome Project","DNA Fingerprinting","Chromosomal Disorders","Down Syndrome","Klinefelter Syndrome","Turner Syndrome"]],["Evolution",["Origin of Life","Evolutionary Theories","Evidence for Evolution","Fossils","Homologous Organs","Analogous Organs","Adaptive Radiation","Darwin's Natural Selection","Modern Synthetic Theory","Mutation and Variation","Genetic Drift","Gene Flow","Hardy-Weinberg Principle","Factors Affecting Hardy-Weinberg Equilibrium","Human Evolution","Natural Selection and Fitness","Speciation"]],["Human Health and Disease",["Health and Disease","Pathogens and Human Diseases","Innate Immunity","Acquired Immunity","Antigens and Antibodies","Primary and Secondary Immune Response","Vaccination and Immunisation","Malaria","Plasmodium Life Cycle","Filariasis","Ascariasis","Typhoid","Pneumonia","Common Cold","Amoebiasis","Ringworm","Dengue","Chikungunya","Cancer","HIV and AIDS","Drug and Alcohol Abuse","Tobacco Abuse","Allergy"]],["Biotechnology and Its Applications",["Principles of Biotechnology","Genetic Engineering","Recombinant DNA Technology","Restriction Enzymes","DNA Ligase","Cloning Vectors","PCR","Transformation and Selection","Bioreactors","Human Insulin Production","Vaccine Production","Gene Therapy","Bt Crops","Transgenic Animals","RNA Interference","Biopiracy","Patents and Intellectual Property"]],["Ecology and Environment",["Exponential Growth","Logistic Growth","Mutualism","Competition","Predation","Parasitism","Food Chains","Food Webs","Ecological Pyramids","Biodiversity","Patterns of Biodiversity","Importance of Biodiversity","Biodiversity Loss","Biodiversity Conservation","Biodiversity Hotspots","Endangered Species and Extinction","Red Data Book","Biosphere Reserves","National Parks and Wildlife Sanctuaries","Sacred Groves","Population Age Pyramids","Carrying Capacity","In-situ Conservation","Ex-situ Conservation"]]];
+  const routes = curriculum.flatMap(([unit, topics]) => topics.map(topic => ({
+    unit, topic, id: 'zoo-' + encodeURIComponent(unit) + '--' + encodeURIComponent(topic)
+  })));
+  const params = new URLSearchParams(location.search);
+  const name = (params.get('concept') || '').trim();
+  const id = params.get('conceptId') || '';
+  const normalize = s => String(s || '').trim().toLowerCase();
+  const decoded = s => {try {return decodeURIComponent(s)} catch {return s}};
+  const candidates = routes.filter(r => normalize(r.topic) === normalize(name));
+  const alias = ['what is living','features of living','characteristics of living organisms'].includes(normalize(name)) ? routes[0] : null;
+  // Topic-only legacy links are safe when an exact unique topic or known legacy alias exists.
+  // Biodiversity retains its historical Diversity-in-Living-World default.
+  const route = id ? candidates.find(r => decoded(r.id) === decoded(id)) :
+    (candidates.length === 1 ? candidates[0] : candidates.find(r => r.unit === 'Diversity in Living World') || alias);
+  const root = document.documentElement;
+  const livingIds = ['livingSheet','livingDistinctions','livingRecall','livingPlan'];
+  const skip = 'script,style,nav,header,footer,.hero,.sheet-hero,.top,.actions,.learning-links,.foot,.redundant-revision-nav,.sum-map,#zooRevisionUnavailable';
+  const hide = el => {if(el)el.style.setProperty('display','none','important')};
+  const visible = el => !!el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+  const bodyText = el => (el.innerText || '').replace(/\s+/g,' ').trim();
+  function setStatus(state) {
+    root.dataset.zooRevisionState = state;
+    root.dataset.zooRevisionConcept = route?.id || '';
+    document.dispatchEvent(new CustomEvent('zoo:revision-ready'));
+  }
+  function removeLegacy(main) {
+    for(const el of main.children) if(!el.matches('nav,script,style,footer,.foot,.hero,.learning-links'))hide(el);
+  }
+  function unavailable(main, reason) {
+    removeLegacy(main);
+    // An invalid/mismatched ID must not send a student to another concept's practice.
+    if(!route)main.querySelectorAll('nav.learning-links').forEach(hide);
+    const hero = main.querySelector('.hero');
+    if(hero) {
+      hero.style.setProperty('display','block','important');
+      const intro = hero.querySelector('p'); if(intro)intro.textContent = 'Topic-specific revision notes are not available.';
+    }
+    const section = document.createElement('section');
+    section.id = 'zooRevisionUnavailable';section.className = 'card zoo-revision-unavailable';
+    section.setAttribute('role','status');
+    const heading = document.createElement('h2');heading.textContent = route ? 'Cheat sheet coming soon' : 'Concept not found';
+    const p = document.createElement('p');p.textContent = reason;
+    const home = document.createElement('a');home.href = '/zoology-home.html';home.textContent = 'Browse Zoology concepts';
+    section.append(heading,p,home);main.insertBefore(section,main.querySelector('.foot') || null);
+    setStatus(route ? 'missing' : 'invalid');
+  }
+  function pancreas(main) {
+    removeLegacy(main);
+    const hero = main.querySelector('.hero');
+    if(hero){hero.style.setProperty('display','block','important');const p=hero.querySelector('p');if(p)p.textContent='Mixed gland → islet cells → hormones → blood glucose homeostasis.';}
+    const sheet = document.createElement('section');
+    sheet.id = 'pancreasIsletsSheet';sheet.className = 'card zoo-pancreas-sheet';
+    sheet.dataset.conceptId = route.id;
+    sheet.innerHTML = `
+      <h2>Pancreas and Islets · NEET revision</h2>
+      <p class="zoo-pancreas-intro">The pancreas is a heterocrine (mixed) gland. Its exocrine tissue supplies digestive secretions; its endocrine islets regulate blood glucose.</p>
+      <div class="zoo-pancreas-grid">
+        <article><h3>Mixed gland</h3><ul><li>Most pancreatic tissue comprises exocrine acini.</li><li>Acini release digestive enzymes through ducts into the duodenum.</li><li>Endocrine islets of Langerhans release hormones into blood.</li></ul></article>
+        <article><h3>Islet cells</h3><ul><li>Alpha (α) cells secrete glucagon.</li><li>Beta (β) cells secrete insulin.</li><li>Delta (δ) cells secrete somatostatin, which modulates islet hormone release.</li></ul></article>
+        <article><h3>Insulin</h3><ul><li>High blood glucose stimulates beta cells.</li><li>Insulin promotes glucose uptake in skeletal muscle and adipose tissue and glycogen formation in liver and muscle.</li><li>Insulin lowers blood glucose; it is hypoglycaemic in action.</li></ul></article>
+        <article><h3>Glucagon</h3><ul><li>Low blood glucose stimulates alpha cells.</li><li>Glucagon acts mainly on the liver, stimulating glycogenolysis and gluconeogenesis.</li><li>It increases blood glucose; it is hyperglycaemic in action.</li></ul></article>
+        <article><h3>Homeostasis</h3><ul><li>Insulin and glucagon have opposing effects on blood glucose.</li><li>Negative feedback reduces the initial glucose disturbance.</li><li>Deficient insulin action or secretion contributes to diabetes mellitus; glucagon is not insulin.</li></ul></article>
+      </div>
+      <h2>Visual revision</h2>
+      <div class="zoo-pancreas-grid">
+        <figure><svg viewBox="0 0 320 170" role="img" aria-label="Pancreas: head near duodenum, body and tail; duct drains digestive secretions.">
+          <path d="M35 45 Q5 66 25 119 Q42 147 77 128" fill="none" stroke="#b66b3c" stroke-width="18" stroke-linecap="round"/>
+          <path d="M45 82 Q65 31 132 57 Q190 53 286 40 L280 71 Q215 98 137 97 Q89 130 45 103Z" fill="#f5bf61" stroke="#98601f" stroke-width="2"/>
+          <path d="M50 90 Q130 76 278 56" fill="none" stroke="#256f8e" stroke-width="4"/>
+          <g font-size="12" fill="currentColor"><text x="40" y="22">Head</text><text x="137" y="29">Body</text><text x="260" y="26">Tail</text><text x="107" y="145">Pancreatic duct</text><text x="4" y="160">Duodenum</text></g>
+          <g stroke="currentColor" fill="none"><path d="M55 26L65 65M153 33L155 72M270 30L275 48M151 133L160 75"/></g></svg><figcaption>Exocrine secretions reach the duodenum by ducts.</figcaption></figure>
+        <figure><svg viewBox="0 0 320 170" role="img" aria-label="Islet schematic with alpha, beta and delta cells beside a blood capillary.">
+          <ellipse cx="120" cy="84" rx="98" ry="67" fill="#e0f2f1" stroke="#278878" stroke-width="2"/>
+          <g fill="#f59e0b"><circle cx="57" cy="62" r="16"/><circle cx="61" cy="111" r="16"/></g>
+          <g fill="#38a4df"><circle cx="112" cy="57" r="17"/><circle cx="118" cy="103" r="17"/><circle cx="167" cy="77" r="17"/></g>
+          <circle cx="177" cy="113" r="14" fill="#a78bfa"/><path d="M215 12 Q194 80 219 159" stroke="#b73854" stroke-width="12" fill="none"/>
+          <g font-size="12" font-weight="bold" fill="#172c3e"><text x="52" y="66">α</text><text x="56" y="115">α</text><text x="108" y="61">β</text><text x="114" y="107">β</text><text x="163" y="81">β</text><text x="172" y="117">δ</text></g>
+          <g font-size="11" fill="currentColor"><text x="235" y="47">α Glucagon</text><text x="235" y="72">β Insulin</text><text x="235" y="97">δ Somatostatin</text><text x="235" y="140">Capillary</text></g></svg><figcaption>Islet hormones enter nearby capillaries. Cell positions are schematic, not a fixed pattern.</figcaption></figure>
+        <figure class="zoo-pancreas-flow"><strong>Blood glucose rises</strong><span>↓</span><b>β cells → insulin</b><span>↓</span><span>Uptake + glycogenesis</span><span>↓</span><b>Blood glucose falls toward normal</b><figcaption>Negative feedback after a meal.</figcaption></figure>
+        <figure class="zoo-pancreas-flow"><strong>Blood glucose falls</strong><span>↓</span><b>α cells → glucagon</b><span>↓</span><span>Liver releases glucose</span><span>↓</span><b>Blood glucose rises toward normal</b><figcaption>Negative feedback during fasting.</figcaption></figure>
+      </div>
+      <h2>NEET traps</h2><ul class="zoo-pancreas-traps"><li>Alpha cells make glucagon; beta cells make insulin — do not reverse them.</li><li>Islets are endocrine and ductless; acini are exocrine.</li><li>Glycogenesis makes glycogen; glycogenolysis breaks it down.</li><li>Glucagon raises glucose mainly through hepatic action, not by directly breaking down muscle glycogen.</li></ul>
+      <h2>Active recall</h2>
+      <div class="zoo-pancreas-recall">
+        <details><summary>Why is the pancreas a mixed gland?</summary><p>It has both exocrine acini and endocrine islets.</p></details>
+        <details><summary>Which cells release insulin, glucagon and somatostatin?</summary><p>Beta, alpha and delta cells, respectively.</p></details>
+        <details><summary>What happens when glucose rises?</summary><p>Insulin secretion increases, promoting uptake and storage.</p></details>
+        <details><summary>What happens when glucose falls?</summary><p>Glucagon secretion increases, promoting hepatic glucose release.</p></details>
+      </div>
+      <p class="zoo-pancreas-source">Syllabus alignment: NCERT Class XI Biology, Chemical Coordination and Integration (pancreas and endocrine hormones); digestive secretion context from human physiology.</p>`;
+    main.insertBefore(sheet,main.querySelector('.foot') || null);
+  }
+  function run() {
+    const main = document.querySelector('main');if(!main)return;
+    if(!route){unavailable(main,'Choose a valid concept from the Zoology pathway.');return;}
+    if(name !== route.topic || id !== route.id) {
+      const canonical = new URL(location.href);
+      canonical.searchParams.set('concept',route.topic);canonical.searchParams.set('conceptId',route.id);
+      location.replace(canonical.href);return;
+    }
+    if(route.topic !== 'What is Living?')livingIds.forEach(x=>hide(document.getElementById(x)));
+    if(route.topic === 'Pancreas and Islets')pancreas(main);
+    // Only visible, substantive educational sections count, never a title, navigation or empty placeholder.
+    const content = [...main.children].filter(el => !el.matches(skip) && visible(el) &&
+      (el.querySelector('h2,h3,h4,article,figure,table,svg') || el.matches('article,section')) &&
+      bodyText(el).length >= 100);
+    if(!content.length){unavailable(main,'This concept has no published cheat-sheet lesson yet. Use its existing practice or Quick Learn links if available.');return;}
+    content.forEach(el=>el.dataset.zooRevisionContent=route.id);
+    setStatus('ready');
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run();
+})();

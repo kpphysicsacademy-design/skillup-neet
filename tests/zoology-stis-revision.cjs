@@ -41,7 +41,8 @@ const url=origin+'/zoology-topic-cheat-sheet.html?concept=STIs&conceptId=zoo-Hum
         await card.locator('summary').click();
         assert.notEqual(await card.getAttribute('open'),null);
         await page.waitForFunction(()=>document.querySelector('.sti-count').textContent==='1 / 24 revealed');
-        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow at '+width);
+        const layout=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.right>innerWidth+1||r.left< -1)}).slice(0,15).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,100),rect:e.getBoundingClientRect().toJSON()}))}));
+        assert.ok(layout.scroll<=width+1,'Horizontal overflow at '+width+': '+JSON.stringify(layout));
         console.log('STIs passed',width);
       }finally{await page.close();}
     }

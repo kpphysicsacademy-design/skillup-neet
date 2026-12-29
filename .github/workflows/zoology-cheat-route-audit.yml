@@ -1,0 +1,38 @@
+name: Zoology complete cheat-sheet route audit
+on:
+  pull_request:
+    paths:
+      - 'zoology-home.html'
+      - 'zoology-topic-cheat-sheet.html'
+      - 'zoology-mcq.html'
+      - 'zoology-quicklearn.html'
+      - 'assets/zoology-cheat-route.*'
+      - 'assets/skillup-cheat-mindmap.*'
+      - 'question-banks/**'
+      - '.github/scripts/rewrite-question-bank-paths.py'
+      - 'tests/zoology-cheat-route-audit.cjs'
+      - '.github/workflows/zoology-cheat-route-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: python3 .github/scripts/rewrite-question-bank-paths.py
+      - name: Audit every syllabus route and Pancreas study modes
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/zoology-audit-server.log 2>&1 &
+          node tests/zoology-cheat-route-audit.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zoology-cheat-route-audit
+          path: zoology-cheat-route-audit.json

@@ -1345,146 +1345,192 @@
     if(hero){
       hero.style.setProperty('display','block','important');
       const h=hero.querySelector('h1');if(h)h.textContent='Implantation';
-      const p=hero.querySelector('p');if(p)p.textContent='Follow the blastocyst as it hatches, attaches and embeds in the uterine lining — then revise the hormonal signals that sustain early pregnancy.';
-      const k=hero.querySelector('.hero-key');if(k)k.textContent='Hatching → apposition → adhesion → invasion';
+      const p=hero.querySelector('p');if(p)p.textContent='Trace the NCERT sequence from zygote to blastocyst, then learn how the blastocyst attaches to the uterine lining and how early pregnancy is supported.';
+      const k=hero.querySelector('.hero-key');if(k)k.textContent='Cleavage → morula → blastocyst → implantation';
     }
     const sheet=document.createElement('section');
-    sheet.className='card zoo-implantation-v2';sheet.dataset.conceptId=route.id;
+    sheet.className='card zoo-implantation-v3';sheet.dataset.conceptId=route.id;
     sheet.innerHTML=\`
       <style>
-      .zi2{color:#1f2b43;font-size:14px;line-height:1.6}.zi2 *{box-sizing:border-box}
-      .zi2 .eyebrow{font-size:9px;letter-spacing:1.2px;font-weight:950;color:#64748b}
-      .zi2 .panel{margin:11px 0;padding:14px;border:1px solid #e6eaf2;border-radius:17px;background:#fff}
-      .zi2 .intro{background:linear-gradient(135deg,#f0f9ff,#f5f3ff 58%,#fff1f2);border-color:#dbeafe}
-      .zi2 h2{margin:3px 0 7px;font-size:19px;line-height:1.25;color:#26345a}
-      .zi2 h3{margin:0 0 8px;font-size:14px;color:#33416b}
-      .zi2 p{margin:4px 0;color:#58657a;font-size:12px}
-      .zi2 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-      .zi2 .chip{padding:5px 9px;border-radius:20px;background:#fff;border:1px solid #dce4f2;color:#46547a;font-size:10px;font-weight:850}
-      .zi2 .timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
-      .zi2 .phase{min-width:0;padding:10px 7px;border:1px solid #dbe3f0;border-radius:12px;background:#fff;text-align:center}
-      .zi2 .phase b{display:block;color:#3c4d79;font-size:11px}.zi2 .phase small{display:block;color:#788398;font-size:9px}
-      .zi2 .phase.active{border-color:#7768e8;background:#eeecff;box-shadow:0 0 0 2px #7768e822}
-      .zi2 .phase-detail{margin-top:9px;padding:12px;border-radius:12px;background:#f4f3ff;border-left:4px solid #7768e8}
-      .zi2 .phase-detail b{color:#4b3ca8;font-size:13px}.zi2 .phase-detail p{color:#46516b}
-      .zi2 .mapgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-      .zi2 .mapnode{padding:10px;border:1px solid #e0e6f1;border-radius:12px;background:#fbfcff;text-align:left;cursor:pointer;min-width:0}
-      .zi2 .mapnode strong{display:block;color:#34446e;font-size:11px}.zi2 .mapnode span{display:block;color:#7a8498;font-size:9px}
-      .zi2 .mapnode[aria-pressed=true]{border-color:#7667e8;background:#f1efff;box-shadow:inset 0 0 0 1px #7667e8}
-      .zi2 .minddetail{margin-top:9px;padding:12px;border-radius:12px;background:#f8f7ff;border:1px solid #e5e0ff}
-      .zi2 .minddetail b{color:#4b3ca8}.zi2 .minddetail p{color:#4b5870}
-      .zi2 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-      .zi2 .mini{padding:11px;border:1px solid #e7eaf1;border-radius:13px;background:#fff}
-      .zi2 .mini .ico{font-size:19px}.zi2 .mini b{display:block;margin:4px 0;color:#34446e;font-size:12px}
-      .zi2 .mini p{font-size:11px}
-      .zi2 .sequence{display:grid;gap:7px}
-      .zi2 .seqrow{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;padding:9px;border-radius:11px;background:#f8fafc}
-      .zi2 .seqrow i{display:grid;place-items:center;width:25px;height:25px;border-radius:9px;background:#e9e7ff;color:#5547bb;font-style:normal;font-weight:950;font-size:10px}
-      .zi2 .seqrow b{display:block;color:#34446e;font-size:12px}.zi2 .seqrow span{display:block;color:#68758a;font-size:11px}
-      .zi2 .compare{width:100%;border-collapse:collapse;font-size:11px}.zi2 .compare th,.zi2 .compare td{padding:8px 7px;text-align:left;vertical-align:top;border-bottom:1px solid #e8ebf2}.zi2 .compare th{background:#f4f3ff;color:#5144a4}
-      .zi2 details{padding:10px 0;border-top:1px solid #e8ebf2}.zi2 summary{cursor:pointer;color:#3d4b70;font-size:12px;font-weight:850}.zi2 details p{padding:5px 0 0 2px;color:#087b60}
-      .zi2 .examtip{padding:12px;border:1px solid #ccebdd;border-radius:13px;background:#effbf5;color:#176747;font-size:11px}
-      @media(min-width:560px){.zi2 .timeline{grid-template-columns:repeat(6,minmax(0,1fr))}.zi2 .cards{grid-template-columns:repeat(4,minmax(0,1fr))}.zi2 .mapgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-      @media(max-width:360px){.zi2 .mapgrid,.zi2 .cards{grid-template-columns:1fr}.zi2 .timeline{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      .zi3{color:#202b43;font-size:14px;line-height:1.6}.zi3 *{box-sizing:border-box}
+      .zi3 .eyebrow{font-size:9px;letter-spacing:1.1px;font-weight:950;color:#64748b}
+      .zi3 .panel{margin:11px 0;padding:14px;border:1px solid #e5eaf2;border-radius:17px;background:#fff}
+      .zi3 .intro{background:linear-gradient(135deg,#eff8ff,#f5f2ff 58%,#fff4f1);border-color:#dce7fb}
+      .zi3 h2{margin:3px 0 7px;font-size:19px;line-height:1.25;color:#29365a}
+      .zi3 h3{margin:0 0 6px;font-size:13px;color:#34446d}
+      .zi3 p{margin:4px 0;color:#58657a;font-size:12px}
+      .zi3 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+      .zi3 .chip{padding:5px 9px;border-radius:20px;background:#fff;border:1px solid #dce4f2;color:#46547a;font-size:10px;font-weight:850}
+      .zi3 .flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:11px}
+      .zi3 .flowitem{padding:10px;border:1px solid #dfe6f2;border-radius:12px;background:#fff;min-width:0}
+      .zi3 .flowitem b{display:block;color:#3b4b76;font-size:11px}.zi3 .flowitem small{display:block;color:#738097;font-size:10px}
+      .zi3 .flowitem em{display:block;color:#6558bb;font-size:9px;font-style:normal;font-weight:900;margin-top:3px}
+      .zi3 .arrow{text-align:center;color:#8a83c9;font-size:13px;font-weight:900}
+      .zi3 .timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
+      .zi3 .phase{min-width:0;padding:10px 6px;border:1px solid #dbe3f0;border-radius:12px;background:#fff;text-align:center;cursor:pointer}
+      .zi3 .phase b{display:block;color:#3c4d79;font-size:10px}.zi3 .phase small{display:block;color:#788398;font-size:9px}
+      .zi3 .phase.active,.zi3 .phase[aria-pressed=true]{border-color:#7768e8;background:#eeecff;box-shadow:0 0 0 2px #7768e822}
+      .zi3 .phase-detail{margin-top:9px;padding:12px;border-radius:12px;background:#f4f3ff;border-left:4px solid #7768e8}
+      .zi3 .phase-detail b{color:#4b3ca8;font-size:13px}.zi3 .phase-detail p{color:#46516b}
+      .zi3 .mapgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+      .zi3 .mapnode{padding:10px;border:1px solid #e0e6f1;border-radius:12px;background:#fbfcff;text-align:left;cursor:pointer;min-width:0}
+      .zi3 .mapnode strong{display:block;color:#34446e;font-size:11px}.zi3 .mapnode span{display:block;color:#7a8498;font-size:9px}
+      .zi3 .mapnode[aria-pressed=true]{border-color:#7667e8;background:#f1efff;box-shadow:inset 0 0 0 1px #7667e8}
+      .zi3 .minddetail{margin-top:9px;padding:12px;border-radius:12px;background:#f8f7ff;border:1px solid #e5e0ff}
+      .zi3 .minddetail b{color:#4b3ca8}.zi3 .minddetail p{color:#4b5870}
+      .zi3 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .zi3 .mini{padding:11px;border:1px solid #e7eaf1;border-radius:13px;background:#fff}
+      .zi3 .mini .ico{font-size:19px}.zi3 .mini b{display:block;margin:4px 0;color:#34446e;font-size:12px}.zi3 .mini p{font-size:11px}
+      .zi3 .sequence{display:grid;gap:7px}
+      .zi3 .seqrow{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;padding:9px;border-radius:11px;background:#f8fafc}
+      .zi3 .seqrow i{display:grid;place-items:center;width:25px;height:25px;border-radius:9px;background:#e9e7ff;color:#5547bb;font-style:normal;font-weight:950;font-size:10px}
+      .zi3 .seqrow b{display:block;color:#34446e;font-size:12px}.zi3 .seqrow span{display:block;color:#68758a;font-size:11px}
+      .zi3 .compare{width:100%;border-collapse:collapse;font-size:11px}.zi3 .compare th,.zi3 .compare td{padding:8px 7px;text-align:left;vertical-align:top;border-bottom:1px solid #e8ebf2}.zi3 .compare th{background:#f4f3ff;color:#5144a4}
+      .zi3 .tip{padding:12px;border:1px solid #ccebdd;border-radius:13px;background:#effbf5;color:#176747;font-size:11px}
+      .zi3 details{padding:10px 0;border-top:1px solid #e8ebf2}.zi3 summary{cursor:pointer;color:#3d4b70;font-size:12px;font-weight:850}.zi3 details p{padding:5px 0 0 2px;color:#087b60}
+      .zi3 .quiz button{display:block;width:100%;text-align:left;padding:9px;margin:6px 0;border:1px solid #dfe5ef;border-radius:10px;background:#fff;color:#34446e;font-size:11px;cursor:pointer}
+      .zi3 .quiz button.correct{border-color:#54b58b;background:#effbf5}.zi3 .quiz button.wrong{border-color:#e3a2a2;background:#fff4f4}
+      .zi3 .feedback{font-size:11px;font-weight:800;margin-top:6px;min-height:18px}
+      @media(min-width:560px){.zi3 .flow{grid-template-columns:repeat(4,minmax(0,1fr))}.zi3 .timeline{grid-template-columns:repeat(6,minmax(0,1fr))}.zi3 .cards{grid-template-columns:repeat(4,minmax(0,1fr))}.zi3 .mapgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+      @media(max-width:360px){.zi3 .mapgrid,.zi3 .cards{grid-template-columns:1fr}.zi3 .timeline{grid-template-columns:repeat(2,minmax(0,1fr))}}
       </style>
-      <div class="zi2">
+      <div class="zi3">
         <section class="panel intro">
-          <div class="eyebrow">HUMAN REPRODUCTION · CONCEPT 06</div>
-          <h2>Where a new pregnancy gets established</h2>
-          <p>Implantation is the attachment and embedding of the blastocyst in the uterine endometrium. It requires a hatched blastocyst and a receptive uterine lining.</p>
-          <div class="chips"><span class="chip">📍 Uterine endometrium</span><span class="chip">🗓️ Begins ~6–7 days after fertilisation</span><span class="chip">🧬 Blastocyst stage</span></div>
-          <div class="timeline" id="zi2-timeline">
-            <button class="phase active" data-phase="0"><b>01 · Arrival</b><small>Uterus</small></button>
-            <button class="phase" data-phase="1"><b>02 · Hatching</b><small>Zona shed</small></button>
-            <button class="phase" data-phase="2"><b>03 · Apposition</b><small>Alignment</small></button>
-            <button class="phase" data-phase="3"><b>04 · Adhesion</b><small>Attachment</small></button>
-            <button class="phase" data-phase="4"><b>05 · Invasion</b><small>Embedding</small></button>
-            <button class="phase" data-phase="5"><b>06 · Support</b><small>hCG</small></button>
-          </div>
-          <div class="phase-detail" id="zi2-phase-detail"><b>Arrival — blastocyst enters the uterus</b><p>After cleavage in the oviduct and formation of the blastocyst, the early embryo reaches the uterine cavity.</p></div>
+          <div class="eyebrow">HUMAN REPRODUCTION · NCERT CORE</div>
+          <h2>From fertilisation to a uterine implant</h2>
+          <p>Implantation is the attachment and embedding of the blastocyst into the uterine endometrium. It occurs after cleavage and blastocyst formation.</p>
+          <div class="chips"><span class="chip">📍 Uterine endometrium</span><span class="chip">🧬 Blastocyst stage</span><span class="chip">⏳ About 6–7 days after fertilisation</span></div>
         </section>
         <section class="panel">
-          <div class="eyebrow">EXPLORE THE CONCEPT</div><h2>🧠 Interactive mind map</h2>
-          <p>Choose a node to open its function and exam clue.</p>
-          <div class="mapgrid" id="zi2-map">
-            <button class="mapnode" data-node="blastocyst" aria-pressed="true"><strong>🫧 Blastocyst</strong><span>Stage that implants</span></button>
-            <button class="mapnode" data-node="zona" aria-pressed="false"><strong>🥚 Zona pellucida</strong><span>Must be shed</span></button>
-            <button class="mapnode" data-node="endo" aria-pressed="false"><strong>🌸 Endometrium</strong><span>Receptive lining</span></button>
-            <button class="mapnode" data-node="troph" aria-pressed="false"><strong>🌱 Trophoblast</strong><span>Outer cell layer</span></button>
+          <div class="eyebrow">NCERT DEVELOPMENTAL SEQUENCE</div><h2>Zygote → morula → blastocyst</h2>
+          <p>Cleavage is a series of mitotic divisions without an overall increase in the size of the developing embryo.</p>
+          <div class="flow">
+            <div class="flowitem"><b>1 · Zygote</b><small>Diploid cell formed after fertilisation.</small><em>Single cell</em></div>
+            <div class="flowitem"><b>2 · Cleavage</b><small>Repeated mitotic divisions form blastomeres.</small><em>2 → 4 → 8 cells</em></div>
+            <div class="flowitem"><b>3 · Morula</b><small>A solid ball of cells formed after further cleavage.</small><em>8–16 blastomeres</em></div>
+            <div class="flowitem"><b>4 · Blastocyst</b><small>Fluid-filled cavity forms; cells become organised into two groups.</small><em>Ready to implant</em></div>
+          </div>
+          <div class="tip" style="margin-top:10px"><b>Remember:</b> The morula is a solid cell mass; the blastocyst has a fluid-filled blastocoel and differentiated cell groups.</div>
+        </section>
+        <section class="panel">
+          <div class="eyebrow">BLASTOCYST STRUCTURE</div><h2>Two important cell populations</h2>
+          <div class="cards">
+            <article class="mini"><div class="ico">🌱</div><b>Trophoblast</b><p>Outer layer of the blastocyst. It participates in attachment and contributes to the fetal part of the placenta.</p></article>
+            <article class="mini"><div class="ico">🧬</div><b>Inner cell mass</b><p>Cluster of cells inside the blastocyst that develops into the embryo proper.</p></article>
+            <article class="mini"><div class="ico">💧</div><b>Blastocoel</b><p>Fluid-filled cavity within the blastocyst.</p></article>
+            <article class="mini"><div class="ico">🥚</div><b>Zona pellucida</b><p>Protective coat around the early embryo; it is shed during hatching before implantation.</p></article>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="eyebrow">IMPLANTATION · INTERACTIVE TIMELINE</div><h2>How the blastocyst embeds</h2>
+          <p>Tap each stage to reveal what happens. Arrival and hatching precede the three attachment phases.</p>
+          <div class="timeline" id="zi3-timeline">
+            <button class="phase active" aria-pressed="true" data-phase="0"><b>01 · Arrival</b><small>Uterus</small></button>
+            <button class="phase" aria-pressed="false" data-phase="1"><b>02 · Hatching</b><small>Zona shed</small></button>
+            <button class="phase" aria-pressed="false" data-phase="2"><b>03 · Apposition</b><small>Align</small></button>
+            <button class="phase" aria-pressed="false" data-phase="3"><b>04 · Adhesion</b><small>Attach</small></button>
+            <button class="phase" aria-pressed="false" data-phase="4"><b>05 · Invasion</b><small>Embed</small></button>
+            <button class="phase" aria-pressed="false" data-phase="5"><b>06 · Support</b><small>hCG</small></button>
+          </div>
+          <div class="phase-detail" id="zi3-phase-detail"><b>Arrival — blastocyst reaches the uterus</b><p>After cleavage in the oviduct, the developing embryo reaches the uterine cavity as a blastocyst.</p></div>
+        </section>
+        <section class="panel">
+          <div class="eyebrow">EXPLORE THE CONCEPT</div><h2>🧠 Implantation mind map</h2>
+          <p>Select a node to revise its role.</p>
+          <div class="mapgrid" id="zi3-map">
+            <button class="mapnode" data-node="blastocyst" aria-pressed="true"><strong>🫧 Blastocyst</strong><span>Implanting stage</span></button>
+            <button class="mapnode" data-node="zona" aria-pressed="false"><strong>🥚 Zona pellucida</strong><span>Shed at hatching</span></button>
+            <button class="mapnode" data-node="endo" aria-pressed="false"><strong>🌸 Endometrium</strong><span>Implantation site</span></button>
+            <button class="mapnode" data-node="troph" aria-pressed="false"><strong>🌱 Trophoblast</strong><span>Outer layer</span></button>
             <button class="mapnode" data-node="cyto" aria-pressed="false"><strong>🧩 Cytotrophoblast</strong><span>Cellular layer</span></button>
             <button class="mapnode" data-node="sync" aria-pressed="false"><strong>🔬 Syncytiotrophoblast</strong><span>Invasive layer</span></button>
-            <button class="mapnode" data-node="hcg" aria-pressed="false"><strong>🧪 hCG</strong><span>Hormonal signal</span></button>
+            <button class="mapnode" data-node="hcg" aria-pressed="false"><strong>🧪 hCG</strong><span>Supports corpus luteum</span></button>
             <button class="mapnode" data-node="cl" aria-pressed="false"><strong>🟡 Corpus luteum</strong><span>Progesterone</span></button>
           </div>
-          <div class="minddetail" id="zi2-minddetail"><b>Blastocyst</b><p>The blastocyst is the stage that normally implants. The outer trophoblast participates in attachment and invasion; the inner cell mass develops into the embryo proper.</p></div>
+          <div class="minddetail" id="zi3-minddetail"><b>Blastocyst</b><p>The blastocyst is the stage that implants. Its outer trophoblast participates in attachment and invasion; its inner cell mass develops into the embryo proper.</p></div>
         </section>
         <section class="panel">
-          <div class="eyebrow">THE PROCESS IN SIX STEPS</div><h2>From free blastocyst to embedded embryo</h2>
-          <div class="sequence">
-            <div class="seqrow"><i>1</i><div><b>Arrival in the uterine cavity</b><span>The blastocyst reaches the uterus after early cleavage in the oviduct.</span></div></div>
-            <div class="seqrow"><i>2</i><div><b>Hatching</b><span>The blastocyst sheds its zona pellucida, enabling direct interaction between trophoblast and endometrial surface.</span></div></div>
-            <div class="seqrow"><i>3</i><div><b>Apposition</b><span>Initial, relatively loose positioning of the blastocyst against the receptive endometrial epithelium.</span></div></div>
-            <div class="seqrow"><i>4</i><div><b>Adhesion</b><span>More stable attachment of the blastocyst to the endometrial surface.</span></div></div>
-            <div class="seqrow"><i>5</i><div><b>Invasion and embedding</b><span>The syncytiotrophoblast penetrates the endometrium and the blastocyst becomes embedded.</span></div></div>
-            <div class="seqrow"><i>6</i><div><b>Hormonal maintenance</b><span>Trophoblastic hCG supports the corpus luteum, which continues progesterone secretion in early pregnancy.</span></div></div>
-          </div>
-        </section>
-        <section class="panel">
-          <div class="eyebrow">HIGH-YIELD STRUCTURES</div><h2>Know the key players</h2>
-          <div class="cards">
-            <article class="mini"><div class="ico">🧩</div><b>Cytotrophoblast</b><p>Inner cellular trophoblast layer; distinct mononuclear cells.</p></article>
-            <article class="mini"><div class="ico">🔬</div><b>Syncytiotrophoblast</b><p>Outer multinucleated invasive layer; secretes hCG.</p></article>
-            <article class="mini"><div class="ico">🧪</div><b>hCG</b><p>Maintains the corpus luteum during early pregnancy.</p></article>
-            <article class="mini"><div class="ico">🟡</div><b>Corpus luteum</b><p>Continues progesterone secretion to support endometrium.</p></article>
-          </div>
-        </section>
-        <section class="panel">
-          <div class="eyebrow">DON'T MIX THESE UP</div><h2>Apposition vs adhesion vs invasion</h2>
-          <div style="overflow-x:auto"><table class="compare"><thead><tr><th>Term</th><th>What happens?</th><th>Recall word</th></tr></thead><tbody>
-            <tr><td><b>Apposition</b></td><td>Initial positioning against endometrium</td><td>Align</td></tr>
-            <tr><td><b>Adhesion</b></td><td>Stable attachment to its surface</td><td>Attach</td></tr>
-            <tr><td><b>Invasion</b></td><td>Trophoblast penetrates endometrial tissue</td><td>Embed</td></tr>
+          <div class="eyebrow">THE THREE ATTACHMENT PHASES</div><h2>Apposition vs adhesion vs invasion</h2>
+          <div style="overflow-x:auto"><table class="compare"><thead><tr><th>Phase</th><th>What happens?</th><th>Recall</th></tr></thead><tbody>
+            <tr><td><b>Apposition</b></td><td>Initial, relatively loose positioning against the receptive endometrial epithelium.</td><td>Align</td></tr>
+            <tr><td><b>Adhesion</b></td><td>More stable attachment of the blastocyst to the endometrial surface.</td><td>Attach</td></tr>
+            <tr><td><b>Invasion</b></td><td>Trophoblastic tissue penetrates the endometrium and embeds the blastocyst.</td><td>Embed</td></tr>
           </tbody></table></div>
         </section>
         <section class="panel">
-          <div class="eyebrow">NEET QUICK RECALL</div><h2>🎯 Five facts to lock in</h2>
-          <div class="examtip"><b>One-line chain:</b> Blastocyst hatches → apposes → adheres → syncytiotrophoblast invades → hCG supports corpus luteum.</div>
-          <details><summary>Which stage normally implants?</summary><p>The blastocyst — not the zygote.</p></details>
-          <details><summary>What is shed before attachment?</summary><p>The zona pellucida; this is called hatching.</p></details>
-          <details><summary>Which layer invades the endometrium?</summary><p>The syncytiotrophoblast, the outer multinucleated trophoblast layer.</p></details>
-          <details><summary>Which hormone maintains the corpus luteum?</summary><p>hCG, secreted by trophoblastic tissue.</p></details>
-          <details><summary>Why is progesterone important?</summary><p>It helps maintain the endometrium during early pregnancy.</p></details>
+          <div class="eyebrow">TROPHOBLAST & EARLY PREGNANCY</div><h2>How pregnancy is supported</h2>
+          <div class="sequence">
+            <div class="seqrow"><i>1</i><div><b>Cytotrophoblast</b><span>Inner cellular layer of the trophoblast, made up of distinct mononuclear cells.</span></div></div>
+            <div class="seqrow"><i>2</i><div><b>Syncytiotrophoblast</b><span>Outer multinucleated invasive layer; it penetrates the endometrium and produces hCG.</span></div></div>
+            <div class="seqrow"><i>3</i><div><b>hCG</b><span>Human chorionic gonadotropin supports the corpus luteum during early pregnancy.</span></div></div>
+            <div class="seqrow"><i>4</i><div><b>Corpus luteum</b><span>Continues progesterone secretion, helping maintain the endometrium in early pregnancy.</span></div></div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="eyebrow">WHAT FOLLOWS IMPLANTATION?</div><h2>Chorionic villi and placenta formation</h2>
+          <p>After implantation, the trophoblast develops projections called chorionic villi. These villi, together with uterine tissue, contribute to formation of the placenta.</p>
+          <div class="tip" style="margin-top:9px"><b>NCERT connection:</b> The placenta acts as the interface for exchange of nutrients, oxygen and waste products between the mother and developing foetus. It also functions as an endocrine tissue.</div>
+        </section>
+        <section class="panel">
+          <div class="eyebrow">NEET QUICK RECALL</div><h2>🎯 Check your understanding</h2>
+          <div class="quiz" id="zi3-quiz">
+            <div class="q" data-answer="b"><b>1. Which stage normally implants in the uterus?</b><button data-choice="a">A. Zygote</button><button data-choice="b">B. Blastocyst</button><button data-choice="c">C. Unfertilised ovum</button><div class="feedback" aria-live="polite"></div></div>
+            <div class="q" data-answer="c"><b>2. A morula typically contains:</b><button data-choice="a">A. 2–4 blastomeres</button><button data-choice="b">B. 32–64 blastomeres</button><button data-choice="c">C. 8–16 blastomeres</button><div class="feedback" aria-live="polite"></div></div>
+            <div class="q" data-answer="a"><b>3. Which blastocyst cell group forms the embryo proper?</b><button data-choice="a">A. Inner cell mass</button><button data-choice="b">B. Trophoblast</button><button data-choice="c">C. Zona pellucida</button><div class="feedback" aria-live="polite"></div></div>
+            <div class="q" data-answer="b"><b>4. Which trophoblast layer is chiefly invasive?</b><button data-choice="a">A. Cytotrophoblast</button><button data-choice="b">B. Syncytiotrophoblast</button><button data-choice="c">C. Inner cell mass</button><div class="feedback" aria-live="polite"></div></div>
+            <div class="q" data-answer="c"><b>5. hCG helps maintain which structure in early pregnancy?</b><button data-choice="a">A. Zona pellucida</button><button data-choice="b">B. Graafian follicle</button><button data-choice="c">C. Corpus luteum</button><div class="feedback" aria-live="polite"></div></div>
+          </div>
+          <div class="tip" id="zi3-score" style="margin-top:9px">Answer all five questions to check your score.</div>
         </section>
         <p style="text-align:center;color:#8792a4;font-size:10px">SkillUp · Understand • Remember • Revise</p>
       </div>\`;
     const phaseData=[
-      ['Arrival — blastocyst enters the uterus','After cleavage in the oviduct and formation of the blastocyst, the early embryo reaches the uterine cavity.'],
-      ['Hatching — zona pellucida is shed','The blastocyst escapes the zona pellucida. This exposes the trophoblast so it can contact the endometrial surface.'],
+      ['Arrival — blastocyst reaches the uterus','After cleavage in the oviduct, the developing embryo reaches the uterine cavity as a blastocyst.'],
+      ['Hatching — zona pellucida is shed','The blastocyst escapes its zona pellucida. This allows the trophoblast to interact directly with the endometrial surface.'],
       ['Apposition — initial positioning','The blastocyst makes an initial, relatively loose alignment with the receptive endometrial epithelium.'],
-      ['Adhesion — firm attachment','Attachment becomes more stable, securing the blastocyst to the uterine lining.'],
-      ['Invasion — embedding begins','The syncytiotrophoblast penetrates endometrial tissue and helps embed the blastocyst in the uterine lining.'],
-      ['Support — hCG preserves the corpus luteum','Trophoblastic hCG supports the corpus luteum, which continues progesterone secretion to maintain the endometrium.']
+      ['Adhesion — stable attachment','Attachment becomes stronger, securing the blastocyst to the uterine lining.'],
+      ['Invasion — embedding','The syncytiotrophoblast penetrates endometrial tissue and helps embed the blastocyst in the uterine lining.'],
+      ['Support — hCG and corpus luteum','Trophoblastic hCG supports the corpus luteum, which continues progesterone secretion to help maintain the endometrium.']
     ];
     sheet.querySelectorAll('.phase').forEach(btn=>btn.addEventListener('click',()=>{
       const n=Number(btn.dataset.phase),d=phaseData[n];
-      sheet.querySelectorAll('.phase').forEach(x=>x.classList.toggle('active',x===btn));
-      sheet.querySelector('#zi2-phase-detail').innerHTML='<b>'+d[0]+'</b><p>'+d[1]+'</p>';
+      sheet.querySelectorAll('.phase').forEach(x=>{const active=x===btn;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active));});
+      const detail=sheet.querySelector('#zi3-phase-detail');
+      const b=document.createElement('b');b.textContent=d[0];
+      const p=document.createElement('p');p.textContent=d[1];
+      detail.replaceChildren(b,p);
     }));
     const nodeData={
-      blastocyst:['Blastocyst','The blastocyst is the developmental stage that normally implants. Its outer trophoblast participates in attachment and invasion; its inner cell mass develops into the embryo proper.'],
-      zona:['Zona pellucida','The protective glycoprotein coat around the early embryo is shed during hatching. Hatching is necessary for the trophoblast to interact with the endometrial surface.'],
+      blastocyst:['Blastocyst','The blastocyst is the stage that implants. It contains a fluid-filled blastocoel, an outer trophoblast and an inner cell mass.'],
+      zona:['Zona pellucida','The protective glycoprotein coat around the early embryo is shed during hatching, allowing trophoblast contact with the endometrium.'],
       endo:['Endometrium','The uterine endometrium is the normal implantation site. Ovarian hormones prepare it to become receptive and help maintain it in early pregnancy.'],
-      troph:['Trophoblast','The outer cell layer of the blastocyst. It differentiates into cytotrophoblast and syncytiotrophoblast and contributes to the fetal part of the placenta.'],
+      troph:['Trophoblast','The outer cell layer of the blastocyst. It participates in implantation and contributes to the fetal part of the placenta.'],
       cyto:['Cytotrophoblast','The inner cellular trophoblast layer, composed of distinct mononuclear cells.'],
       sync:['Syncytiotrophoblast','The outer multinucleated invasive layer. It penetrates the endometrium and secretes hCG.'],
       hcg:['Human chorionic gonadotropin (hCG)','A hormone produced by trophoblastic tissue. It supports the corpus luteum in early pregnancy and is detected by pregnancy tests.'],
-      cl:['Corpus luteum','Maintained by hCG in early pregnancy. It continues progesterone secretion, helping maintain the uterine endometrium.']
+      cl:['Corpus luteum','Supported by hCG in early pregnancy. It continues progesterone secretion, helping maintain the uterine endometrium.']
     };
     sheet.querySelectorAll('.mapnode').forEach(btn=>btn.addEventListener('click',()=>{
       const d=nodeData[btn.dataset.node];
       sheet.querySelectorAll('.mapnode').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)));
-      sheet.querySelector('#zi2-minddetail').innerHTML='<b>'+d[0]+'</b><p>'+d[1]+'</p>';
+      const detail=sheet.querySelector('#zi3-minddetail');
+      const b=document.createElement('b');b.textContent=d[0];
+      const p=document.createElement('p');p.textContent=d[1];
+      detail.replaceChildren(b,p);
     }));
+    const questions=[...sheet.querySelectorAll('.quiz .q')];
+    questions.forEach(q=>q.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
+      const correct=btn.dataset.choice===q.dataset.answer;
+      q.querySelectorAll('button').forEach(x=>{x.classList.remove('correct','wrong');x.disabled=true;if(x.dataset.choice===q.dataset.answer)x.classList.add('correct');});
+      if(!correct)btn.classList.add('wrong');
+      q.dataset.done='true';q.dataset.correct=String(correct);
+      q.querySelector('.feedback').textContent=correct?'Correct — well done.':'Not quite. The correct answer is highlighted.';
+      const done=questions.filter(x=>x.dataset.done==='true').length;
+      if(done===questions.length){
+        const score=questions.filter(x=>x.dataset.correct==='true').length;
+        sheet.querySelector('#zi3-score').textContent='Your score: '+score+'/5. '+(score===5?'Excellent revision!':score>=3?'Good work — revise the highlighted concepts.':'Review the NCERT sequence and try again in your revision.');
+      }else sheet.querySelector('#zi3-score').textContent='Answered '+done+' of 5 questions.';
+    })));
     main.insertBefore(sheet,main.querySelector('.foot')||null);
   }
 

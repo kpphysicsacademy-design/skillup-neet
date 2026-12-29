@@ -92,11 +92,15 @@ async function revision(before,after,r,width){
 async function quickLearn(page,r,width){
  await ready(page,href('zoology-quicklearn.html',r));
  await page.locator('#cardLabel').waitFor({state:'visible',timeout:10000});
- assert.match(await page.locator('#cardLabel').innerText(),/RECALL CARD 1 OF 24/,'24 recall cards');
+ const ecology=r.unit==='Ecology and Environment'&&r.topic==='Biodiversity';
+ const firstLabel=ecology?'QUESTION 1 OF 30':'RECALL CARD 1 OF 24';
+ const secondLabel=ecology?'QUESTION 2 OF 30':'RECALL CARD 2 OF 24';
+ await page.waitForFunction(expected=>document.getElementById('cardLabel')?.textContent===expected||document.getElementById('cardLabel')?.textContent==='CONTENT UNAVAILABLE',firstLabel,{timeout:10000});
+ assert.equal(await page.locator('#cardLabel').innerText(),firstLabel,'correct topic review mode');
  await page.locator('#reveal').click();
  assert.ok(await page.locator('#explanation').isVisible(),'show explanation');
  await page.locator('#next').click();
- assert.match(await page.locator('#cardLabel').innerText(),/RECALL CARD 2 OF 24/,'advance recall');
+ assert.equal(await page.locator('#cardLabel').innerText(),secondLabel,'advance review');
  for(const [selector,path] of [['#quizNavLink','/zoology-mcq.html'],['#cheatSheetNavLink','/zoology-topic-cheat-sheet.html']]){
   const link=page.locator(selector);
   assert.ok(await link.isVisible(),selector+' visible');
@@ -139,7 +143,7 @@ async function redirects(page,width){
 (async()=>{
  const browser=await chromium.launch();
  try{
-  for(const width of widths){
+  const checkWidth=async width=>{
    const before=await browser.newPage({viewport:{width,height:900}});
    const after=await browser.newPage({viewport:{width,height:900}});
    await configure(before,true);await configure(after,false);
@@ -152,7 +156,8 @@ async function redirects(page,width){
     }
     await attempt('legacy redirects '+width,()=>redirects(after,width));
    }finally{await before.close();await after.close()}
-  }
+  };
+  for(let i=0;i<widths.length;i+=2)await Promise.all(widths.slice(i,i+2).map(checkWidth));
  }finally{await browser.close()}
  if(failures.length)throw new Error(failures.join('\n'));
 })().catch(e=>{console.error(e);process.exitCode=1});

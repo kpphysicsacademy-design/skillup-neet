@@ -23,7 +23,7 @@
   // These legacy sections leaked through their default display rules. Explicit ownership is mandatory.
   const fallbackOwners = {"skeletal-muscle-topic":"Skeletal Muscle","joints-topic":"Joints","skeletal-system-topic":"Skeletal System","types-movement-topic":"Types of Movement","excretory-disorders-topic":"Disorders of Excretory System","mict-topic":"Micturition","renal-topic":"Renal Regulation","enzymeClassificationSheet":"Enzyme Classification","mechanismEnzymeActionSheet":"Mechanism of Enzyme Action","factorsEnzymeActivitySheet":"Factors Affecting Enzyme Activity","cofactorsCoenzymesSheet":"Cofactors and Coenzymes","breathingRespirationInteractiveSheet":"Breathing and Respiration","humanRespiratorySystemSheet":"Human Respiratory System","mechanismOfBreathingSheet":"Mechanism of Breathing","exchangeOfGasesSheet":"Exchange of Gases","respiratoryVolumesCapacitiesSheet":"Respiratory Volumes and Capacities","dialysis-topic":"Dialysis","cni-topic":"Conduction of Nerve Impulse","synapse-topic":"Synapse","cns-topic":"Central Nervous System","livingSheet":"What is Living?","livingDistinctions":"What is Living?","livingRecall":"What is Living?","livingPlan":"What is Living?"};
   // Only reviewed lesson routes are published. Add new routes here when real content is implemented.
-  const published = [["Ecology and Environment","Biodiversity"],["Diversity in Living World","What is Living?"],["Diversity in Living World","Biodiversity"],["Diversity in Living World","Taxonomy and Systematics"],["Diversity in Living World","Taxonomic Categories"],["Diversity in Living World","Binomial Nomenclature"],["Diversity in Living World","Taxonomical Aids"],["Diversity in Living World","Animal Kingdom: Basis of Classification"],["Diversity in Living World","Symmetry"],["Diversity in Living World","Diploblastic and Triploblastic Organisation"],["Diversity in Living World","Coelom and Body Cavity"],["Diversity in Living World","Segmentation"],["Diversity in Living World","Notochord"],["Diversity in Living World","Porifera"],["Diversity in Living World","Cnidaria"],["Diversity in Living World","Ctenophora"],["Diversity in Living World","Platyhelminthes"],["Diversity in Living World","Aschelminthes"],["Diversity in Living World","Annelida"],["Diversity in Living World","Arthropoda"],["Diversity in Living World","Mollusca"],["Diversity in Living World","Echinodermata"],["Diversity in Living World","Hemichordata"],["Diversity in Living World","Chordata"],["Diversity in Living World","Cyclostomata"],["Diversity in Living World","Chondrichthyes"],["Diversity in Living World","Osteichthyes"],["Diversity in Living World","Amphibia"],["Diversity in Living World","Reptilia"],["Diversity in Living World","Aves"],["Diversity in Living World","Mammalia"],["Structural Organisation in Animals","Animal Tissues"],["Structural Organisation in Animals","Epithelial Tissue"],["Structural Organisation in Animals","Connective Tissue"],["Structural Organisation in Animals","Muscular Tissue"],["Structural Organisation in Animals","Neural Tissue"],["Structural Organisation in Animals","Cockroach: Morphology and Anatomy"],["Structural Organisation in Animals","Cockroach: Digestive System"],["Structural Organisation in Animals","Cockroach: Circulatory System"],["Structural Organisation in Animals","Cockroach: Respiratory System"],["Structural Organisation in Animals","Cockroach: Excretory System"],["Structural Organisation in Animals","Cockroach: Nervous System"],["Structural Organisation in Animals","Cockroach: Reproductive System"],["Structural Organisation in Animals","Frog: Morphology and Anatomy"],["Structural Organisation in Animals","Frog: Digestive System"],["Structural Organisation in Animals","Frog: Circulatory System"],["Structural Organisation in Animals","Frog: Respiratory System"],["Structural Organisation in Animals","Frog: Nervous System"],["Structural Organisation in Animals","Frog: Reproductive System"],["Structural Organisation in Animals","Cartilage and Bone"],["Structural Organisation in Animals","Smooth, Skeletal and Cardiac Muscle"],["Cell: Structure and Function","Cell Theory"],["Cell: Structure and Function","Prokaryotic Cell"],["Cell: Structure and Function","Eukaryotic Cell"],["Cell: Structure and Function","Animal Cell"],["Cell: Structure and Function","Plasma Membrane"],["Cell: Structure and Function","Fluid Mosaic Model"],["Cell: Structure and Function","Membrane Transport"],["Cell: Structure and Function","Cell Wall"],["Cell: Structure and Function","Endoplasmic Reticulum"],["Cell: Structure and Function","Golgi Apparatus"],["Cell: Structure and Function","Lysosomes"],["Cell: Structure and Function","Mitochondria"],["Cell: Structure and Function","Ribosomes"],["Cell: Structure and Function","Cilia, Flagella and Centrioles"],["Cell: Structure and Function","Nucleus, Chromatin and Nucleolus"],["Cell: Structure and Function","Cell Cycle"],["Cell: Structure and Function","Mitosis"],["Cell: Structure and Function","Meiosis"],["Cell: Structure and Function","Osmosis and Plasmolysis"],["Biomolecules","Carbohydrates"],["Biomolecules","Monosaccharides and Polysaccharides"],["Biomolecules","Proteins and Amino Acids"],["Biomolecules","Protein Structure"],["Biomolecules","Lipids"],["Biomolecules","Nucleic Acids"],["Biomolecules","DNA and RNA"],["Biomolecules","Enzymes"],["Biomolecules","Enzyme Classification"],["Biomolecules","Mechanism of Enzyme Action"],["Biomolecules","Factors Affecting Enzyme Activity"],["Biomolecules","Cofactors and Coenzymes"],["Breathing and Respiration","Breathing and Respiration"],["Breathing and Respiration","Human Respiratory System"],["Breathing and Respiration","Mechanism of Breathing"],["Breathing and Respiration","Respiratory Volumes and Capacities"],["Breathing and Respiration","Exchange of Gases"],["Breathing and Respiration","Transport of Oxygen and Carbon Dioxide"],["Breathing and Respiration","Oxygen-Haemoglobin Dissociation Curve"],["Breathing and Respiration","Regulation of Respiration"],["Breathing and Respiration","Respiratory Disorders"],["Breathing and Respiration","Inspiration and Expiration"],["Breathing and Respiration","Vital Capacity and Tidal Volume"],["Body Fluids, Circulation and Excretion","Body Fluids and Circulation"],["Body Fluids, Circulation and Excretion","Blood and Its Components"],["Body Fluids, Circulation and Excretion","RBCs and Haemoglobin"],["Body Fluids, Circulation and Excretion","WBCs and Platelets"],["Body Fluids, Circulation and Excretion","Blood Groups"],["Body Fluids, Circulation and Excretion","Blood Coagulation"],["Body Fluids, Circulation and Excretion","Lymph"],["Body Fluids, Circulation and Excretion","Human Heart"],["Body Fluids, Circulation and Excretion","Cardiac Cycle"],["Body Fluids, Circulation and Excretion","ECG"],["Body Fluids, Circulation and Excretion","Double Circulation"],["Body Fluids, Circulation and Excretion","Blood Pressure"],["Body Fluids, Circulation and Excretion","Disorders of Circulatory System"],["Body Fluids, Circulation and Excretion","Excretory Products and Elimination"],["Body Fluids, Circulation and Excretion","Human Excretory System"],["Body Fluids, Circulation and Excretion","Urine Formation"],["Body Fluids, Circulation and Excretion","Counter-current Mechanism"],["Body Fluids, Circulation and Excretion","Osmoregulation"],["Body Fluids, Circulation and Excretion","Role of ADH"],["Body Fluids, Circulation and Excretion","Role of RAAS"],["Body Fluids, Circulation and Excretion","Micturition"],["Body Fluids, Circulation and Excretion","Renal Regulation"],["Body Fluids, Circulation and Excretion","Dialysis"],["Body Fluids, Circulation and Excretion","Disorders of Excretory System"],["Locomotion and Movement","Types of Movement"],["Locomotion and Movement","Skeletal System"],["Locomotion and Movement","Joints"],["Locomotion and Movement","Skeletal Muscle"],["Locomotion and Movement","Structure of Muscle Fibre"],["Locomotion and Movement","Actin and Myosin"],["Locomotion and Movement","Sliding Filament Theory"],["Locomotion and Movement","Mechanism of Muscle Contraction"],["Locomotion and Movement","Role of Calcium in Contraction"],["Locomotion and Movement","Muscle Fatigue"],["Locomotion and Movement","Disorders of Muscular and Skeletal System"],["Locomotion and Movement","Red and White Muscle Fibres"],["Neural and Chemical Coordination","Neural Control and Coordination"],["Neural and Chemical Coordination","Neuron Structure"],["Neural and Chemical Coordination","Generation of Nerve Impulse"],["Neural and Chemical Coordination","Conduction of Nerve Impulse"],["Neural and Chemical Coordination","Synapse"],["Neural and Chemical Coordination","Central Nervous System"],["Neural and Chemical Coordination","Peripheral Nervous System"],["Neural and Chemical Coordination","Autonomic Nervous System"],["Neural and Chemical Coordination","Reflex Action"],["Neural and Chemical Coordination","Reflex Arc"],["Neural and Chemical Coordination","Endocrine Glands"],["Neural and Chemical Coordination","Pituitary Gland"],["Neural and Chemical Coordination","Thyroid and Parathyroid"],["Neural and Chemical Coordination","Adrenal Gland"],["Neural and Chemical Coordination","Pancreas and Islets"],["Neural and Chemical Coordination","Pineal and Thymus"],["Neural and Chemical Coordination","Hypothalamus"],["Neural and Chemical Coordination","Hormone Action"],["Neural and Chemical Coordination","Hormonal Disorders"],["Human Reproduction","Human Male Reproductive System"],["Human Reproduction","Human Female Reproductive System"],["Human Reproduction","Gametogenesis"],["Human Reproduction","Spermatogenesis"],["Human Reproduction","Structure of Sperm"],["Human Reproduction","Oogenesis"],["Human Reproduction","Structure of Ovum"],["Human Reproduction","Menstrual Cycle"],["Human Reproduction","Hormonal Regulation of Menstrual Cycle"],["Human Reproduction","Fertilisation"],["Human Reproduction","Cleavage and Blastocyst Formation"],["Human Reproduction","Implantation"],["Human Reproduction","STIs"],["Human Reproduction","MTP"]];
+  const published = [["Ecology and Environment","Biodiversity"],["Diversity in Living World","What is Living?"],["Diversity in Living World","Biodiversity"],["Diversity in Living World","Taxonomy and Systematics"],["Diversity in Living World","Taxonomic Categories"],["Diversity in Living World","Binomial Nomenclature"],["Diversity in Living World","Taxonomical Aids"],["Diversity in Living World","Animal Kingdom: Basis of Classification"],["Diversity in Living World","Symmetry"],["Diversity in Living World","Diploblastic and Triploblastic Organisation"],["Diversity in Living World","Coelom and Body Cavity"],["Diversity in Living World","Segmentation"],["Diversity in Living World","Notochord"],["Diversity in Living World","Porifera"],["Diversity in Living World","Cnidaria"],["Diversity in Living World","Ctenophora"],["Diversity in Living World","Platyhelminthes"],["Diversity in Living World","Aschelminthes"],["Diversity in Living World","Annelida"],["Diversity in Living World","Arthropoda"],["Diversity in Living World","Mollusca"],["Diversity in Living World","Echinodermata"],["Diversity in Living World","Hemichordata"],["Diversity in Living World","Chordata"],["Diversity in Living World","Cyclostomata"],["Diversity in Living World","Chondrichthyes"],["Diversity in Living World","Osteichthyes"],["Diversity in Living World","Amphibia"],["Diversity in Living World","Reptilia"],["Diversity in Living World","Aves"],["Diversity in Living World","Mammalia"],["Structural Organisation in Animals","Animal Tissues"],["Structural Organisation in Animals","Epithelial Tissue"],["Structural Organisation in Animals","Connective Tissue"],["Structural Organisation in Animals","Muscular Tissue"],["Structural Organisation in Animals","Neural Tissue"],["Structural Organisation in Animals","Cockroach: Morphology and Anatomy"],["Structural Organisation in Animals","Cockroach: Digestive System"],["Structural Organisation in Animals","Cockroach: Circulatory System"],["Structural Organisation in Animals","Cockroach: Respiratory System"],["Structural Organisation in Animals","Cockroach: Excretory System"],["Structural Organisation in Animals","Cockroach: Nervous System"],["Structural Organisation in Animals","Cockroach: Reproductive System"],["Structural Organisation in Animals","Frog: Morphology and Anatomy"],["Structural Organisation in Animals","Frog: Digestive System"],["Structural Organisation in Animals","Frog: Circulatory System"],["Structural Organisation in Animals","Frog: Respiratory System"],["Structural Organisation in Animals","Frog: Nervous System"],["Structural Organisation in Animals","Frog: Reproductive System"],["Structural Organisation in Animals","Cartilage and Bone"],["Structural Organisation in Animals","Smooth, Skeletal and Cardiac Muscle"],["Cell: Structure and Function","Cell Theory"],["Cell: Structure and Function","Prokaryotic Cell"],["Cell: Structure and Function","Eukaryotic Cell"],["Cell: Structure and Function","Animal Cell"],["Cell: Structure and Function","Plasma Membrane"],["Cell: Structure and Function","Fluid Mosaic Model"],["Cell: Structure and Function","Membrane Transport"],["Cell: Structure and Function","Cell Wall"],["Cell: Structure and Function","Endoplasmic Reticulum"],["Cell: Structure and Function","Golgi Apparatus"],["Cell: Structure and Function","Lysosomes"],["Cell: Structure and Function","Mitochondria"],["Cell: Structure and Function","Ribosomes"],["Cell: Structure and Function","Cilia, Flagella and Centrioles"],["Cell: Structure and Function","Nucleus, Chromatin and Nucleolus"],["Cell: Structure and Function","Cell Cycle"],["Cell: Structure and Function","Mitosis"],["Cell: Structure and Function","Meiosis"],["Cell: Structure and Function","Osmosis and Plasmolysis"],["Biomolecules","Carbohydrates"],["Biomolecules","Monosaccharides and Polysaccharides"],["Biomolecules","Proteins and Amino Acids"],["Biomolecules","Protein Structure"],["Biomolecules","Lipids"],["Biomolecules","Nucleic Acids"],["Biomolecules","DNA and RNA"],["Biomolecules","Enzymes"],["Biomolecules","Enzyme Classification"],["Biomolecules","Mechanism of Enzyme Action"],["Biomolecules","Factors Affecting Enzyme Activity"],["Biomolecules","Cofactors and Coenzymes"],["Breathing and Respiration","Breathing and Respiration"],["Breathing and Respiration","Human Respiratory System"],["Breathing and Respiration","Mechanism of Breathing"],["Breathing and Respiration","Respiratory Volumes and Capacities"],["Breathing and Respiration","Exchange of Gases"],["Breathing and Respiration","Transport of Oxygen and Carbon Dioxide"],["Breathing and Respiration","Oxygen-Haemoglobin Dissociation Curve"],["Breathing and Respiration","Regulation of Respiration"],["Breathing and Respiration","Respiratory Disorders"],["Breathing and Respiration","Inspiration and Expiration"],["Breathing and Respiration","Vital Capacity and Tidal Volume"],["Body Fluids, Circulation and Excretion","Body Fluids and Circulation"],["Body Fluids, Circulation and Excretion","Blood and Its Components"],["Body Fluids, Circulation and Excretion","RBCs and Haemoglobin"],["Body Fluids, Circulation and Excretion","WBCs and Platelets"],["Body Fluids, Circulation and Excretion","Blood Groups"],["Body Fluids, Circulation and Excretion","Blood Coagulation"],["Body Fluids, Circulation and Excretion","Lymph"],["Body Fluids, Circulation and Excretion","Human Heart"],["Body Fluids, Circulation and Excretion","Cardiac Cycle"],["Body Fluids, Circulation and Excretion","ECG"],["Body Fluids, Circulation and Excretion","Double Circulation"],["Body Fluids, Circulation and Excretion","Blood Pressure"],["Body Fluids, Circulation and Excretion","Disorders of Circulatory System"],["Body Fluids, Circulation and Excretion","Excretory Products and Elimination"],["Body Fluids, Circulation and Excretion","Human Excretory System"],["Body Fluids, Circulation and Excretion","Urine Formation"],["Body Fluids, Circulation and Excretion","Counter-current Mechanism"],["Body Fluids, Circulation and Excretion","Osmoregulation"],["Body Fluids, Circulation and Excretion","Role of ADH"],["Body Fluids, Circulation and Excretion","Role of RAAS"],["Body Fluids, Circulation and Excretion","Micturition"],["Body Fluids, Circulation and Excretion","Renal Regulation"],["Body Fluids, Circulation and Excretion","Dialysis"],["Body Fluids, Circulation and Excretion","Disorders of Excretory System"],["Locomotion and Movement","Types of Movement"],["Locomotion and Movement","Skeletal System"],["Locomotion and Movement","Joints"],["Locomotion and Movement","Skeletal Muscle"],["Locomotion and Movement","Structure of Muscle Fibre"],["Locomotion and Movement","Actin and Myosin"],["Locomotion and Movement","Sliding Filament Theory"],["Locomotion and Movement","Mechanism of Muscle Contraction"],["Locomotion and Movement","Role of Calcium in Contraction"],["Locomotion and Movement","Muscle Fatigue"],["Locomotion and Movement","Disorders of Muscular and Skeletal System"],["Locomotion and Movement","Red and White Muscle Fibres"],["Neural and Chemical Coordination","Neural Control and Coordination"],["Neural and Chemical Coordination","Neuron Structure"],["Neural and Chemical Coordination","Generation of Nerve Impulse"],["Neural and Chemical Coordination","Conduction of Nerve Impulse"],["Neural and Chemical Coordination","Synapse"],["Neural and Chemical Coordination","Central Nervous System"],["Neural and Chemical Coordination","Peripheral Nervous System"],["Neural and Chemical Coordination","Autonomic Nervous System"],["Neural and Chemical Coordination","Reflex Action"],["Neural and Chemical Coordination","Reflex Arc"],["Neural and Chemical Coordination","Endocrine Glands"],["Neural and Chemical Coordination","Pituitary Gland"],["Neural and Chemical Coordination","Thyroid and Parathyroid"],["Neural and Chemical Coordination","Adrenal Gland"],["Neural and Chemical Coordination","Pancreas and Islets"],["Neural and Chemical Coordination","Pineal and Thymus"],["Neural and Chemical Coordination","Hypothalamus"],["Neural and Chemical Coordination","Hormone Action"],["Neural and Chemical Coordination","Hormonal Disorders"],["Human Reproduction","Human Male Reproductive System"],["Human Reproduction","Human Female Reproductive System"],["Human Reproduction","Gametogenesis"],["Human Reproduction","Spermatogenesis"],["Human Reproduction","Structure of Sperm"],["Human Reproduction","Oogenesis"],["Human Reproduction","Structure of Ovum"],["Human Reproduction","Menstrual Cycle"],["Human Reproduction","Hormonal Regulation of Menstrual Cycle"],["Human Reproduction","Fertilisation"],["Human Reproduction","Cleavage and Blastocyst Formation"],["Human Reproduction","Implantation"],["Human Reproduction","STIs"],["Human Reproduction","MTP"],["Human Reproduction","Reproductive Health"]];
   const isPublished = r => published.some(([u,t]) => u===r.unit && t===r.topic);
   const skip = 'script,style,nav,header,footer,.hero,.sheet-hero,.top,.actions,.learning-links,.foot,.redundant-revision-nav,.sum-map,#zooRevisionUnavailable';
   const hide = el => {if(el)el.style.setProperty('display','none','important')};
@@ -1641,6 +1641,242 @@
     const back=document.getElementById('backQuiz');if(back)back.href='/zoology-mcq.html?'+new URLSearchParams({concept:route.topic,conceptId:route.id});
   }
 
+  function reproductiveHealth(main) {
+    removeLegacy(main);
+    const hero=main.querySelector('.hero');
+    if(hero){
+      hero.style.setProperty('display','block','important');
+      hero.querySelector('h1').textContent='Reproductive Health';
+      hero.querySelector('.eyebrow').textContent='ZOOLOGY · HUMAN REPRODUCTION';
+      hero.querySelector('p').textContent='Connect well-being, reproductive healthcare, family planning, infection prevention and assisted reproduction.';
+      hero.querySelector('.hero-key').textContent='15 revision bytes · 24 recall cards · 4 NEET traps';
+    }
+    document.title='Reproductive Health | SkillUp Zoology';
+    const facts=[
+  [
+    "Meaning",
+    "Reproductive health includes physical, emotional, behavioural and social well-being related to reproduction."
+  ],
+  [
+    "RCH programmes",
+    "Reproductive and Child Health programmes connect awareness with maternal and child healthcare."
+  ],
+  [
+    "Health education",
+    "Accurate information about puberty, reproduction, consent and infections helps reduce misconceptions and stigma."
+  ],
+  [
+    "Population growth",
+    "Falling mortality and a larger reproductive-age population can increase population size."
+  ],
+  [
+    "Family planning",
+    "Voluntary family planning supports informed decisions about the number and spacing of children."
+  ],
+  [
+    "Contraception",
+    "Contraception aims to prevent pregnancy; textbook categories include natural, barrier, intrauterine, hormonal and surgical methods."
+  ],
+  [
+    "Barrier methods",
+    "Barrier methods impede sperm movement. Condoms also reduce the risk of many sexually transmitted infections."
+  ],
+  [
+    "IUDs",
+    "Intrauterine devices include non-medicated, copper-releasing and hormone-releasing types."
+  ],
+  [
+    "Surgical methods",
+    "Vasectomy concerns the vas deferens; tubectomy concerns the fallopian tubes. Both are intended to be permanent."
+  ],
+  [
+    "MTP",
+    "Medical termination of pregnancy refers to intentionally ending an established pregnancy in a medical context; it is distinct from contraception."
+  ],
+  [
+    "Amniocentesis",
+    "Amniotic fluid can provide information for prenatal diagnosis. Diagnostic testing is distinct from sex selection."
+  ],
+  [
+    "STIs",
+    "Sexually transmitted infections can be caused by bacteria, viruses or protozoa, and may be asymptomatic."
+  ],
+  [
+    "Prevention and care",
+    "Health education, vaccination against HPV and hepatitis B, and appropriate medical assessment support reproductive health."
+  ],
+  [
+    "Infertility",
+    "Difficulty achieving a pregnancy may involve factors in either partner; assessment can identify possible causes."
+  ],
+  [
+    "Assisted reproduction",
+    "IVF involves fertilisation outside the body. ZIFT and IUT differ by embryo stage and site of transfer."
+  ]
+];
+    const recall=[
+  [
+    "What are the four dimensions of reproductive health?",
+    "Physical, emotional, behavioural and social."
+  ],
+  [
+    "Is reproductive health merely absence of disease?",
+    "No; it includes overall well-being."
+  ],
+  [
+    "Expand RCH.",
+    "Reproductive and Child Health."
+  ],
+  [
+    "What is a major goal of RCH programmes?",
+    "Awareness and accessible maternal and child healthcare."
+  ],
+  [
+    "Why is reproductive health education important?",
+    "It reduces misinformation and supports informed healthcare decisions."
+  ],
+  [
+    "How can falling mortality affect population size?",
+    "It can contribute to population growth."
+  ],
+  [
+    "What does voluntary family planning support?",
+    "Informed decisions about family size and birth spacing."
+  ],
+  [
+    "What is contraception intended to do?",
+    "Prevent pregnancy."
+  ],
+  [
+    "Name the five broad contraceptive categories.",
+    "Natural, barrier, intrauterine, hormonal and surgical."
+  ],
+  [
+    "Which barrier method also reduces many STI risks?",
+    "Condoms."
+  ],
+  [
+    "Expand IUD.",
+    "Intrauterine device."
+  ],
+  [
+    "Name three IUD types.",
+    "Non-medicated, copper-releasing and hormone-releasing."
+  ],
+  [
+    "Which duct is associated with vasectomy?",
+    "Vas deferens."
+  ],
+  [
+    "Which tubes are associated with tubectomy?",
+    "Fallopian tubes."
+  ],
+  [
+    "Expand MTP.",
+    "Medical termination of pregnancy."
+  ],
+  [
+    "How does MTP differ from contraception?",
+    "MTP concerns an existing pregnancy; contraception aims to prevent pregnancy."
+  ],
+  [
+    "What does amniocentesis sample?",
+    "Amniotic fluid."
+  ],
+  [
+    "Expand STI.",
+    "Sexually transmitted infection."
+  ],
+  [
+    "Can someone have an STI without symptoms?",
+    "Yes."
+  ],
+  [
+    "Name three kinds of pathogens that cause STIs.",
+    "Bacteria, viruses and protozoa."
+  ],
+  [
+    "Which two infection-prevention vaccines are commonly discussed?",
+    "Hepatitis B and HPV vaccines."
+  ],
+  [
+    "Can infertility involve either partner?",
+    "Yes."
+  ],
+  [
+    "Where does fertilisation occur in IVF?",
+    "Outside the body, in vitro."
+  ],
+  [
+    "How do ZIFT and IUT differ?",
+    "ZIFT transfers an early embryo into a fallopian tube; IUT transfers a later embryo into the uterus."
+  ]
+];
+    const traps=[
+  [
+    "Reproductive health means only physical fitness.",
+    "False — emotional, behavioural and social well-being also matter."
+  ],
+  [
+    "MTP and contraception are interchangeable.",
+    "False — contraception aims to prevent pregnancy; MTP concerns an existing pregnancy."
+  ],
+  [
+    "All STIs have obvious symptoms.",
+    "False — some infections are asymptomatic."
+  ],
+  [
+    "Infertility is always due to one particular partner.",
+    "False — factors may involve either partner or both."
+  ]
+];
+    const groups=[
+      ['Well-being and awareness','bacteria',[facts[0],facts[1],facts[2]]],
+      ['Population and family planning','viruses',[facts[3],facts[4],facts[5],facts[7]]],
+      ['Health services and prevention','protozoan',[facts[9],facts[10],facts[11],facts[12]]],
+      ['Fertility and assisted reproduction','health',[facts[13],facts[14]]]
+    ];
+    const sheet=document.createElement('section');
+    sheet.id='rh-page';sheet.className='card zoo-sti-sheet';sheet.dataset.conceptId=route.id;
+    const element=(tag,cls,label)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(label)e.textContent=label;return e;};
+    const panel=(heading)=>{const p=element('section','sti-panel');p.append(element('h2','',heading));sheet.append(p);return p;};
+    const mapPanel=panel('Interactive mind map');
+    const map=element('div','sum-map sti-map');map.dataset.topic='Reproductive Health';map.setAttribute('role','region');map.setAttribute('aria-label','Reproductive Health mind map');
+    const hub=element('div','sti-hub','Reproductive Health · Well-being and healthcare');
+    const tree=element('div','sti-branches');
+    const detail=element('div','sti-map-detail');detail.setAttribute('aria-live','polite');
+    const buttons=[];
+    groups.forEach(([title,cls,items])=>{
+      const branch=element('section','sti-branch '+cls);branch.append(element('h3','',title));
+      items.forEach(([label,fact])=>{
+        const b=element('button','sti-node',label);b.type='button';b.setAttribute('aria-pressed','false');
+        b.addEventListener('click',()=>{
+          buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+          detail.replaceChildren(element('strong','',label),element('p','',fact));
+        });
+        buttons.push(b);branch.append(b);
+      });tree.append(branch);
+    });
+    map.append(hub,tree,detail);mapPanel.append(map);buttons[0].click();
+    const bytes=panel('15 NEET revision bytes');
+    const grid=element('div','sti-grid');
+    facts.forEach(([label,fact])=>{const a=element('article','sti-byte');a.append(element('h3','',label),element('p','',fact));grid.append(a);});bytes.append(grid);
+    const rec=panel('24 active recall cards');rec.append(element('p','sti-help','Think of the answer, then tap to reveal it.'));
+    const count=element('p','sti-count','0 / 24 revealed');count.setAttribute('aria-live','polite');rec.append(count);
+    const cards=element('div','sti-recall');
+    recall.forEach(([q,a])=>{const d=element('details','sti-recall-card');d.append(element('summary','',q),element('p','',a));d.addEventListener('toggle',()=>{count.textContent=cards.querySelectorAll('details[open]').length+' / 24 revealed';});cards.append(d);});rec.append(cards);
+    const trapPanel=panel('4 NEET traps');traps.forEach(([q,a])=>{const d=element('article','sti-trap');d.append(element('h3','',q),element('p','',a));trapPanel.append(d);});
+    const note=element('p','sti-source','Study reference: NCERT Class XII Biology, Reproductive Health. This lesson is an educational overview, not individual medical advice.');
+    sheet.append(note);
+    const foot=element('nav','learning-links sti-footer');foot.setAttribute('aria-label','Lesson footer navigation');
+    for(const [file,label] of [['zoology-home.html','Zoology pathway'],['zoology-quicklearn.html','Quick Learn'],['zoology-mcq.html','Practice']]){
+      const a=element('a','',label);a.href='/'+file+(file==='zoology-home.html'?'':'?'+new URLSearchParams({concept:route.topic,conceptId:route.id}));foot.append(a);
+    }
+    sheet.append(foot);main.insertBefore(sheet,main.querySelector('.foot')||null);
+    // Keep the existing header and XP/streak elements; point Back at the same practice concept.
+    const back=document.getElementById('backQuiz');if(back)back.href='/zoology-mcq.html?'+new URLSearchParams({concept:route.topic,conceptId:route.id});
+  }
+
   function mtp(main) {
     removeLegacy(main);
     const hero=main.querySelector('.hero');
@@ -1731,6 +1967,7 @@
     if(route.topic === 'Implantation')implantation(main);
     if(route.topic === 'STIs')stis(main);
     if(route.topic === 'MTP')mtp(main);
+    if(route.topic === 'Reproductive Health')reproductiveHealth(main);
     // Only visible, substantive educational sections count, never a title, navigation or empty placeholder.
     const content = [...main.children].filter(el => !el.matches(skip) && visible(el) &&
       (el.querySelector('h2,h3,h4,article,figure,table,svg') || el.matches('article,section')) &&

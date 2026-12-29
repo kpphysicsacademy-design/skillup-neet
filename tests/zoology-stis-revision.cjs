@@ -44,6 +44,30 @@ const url=origin+'/zoology-topic-cheat-sheet.html?concept=STIs&conceptId=zoo-Hum
         const layout=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.right>innerWidth+1||r.left< -1)}).slice(0,15).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,100),rect:e.getBoundingClientRect().toJSON()}))}));
         assert.ok(layout.scroll<=width+1,'Horizontal overflow at '+width+': '+JSON.stringify(layout));
         console.log('STIs passed',width);
+        const mtpId='zoo-Human%20Reproduction--MTP';
+        await page.goto(origin+'/zoology-topic-cheat-sheet.html?concept=MTP&conceptId=zoo-Human%2520Reproduction--MTP',{waitUntil:'domcontentloaded'});
+        await page.waitForFunction(()=>document.documentElement.dataset.zooRevisionState==='ready');
+        assert.equal(await page.locator('#mtp-sheet').getAttribute('data-concept-id'),mtpId);
+        assert.equal(await page.locator('.sum-map:visible').count(),1);
+        assert.equal(await page.locator('#mtp-sheet .sum-map-detail').count(),6);
+        assert.equal(await page.locator('#livingSheet:visible').count(),0);
+        assert.equal(await page.locator('#zooRevisionUnavailable:visible').count(),0);
+        assert.equal(await page.locator('.revision-xp').count(),1);
+        assert.equal(await page.locator('.revision-streak').count(),1);
+        for(const target of ['zoology-quicklearn.html','zoology-mcq.html']){
+          const link=page.locator('main > nav a[href*="'+target+'"]:visible').first();
+          const parsed=new URL(await link.getAttribute('href'),origin);
+          assert.equal(parsed.searchParams.get('concept'),'MTP');
+          assert.equal(parsed.searchParams.get('conceptId'),mtpId);
+        }
+        const branch=page.locator('#mtp-sheet .sum-map-detail').first();
+        await branch.locator('summary').click();
+        assert.equal(await branch.getAttribute('open'),null);
+        await branch.locator('summary').click();
+        assert.notEqual(await branch.getAttribute('open'),null);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'MTP horizontal overflow at '+width);
+        console.log('MTP passed',width);
+
       }finally{await page.close();}
     }
     const p=await browser.newPage();

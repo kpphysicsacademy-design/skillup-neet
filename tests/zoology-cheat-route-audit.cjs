@@ -42,7 +42,7 @@ async function configure(page) {
       assert.deepEqual(d.leaked.filter(id=>fallbackOwners[id]!==r.topic),[],'Unrelated legacy lesson exposed');
       assert.equal(d.state,published.some(([unit,topic])=>unit===r.unit&&topic===r.topic)?'ready':'missing','Published route state mismatch');
       if(d.state==='missing'){assert.ok(d.notice);assert.equal(d.map.length,0);assert.equal(d.body,'');}
-      else{assert.ok(d.body.length>=100);assert.ok(d.owners.every(x=>x===r.id));assert.ok(!d.notice);assert.ok(d.map.every(x=>x.topic.toLowerCase()===r.topic.toLowerCase()));}
+      else{assert.ok(d.body.length>=100);assert.ok(d.owners.every(x=>x===r.id));assert.ok(!d.notice);assert.equal(d.map.length,1,'Exactly one visible concept mind map');assert.ok(d.map.every(x=>x.topic.toLowerCase()===r.topic.toLowerCase()));}
       for(const target of ['zoology-mcq.html','zoology-quicklearn.html'])assert.ok(d.links.some(l=>{const u=new URL(l);return u.pathname.endsWith(target)&&u.searchParams.get('concept')===r.topic&&u.searchParams.get('conceptId')===r.id}),target+' route identity');
       results.push({...r,state:d.state,sections:d.sections,mindMap:d.map.length>0,fingerprint:d.body?crypto.createHash('sha256').update(d.body).digest('hex'):null});
     }catch(e){failures.push(r.unit+' / '+r.topic+': '+e.message)}}}finally{await page.close()}

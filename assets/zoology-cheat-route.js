@@ -118,6 +118,20 @@
       u.searchParams.set('concept',route.topic);u.searchParams.set('conceptId',route.id);
       a.setAttribute('href',u.pathname+u.search+u.hash);
     }
+    // Some bespoke legacy layouts have only one study action or hide the shared navigation.
+    // Restore only missing visible actions, without disturbing a working custom control.
+    const missingLinks = [['zoology-quicklearn.html','Quick Learn'],['zoology-mcq.html','Practice']].filter(([file]) =>
+      ![...main.querySelectorAll('a[href]')].some(a => visible(a) && new URL(a.href).pathname.endsWith('/'+file)));
+    if(missingLinks.length){
+      const nav=document.createElement('nav');nav.className='learning-links revision-links zoo-restored-links';
+      nav.setAttribute('aria-label','Additional learning resources');
+      nav.style.setProperty('display','flex','important');
+      for(const [file,label] of missingLinks){
+        const a=document.createElement('a');a.href='/'+file+'?'+new URLSearchParams({concept:route.topic,conceptId:route.id});
+        a.textContent=label+' ↗';a.style.setProperty('display','inline-flex','important');nav.append(a);
+      }
+      main.prepend(nav);
+    }
     if(!isPublished(route)){unavailable(main,'This concept has no published cheat-sheet lesson yet. Use its existing practice or Quick Learn links if available.');return;}
     if(route.topic === 'Pancreas and Islets')pancreas(main);
     // Only visible, substantive educational sections count, never a title, navigation or empty placeholder.

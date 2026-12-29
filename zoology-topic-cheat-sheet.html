@@ -11267,3 +11267,145 @@ map.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{map.
 let answered=false;host.querySelectorAll('.option').forEach(b=>b.addEventListener('click',()=>{if(answered)return;const ok=b.dataset.a==='1';b.classList.add(ok?'correct':'wrong');host.querySelectorAll('.option').forEach(n=>{n.disabled=true;if(n.dataset.a==='1')n.classList.add('correct')});host.querySelector('#mendel-feedback').textContent=ok?'Correct! The F₂ phenotypic ratio is 3 tall : 1 dwarf.':'Not quite. With complete dominance, the F₂ phenotypic ratio is 3 : 1.';answered=true;}));
 },0);},{once:true});
 </script>
+
+
+<!-- TEST-CROSS-DEDICATED-REBUILD-20261229 -->
+<script>
+(()=>{
+  const run=()=>{
+    const p=new URLSearchParams(location.search);
+    const concept=(p.get('concept')||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+    if(concept!=='testcross')return;
+    const host=document.querySelector('main.wrap')||document.querySelector('main')||document.body;
+    const id=p.get('conceptId')||'';
+    const suffix='?concept='+encodeURIComponent('Test Cross')+(id?'&conceptId='+encodeURIComponent(id):'');
+    const style=document.createElement('style');
+    style.textContent=`
+      #testCross2026{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#203b35;line-height:1.6}
+      #testCross2026 *{box-sizing:border-box}
+      #testCross2026 .tc-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+      #testCross2026 .tc-nav a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px;border:1px solid #cce8df;border-radius:11px;background:#eef9f5;color:#247b63;text-decoration:none;text-align:center;font-size:12px;font-weight:850}
+      #testCross2026 .tc-hero{padding:19px;border-radius:18px;background:linear-gradient(135deg,#123f3b,#167f78 62%,#45a879);color:#fff}
+      #testCross2026 .eyebrow{font-size:10px;font-weight:900;letter-spacing:1.2px;color:#c8f5e4}
+      #testCross2026 h1{margin:7px 0!important;color:#fff!important;font-size:clamp(27px,7vw,36px)!important;line-height:1.15!important}
+      #testCross2026 .tc-hero p{margin:0;color:#e3fff3;font-size:13px}
+      #testCross2026 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+      #testCross2026 .chip{padding:5px 9px;border:1px solid #ffffff45;border-radius:20px;background:#ffffff18;font-size:10px;font-weight:800}
+      #testCross2026 section{margin-top:15px;padding:14px;border:1px solid #dcece6;border-radius:15px;background:#fff;box-shadow:0 4px 14px #163d2d08}
+      #testCross2026 h2{margin:0 0 8px;color:#176b59;font-size:17px}
+      #testCross2026 h3{margin:10px 0 5px;color:#267b64;font-size:14px}
+      #testCross2026 p,#testCross2026 li{font-size:13px}
+      #testCross2026 ul{padding-left:20px;margin:7px 0}
+      #testCross2026 li{margin:0 0 6px}
+      #testCross2026 .tc-muted{color:#64766e;font-size:12px}
+      #testCross2026 .map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      #testCross2026 .node{padding:11px;text-align:left;border:1px solid #dce9e3;border-radius:11px;background:#f8fcfa;color:#23463a;font:inherit;cursor:pointer}
+      #testCross2026 .node b{display:block;font-size:12px}
+      #testCross2026 .node small{display:block;margin-top:3px;color:#6b7d74;font-size:10px}
+      #testCross2026 .node[aria-pressed=true]{border:2px solid #168b91;background:#eaf8f7;padding:10px}
+      #testCross2026 .detail{margin-top:9px;padding:11px;border-left:3px solid #168b91;border-radius:8px;background:#f1faf7;font-size:12px}
+      #testCross2026 .cross-controls{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
+      #testCross2026 .cross-controls button{flex:1;min-width:115px;min-height:42px;padding:8px;border:1px solid #cfe5dc;border-radius:10px;background:#f4fbf7;color:#246b55;font-weight:850;font-size:12px}
+      #testCross2026 .cross-controls button[aria-pressed=true]{background:#176f61;color:#fff;border-color:#176f61}
+      #testCross2026 .cross-title{font-size:13px;font-weight:850;color:#28483b;margin:8px 0}
+      #testCross2026 .cross-equation{padding:10px;border-radius:10px;background:#f2f8f5;font-size:13px;font-weight:800;text-align:center}
+      #testCross2026 .punnett-wrap{overflow-x:auto;margin-top:9px}
+      #testCross2026 table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}
+      #testCross2026 th,#testCross2026 td{padding:9px;border:1px solid #dce9e3}
+      #testCross2026 th{background:#eaf6f0;color:#22634d}
+      #testCross2026 td{background:#fbfefc;font-weight:750}
+      #testCross2026 .ratio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}
+      #testCross2026 .ratio div{padding:10px;border-radius:10px;background:#f1faf6}
+      #testCross2026 .ratio b{display:block;color:#176b59;font-size:16px}
+      #testCross2026 .ratio span{font-size:10px;color:#61756b}
+      #testCross2026 .note{padding:10px 11px;border-radius:10px;background:#fff8e8;border:1px solid #f2dfb6;color:#765a25;font-size:12px}
+      #testCross2026 .qblock{padding:11px 0;border-top:1px solid #e5eee9}
+      #testCross2026 .qblock:first-of-type{border-top:0}
+      #testCross2026 .qblock b{display:block;font-size:13px}
+      #testCross2026 .opt{display:block;width:100%;margin:6px 0;padding:9px 10px;border:1px solid #dce9e3;border-radius:9px;background:#fff;text-align:left;color:#29473b;font:inherit;font-size:12px}
+      #testCross2026 .opt.correct{background:#e8f8ee;border-color:#57ad78}
+      #testCross2026 .opt.wrong{background:#fff0ef;border-color:#d98780}
+      #testCross2026 .opt:disabled{opacity:1}
+      #testCross2026 .feedback{min-height:18px;margin-top:5px;font-size:11px;font-weight:750}
+      #testCross2026 .memory{padding:12px;border-left:4px solid #e0a33b;border-radius:8px;background:#fffaf0;font-size:12px}
+      @media(min-width:620px){#testCross2026 .map{grid-template-columns:repeat(3,minmax(0,1fr))}}
+      @media(max-width:360px){#testCross2026 section{padding:12px}#testCross2026 .map{gap:6px}}
+    `;
+    document.head.append(style);
+    host.innerHTML=`<div id="testCross2026">
+      <nav class="tc-nav"><a id="tc-practice" href="#">🎯 Practice ↗</a><a id="tc-quick" href="#">⚡ Quick Learn ↗</a></nav>
+      <header class="tc-hero"><div class="eyebrow">ZOOLOGY · GENETICS AND MOLECULAR BIOLOGY</div><h1>🧬 Test Cross</h1><p>Discover the genotype of an individual showing a dominant trait by crossing it with a homozygous recessive individual.</p><div class="chips"><span class="chip">Genotype identification</span><span class="chip">Mendelian genetics</span><span class="chip">Punnett square</span></div></header>
+
+      <section><h2>🧠 Interactive concept map</h2><p class="tc-muted">Select a step to revise the logic of a test cross.</p><div class="map" id="tc-map">
+        <button class="node" data-k="aim" aria-pressed="true"><b>1 · Aim</b><small>Find the unknown genotype</small></button>
+        <button class="node" data-k="tester"><b>2 · Tester parent</b><small>Homozygous recessive</small></button>
+        <button class="node" data-k="homo"><b>3 · Homozygous result</b><small>All dominant phenotype</small></button>
+        <button class="node" data-k="hetero"><b>4 · Heterozygous result</b><small>1 : 1 phenotype ratio</small></button>
+        <button class="node" data-k="dihybrid"><b>5 · Dihybrid test cross</b><small>Four phenotype classes</small></button>
+        <button class="node" data-k="rule"><b>6 · Key inference</b><small>Read offspring phenotypes</small></button>
+      </div><div class="detail" id="tc-detail" aria-live="polite"><b>Purpose</b><br>Determine whether an individual with a dominant phenotype is homozygous dominant or heterozygous.</div></section>
+
+      <section><h2>📌 What is a test cross?</h2><p>A <b>test cross</b> is the crossing of an individual showing a dominant phenotype but having an unknown genotype with a <b>homozygous recessive</b> individual for the same gene(s).</p><ul><li>The dominant phenotype may have genotype <b>TT</b> or <b>Tt</b>.</li><li>The tester parent is <b>tt</b>, so it contributes only recessive alleles.</li><li>The offspring phenotypes help reveal the unknown parent's genotype.</li></ul><div class="note"><b>Remember:</b> A test cross uses a homozygous recessive tester; it is not simply any cross between two individuals.</div></section>
+
+      <section><h2>🧩 Explore the monohybrid test cross</h2><p class="tc-muted">Choose the unknown dominant-phenotype parent to see the expected offspring.</p><div class="cross-controls"><button id="tc-TT" aria-pressed="true">Unknown parent: TT</button><button id="tc-Tt" aria-pressed="false">Unknown parent: Tt</button></div><div class="cross-title" id="tc-cross-title">TT × tt · Homozygous dominant × homozygous recessive</div><div class="cross-equation" id="tc-equation">Gametes: T, T × t, t</div><div class="punnett-wrap"><table id="tc-square" aria-label="Monohybrid Punnett square"><thead><tr><th>×</th><th>t</th><th>t</th></tr></thead><tbody><tr><th>T</th><td>Tt</td><td>Tt</td></tr><tr><th>T</th><td>Tt</td><td>Tt</td></tr></tbody></table></div><div class="ratio" id="tc-ratio"><div><b>100% Tt</b><span>Genotype of offspring</span></div><div><b>100% Tall</b><span>Phenotype of offspring</span></div></div><p class="tc-muted" id="tc-inference">All offspring show the dominant trait. This result supports a TT genotype for the tested parent.</p></section>
+
+      <section><h2>🔬 Dihybrid test cross</h2><p>For two independently assorting genes, cross a dihybrid individual with a double homozygous recessive individual.</p><div class="cross-equation">RrYy × rryy</div><div class="punnett-wrap"><table><thead><tr><th>Gametes</th><th>ry</th><th>ry</th><th>ry</th><th>ry</th></tr></thead><tbody><tr><th>RY</th><td>RrYy</td><td>RrYy</td><td>RrYy</td><td>RrYy</td></tr><tr><th>Ry</th><td>Rryy</td><td>Rryy</td><td>Rryy</td><td>Rryy</td></tr><tr><th>rY</th><td>rrYy</td><td>rrYy</td><td>rrYy</td><td>rrYy</td></tr><tr><th>ry</th><td>rryy</td><td>rryy</td><td>rryy</td><td>rryy</td></tr></tbody></table></div><div class="ratio"><div><b>1 : 1 : 1 : 1</b><span>Phenotypic ratio</span></div><div><b>4 classes</b><span>Round yellow, round green, wrinkled yellow, wrinkled green</span></div></div><p class="tc-muted">This expected ratio assumes independent assortment (for example, unlinked genes) and complete penetrance.</p></section>
+
+      <section><h2>⚖️ Test cross vs back cross</h2><div class="punnett-wrap"><table><thead><tr><th>Feature</th><th>Test cross</th><th>Back cross</th></tr></thead><tbody><tr><td>Meaning</td><td>Cross with homozygous recessive parent</td><td>F₁ hybrid crossed with either parental type</td></tr><tr><td>Main use</td><td>Determine unknown genotype</td><td>Return offspring to a parental genotype</td></tr><tr><td>Relationship</td><td>Always uses recessive tester</td><td>May use dominant or recessive parent</td></tr></tbody></table></div><p class="tc-muted">A test cross is a type of back cross when the recessive tester is one of the original parents.</p></section>
+
+      <section><h2>⚡ Quick exam practice</h2><p class="tc-muted">Select one answer for each question. Feedback appears immediately.</p>
+        <div class="qblock"><b>1. The tester parent in a monohybrid test cross is:</b><div data-question="1"><button class="opt" data-c="0">A. Homozygous dominant</button><button class="opt" data-c="1">B. Homozygous recessive</button><button class="opt" data-c="0">C. Heterozygous</button><button class="opt" data-c="0">D. Any genotype</button></div><div class="feedback" id="tc-f1"></div></div>
+        <div class="qblock"><b>2. Tt × tt produces which phenotypic ratio?</b><div data-question="2"><button class="opt" data-c="0">A. 3 : 1</button><button class="opt" data-c="1">B. 1 : 1</button><button class="opt" data-c="0">C. 1 : 2 : 1</button><button class="opt" data-c="0">D. All dominant</button></div><div class="feedback" id="tc-f2"></div></div>
+        <div class="qblock"><b>3. If all offspring show the dominant phenotype in a test cross, the tested parent is most likely:</b><div data-question="3"><button class="opt" data-c="1">A. Homozygous dominant</button><button class="opt" data-c="0">B. Heterozygous</button><button class="opt" data-c="0">C. Homozygous recessive</button><button class="opt" data-c="0">D. Mutant</button></div><div class="feedback" id="tc-f3"></div></div>
+        <div class="qblock"><b>4. RrYy × rryy gives which expected ratio when genes assort independently?</b><div data-question="4"><button class="opt" data-c="0">A. 9 : 3 : 3 : 1</button><button class="opt" data-c="0">B. 3 : 1</button><button class="opt" data-c="1">C. 1 : 1 : 1 : 1</button><button class="opt" data-c="0">D. 1 : 2 : 1</button></div><div class="feedback" id="tc-f4"></div></div>
+        <div class="qblock"><b>5. A test cross is mainly used to determine:</b><div data-question="5"><button class="opt" data-c="0">A. The phenotype only</button><button class="opt" data-c="1">B. The genotype of a dominant-phenotype individual</button><button class="opt" data-c="0">C. The number of chromosomes</button><button class="opt" data-c="0">D. Mutation rate</button></div><div class="feedback" id="tc-f5"></div></div>
+      </section>
+      <div class="memory"><b>🧠 Memory key:</b> Dominant-looking unknown × homozygous recessive tester. All dominant offspring → supports TT; 1 dominant : 1 recessive → supports Tt. Dihybrid test cross (unlinked genes) → 1 : 1 : 1 : 1.</div>
+    </div>`;
+    host.querySelector('#tc-practice').href='zoology-mcq.html'+suffix;
+    host.querySelector('#tc-quick').href='zoology-quicklearn.html'+suffix;
+    const details={
+      aim:['Purpose',['Identify the genotype behind a dominant phenotype.','The possible genotypes in a simple complete-dominance example are TT and Tt.']],
+      tester:['Homozygous recessive tester',['The tester is tt and produces only t gametes.','Its recessive phenotype makes the dominant parent’s allele contribution easier to detect.']],
+      homo:['If the tested parent is TT',['TT × tt produces only Tt offspring.','All offspring show the dominant phenotype.']],
+      hetero:['If the tested parent is Tt',['Tt × tt produces Tt and tt offspring in equal expected proportions.','The expected phenotype ratio is 1 dominant : 1 recessive.']],
+      dihybrid:['Dihybrid test cross',['RrYy × rryy produces four gamete combinations from the dihybrid parent.','For independently assorting genes, the expected phenotypic ratio is 1:1:1:1.']],
+      rule:['Interpreting results',['A 1:1 ratio supports heterozygosity in a monohybrid test cross.','All dominant offspring support homozygosity, but finite sample size means conclusions are based on observed evidence.']]
+    };
+    const map=host.querySelector('#tc-map'),detail=host.querySelector('#tc-detail');
+    map.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{
+      map.querySelectorAll('[data-k]').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));
+      const d=details[b.dataset.k];detail.innerHTML='<b>'+d[0]+'</b><ul>'+d[1].map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+    }));
+    const btnTT=host.querySelector('#tc-TT'),btnTt=host.querySelector('#tc-Tt');
+    const renderCross=(hetero)=>{
+      btnTT.setAttribute('aria-pressed',String(!hetero));btnTt.setAttribute('aria-pressed',String(hetero));
+      host.querySelector('#tc-cross-title').textContent=hetero?'Tt × tt · Heterozygous × homozygous recessive':'TT × tt · Homozygous dominant × homozygous recessive';
+      host.querySelector('#tc-equation').textContent=hetero?'Gametes: T, t × t, t':'Gametes: T, T × t, t';
+      host.querySelector('#tc-square').innerHTML=hetero?'<thead><tr><th>×</th><th>t</th><th>t</th></tr></thead><tbody><tr><th>T</th><td>Tt</td><td>Tt</td></tr><tr><th>t</th><td>tt</td><td>tt</td></tr></tbody>':'<thead><tr><th>×</th><th>t</th><th>t</th></tr></thead><tbody><tr><th>T</th><td>Tt</td><td>Tt</td></tr><tr><th>T</th><td>Tt</td><td>Tt</td></tr></tbody>';
+      host.querySelector('#tc-ratio').innerHTML=hetero?'<div><b>1 Tt : 1 tt</b><span>Genotypic ratio</span></div><div><b>1 Tall : 1 Dwarf</b><span>Phenotypic ratio</span></div>':'<div><b>100% Tt</b><span>Genotype of offspring</span></div><div><b>100% Tall</b><span>Phenotype of offspring</span></div>';
+      host.querySelector('#tc-inference').textContent=hetero?'Half the offspring are expected to show the recessive phenotype. This supports a Tt genotype for the tested parent.':'All offspring show the dominant trait. This result supports a TT genotype for the tested parent.';
+    };
+    btnTT.addEventListener('click',()=>renderCross(false));btnTt.addEventListener('click',()=>renderCross(true));
+    const explanations={
+      1:'The tester must be homozygous recessive (tt).',
+      2:'Tt × tt gives 50% Tt and 50% tt: a 1:1 phenotype ratio.',
+      3:'TT × tt produces all Tt offspring, all with the dominant phenotype.',
+      4:'Independent assortment gives four equally likely offspring classes.',
+      5:'The test cross reveals whether a dominant-phenotype individual is homozygous or heterozygous.'
+    };
+    [1,2,3,4,5].forEach(n=>{
+      const group=host.querySelector('[data-question="'+n+'"]');
+      group.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+        if(group.dataset.done)return;group.dataset.done='1';
+        const ok=b.dataset.c==='1';
+        group.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.c==='1')x.classList.add('correct')});
+        if(!ok)b.classList.add('wrong');
+        const fb=host.querySelector('#tc-f'+n);fb.textContent=(ok?'Correct. ':'Review: ')+explanations[n];fb.style.color=ok?'#267b4c':'#a34b43';
+      }));
+    });
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(run,0),{once:true});
+  else setTimeout(run,0);
+})();
+</script>

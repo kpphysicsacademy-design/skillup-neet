@@ -116,7 +116,7 @@
     sheet.id='pinealThymusSheet';
     sheet.className='card zoo-pt-sheet';
     sheet.dataset.conceptId=route.id;
-    sheet.innerHTML=\`
+    sheet.innerHTML=`
       <div class="zoo-pt-intro"><span class="zoo-pt-kicker">ENDOCRINE SYSTEM · NEURAL AND CHEMICAL COORDINATION</span><h2>Pineal gland and Thymus</h2><p>Explore the two glands through an interactive, colour-coded mind map. Open or close each branch to revise the key NCERT facts.</p></div>
       <div class="sum-map zoo-pt-map" data-topic="Pineal and Thymus" role="region" aria-label="Interactive Pineal and Thymus mind map">
         <div class="sum-map-head"><h2 class="sum-map-heading">🧠 Interactive master mind map</h2><p class="sum-map-caption">Select a branch to reveal its location, hormone and function.</p></div>
@@ -147,7 +147,7 @@
         <details><summary>Which type of immunity is closely associated with T-lymphocytes?</summary><p>Cell-mediated immunity.</p></details>
         <details><summary>What happens to the thymus after puberty?</summary><p>It gradually undergoes involution and becomes smaller; fatty replacement increases with age.</p></details>
       </div></section>
-      <p class="zoo-pt-source">Syllabus alignment: NCERT Class XI Biology — Chemical Coordination and Integration; endocrine glands, melatonin, thymosins and T-lymphocyte maturation.</p>\`;
+      <p class="zoo-pt-source">Syllabus alignment: NCERT Class XI Biology — Chemical Coordination and Integration; endocrine glands, melatonin, thymosins and T-lymphocyte maturation.</p>`;
     main.insertBefore(sheet,main.querySelector('.foot')||null);
   }
 

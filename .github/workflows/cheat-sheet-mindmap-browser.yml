@@ -1,0 +1,23 @@
+name: Cheat sheet mind map browser qualification
+on:
+  pull_request:
+    paths:
+      - '**cheat-sheet.html'
+      - 'assets/skillup-cheat-mindmap.*'
+      - 'tests/cheat-sheet-mindmap-browser.cjs'
+      - '.github/workflows/cheat-sheet-mindmap-browser.yml'
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          node --check assets/skillup-cheat-mindmap.js
+          python3 -m http.server 8765 >/tmp/cheat-server.log 2>&1 &
+          node tests/cheat-sheet-mindmap-browser.cjs

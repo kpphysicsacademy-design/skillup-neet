@@ -478,7 +478,7 @@
         </section>
         <section class="zmr-branch" style="--c:#7c3aed;--line:#ddd6fe;--bg:#f5f3ff"><h3>💧 3 · ACCESSORY GLANDS</h3>
           <button class="zmr-node" data-k="seminal" aria-pressed="false"><b>Seminal vesicles</b><small>Fructose-rich secretion</small></button>
-          <button class="zmr-node" data-k="prostate" aria-pressed="false"><b>Prostate gland</b><smallAdds fluid to semen</small></button>
+          <button class="zmr-node" data-k="prostate" aria-pressed="false"><b>Prostate gland</b><small>Adds fluid to semen</small></button>
           <button class="zmr-node" data-k="bulbourethral" aria-pressed="false"><b>Bulbourethral glands</b><small>Mucus-like lubricating secretion</small></button>
         </section>
         <section class="zmr-branch" style="--c:#c2410c;--line:#fed7aa;--bg:#fff7ed"><h3>🧍 4 · EXTERNAL ORGANS</h3>

@@ -858,7 +858,7 @@
     }
     const sheet=document.createElement('section');
     sheet.id='structureOfOvumSheet';sheet.className='card zoo-ovum-sheet';sheet.dataset.conceptId=route.id;
-    sheet.innerHTML=\`
+    sheet.innerHTML=`
       <style>
        .zov{color:#172033!important;font-size:14px!important;line-height:1.65}.zov *{box-sizing:border-box}
        .zov-intro{padding:16px;border:1px solid #f5d0fe;border-radius:16px;background:linear-gradient(135deg,#fdf4ff,#eff6ff)}
@@ -921,7 +921,7 @@
         <details><summary>At which stage is the oocyte arrested at ovulation?</summary><p>Metaphase II of meiosis.</p></details>
         <details><summary>When is meiosis II completed?</summary><p>After sperm entry, producing the ovum and second polar body.</p></details>
        </div></article>
-      </div>\`;
+      </div>`;
     const details={
       corona:['Corona radiata','The corona radiata is the outermost covering of the ovulated secondary oocyte. It consists of follicular cells that remain around the oocyte after ovulation and provide protection and support.',['Follicular cells','Outermost covering','Protection']],
       zona:['Zona pellucida','The zona pellucida is a thick, non-cellular glycoprotein layer immediately inside the corona radiata. It participates in sperm recognition and, after fertilisation, contributes to the block against polyspermy.',['Glycoprotein coat','Sperm interaction','Polyspermy block']],

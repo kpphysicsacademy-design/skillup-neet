@@ -20,6 +20,7 @@ const query=r=>new URLSearchParams({concept:r.topic,conceptId:r.id}).toString();
 const href=(file,r)=>origin+'/'+file+'?'+query(r);
 const normalize=s=>String(s||'').replace(/\s+/g,' ').trim();
 const failures=[];
+const fallbackOwners=JSON.parse(fs.readFileSync('assets/zoology-cheat-route.js','utf8').match(/const fallbackOwners = (\{.*?\});/s)[1]);
 const attempt=async(label,fn)=>{try{await fn();console.log('PASS',label)}catch(e){failures.push(label+': '+e.message);console.error('FAIL',failures.at(-1))}};
 async function configure(page,useBaseline){
  await page.route('**/*',route=>{
@@ -34,8 +35,18 @@ async function ready(page,url){
  await page.goto(url,{waitUntil:'load',timeout:30000});
  await page.waitForFunction(()=>document.querySelector('main')?.innerText.trim().length>20,{}, {timeout:8000});
 }
-async function snapshot(page) {
- return page.evaluate(()=>{
+async function snapshot(page,r,baseline=false) {
+ return page.evaluate(({r,baseline,fallbackOwners})=>{
+  if(baseline){
+   // Exclude only the confirmed wrong-topic leakage and normalize only the study links repaired by this PR.
+   for(const [id,topic] of Object.entries(fallbackOwners))if(topic!==r.topic)document.getElementById(id)?.style.setProperty('display','none','important');
+   for(const a of document.querySelectorAll('main a[href]')){
+    const u=new URL(a.href,location.href);
+    if(!/\/zoology-(?:mcq|quicklearn)\.html$/.test(u.pathname))continue;
+    if(u.searchParams.get('concept')===r.topic&&u.searchParams.get('conceptId')===r.id)continue;
+    u.searchParams.set('concept',r.topic);u.searchParams.set('conceptId',r.id);a.setAttribute('href',u.pathname+u.search+u.hash);
+   }
+  }
   const main=document.querySelector('main');
   const map=main.querySelector('.sum-map');
   const previous=map?.getAttribute('style');
@@ -59,7 +70,7 @@ async function snapshot(page) {
   };
   if(map){if(previous===null)map.removeAttribute('style');else map.setAttribute('style',previous);}
   return data;
- });
+ },{r,baseline,fallbackOwners});
 }
 async function revision(before,after,r,width){
  const url=href('zoology-topic-cheat-sheet.html',r);
@@ -72,7 +83,7 @@ async function revision(before,after,r,width){
  assert.ok(await map.locator('.sum-map-node').count()>=2,'at least two useful branches');
  const facts=await map.locator('.sum-map-fact').allInnerTexts();
  assert.ok(facts.every(t=>normalize(t).length>9),'non-empty branch facts');
- const a=await snapshot(before),b=await snapshot(after);
+ const a=await snapshot(before,r,true),b=await snapshot(after,r);
  assert.ok(a.text.length>80,'baseline lesson has substantive content');
  for(const name of ['text','headings','diagrams','links','controls','legacyCards','bytes','traps','header']){
   assert.deepEqual(b[name],a[name],name+' changed from the prior published topic');

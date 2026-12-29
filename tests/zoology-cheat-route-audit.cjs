@@ -6,24 +6,27 @@ const origin=process.env.AUDIT_ORIGIN||'http://127.0.0.1:8765';
 const home=fs.readFileSync('zoology-home.html','utf8');
 const units=vm.runInNewContext(home.match(/var units=(\[.*?\]);/s)[1]);
 const routes=units.flatMap(([unit,topics])=>topics.map(([topic])=>({unit,topic,id:'zoo-'+encodeURIComponent(unit)+'--'+encodeURIComponent(topic)})));
-const manifest=JSON.parse(fs.readFileSync('assets/zoology-cheat-route.js','utf8').match(/const curriculum = (\[.*?\]);/s)[1]);
+const guard=fs.readFileSync('assets/zoology-cheat-route.js','utf8');
+const fallbackOwners=JSON.parse(guard.match(/const fallbackOwners = (\{.*?\});/s)[1]);
+const published=JSON.parse(guard.match(/const published = (\[.*?\]);/s)[1]);
+const manifest=JSON.parse(guard.match(/const curriculum = (\[.*?\]);/s)[1]);
 assert.deepEqual(JSON.parse(JSON.stringify(units.map(([u,ts])=>[u,ts.map(t=>t[0])]))),manifest,'Route manifest must match Zoology homepage');
 const url=r=>origin+'/zoology-topic-cheat-sheet.html?'+new URLSearchParams({concept:r.topic,conceptId:r.id});
 const results=[],failures=[];
 async function inspect(page,r) {
   await page.goto(url(r),{waitUntil:'domcontentloaded',timeout:45000});
   await page.waitForFunction(()=>['ready','missing','invalid'].includes(document.documentElement.dataset.zooRevisionState),{},{timeout:10000});
-  return page.evaluate(()=>{
+  return page.evaluate(({fallbackOwners})=>{
     const visible=e=>!!e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
     const main=document.querySelector('main'),clean=s=>String(s||'').replace(/\s+/g,' ').trim();
     const roots=[...main.children].filter(e=>visible(e)&&e.hasAttribute('data-zoo-revision-content'));
     return {state:document.documentElement.dataset.zooRevisionState,concept:document.documentElement.dataset.zooRevisionConcept,
       title:document.title,body:roots.map(e=>clean(e.innerText)).join('\n'),owners:roots.map(e=>e.dataset.zooRevisionContent),
-      sections:roots.map(e=>e.id||e.className),living:['livingSheet','livingDistinctions','livingRecall','livingPlan'].filter(x=>{let e=document.getElementById(x);return e&&visible(e)}),
+      sections:roots.map(e=>e.id||e.className),leaked:Object.keys(fallbackOwners).filter(x=>{let e=document.getElementById(x);return e&&visible(e)}),
       map:[...main.querySelectorAll('.sum-map')].filter(visible).map(e=>({topic:e.dataset.topic,branches:[...e.querySelectorAll('.sum-map-label')].map(x=>clean(x.innerText))})),
       notice:!!document.querySelector('#zooRevisionUnavailable')&&visible(document.querySelector('#zooRevisionUnavailable')),
       links:[...main.querySelectorAll('a[href]')].filter(visible).map(e=>e.href),width:document.documentElement.scrollWidth};
-  });
+  },{fallbackOwners});
 }
 async function configure(page) {
   await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==origin||/central-(auth|config)\.js$/.test(u.pathname))return r.abort();if(['image','font','media'].includes(r.request().resourceType()))return r.abort();return r.continue()});
@@ -36,7 +39,8 @@ async function configure(page) {
     const page=await browser.newPage({viewport:{width:390,height:900}});await configure(page);
     try{while(index<routes.length){const r=routes[index++];try{
       const d=await inspect(page,r);assert.notEqual(d.state,'invalid');assert.equal(d.concept,r.id);
-      if(r.topic!=='What is Living?')assert.equal(d.living.length,0,'Unrelated What is Living fallback');
+      assert.deepEqual(d.leaked.filter(id=>fallbackOwners[id]!==r.topic),[],'Unrelated legacy lesson exposed');
+      assert.equal(d.state,published.some(([unit,topic])=>unit===r.unit&&topic===r.topic)?'ready':'missing','Published route state mismatch');
       if(d.state==='missing'){assert.ok(d.notice);assert.equal(d.map.length,0);assert.equal(d.body,'');}
       else{assert.ok(d.body.length>=100);assert.ok(d.owners.every(x=>x===r.id));assert.ok(!d.notice);assert.ok(d.map.every(x=>x.topic.toLowerCase()===r.topic.toLowerCase()));}
       for(const target of ['zoology-mcq.html','zoology-quicklearn.html'])assert.ok(d.links.some(l=>{const u=new URL(l);return u.pathname.endsWith(target)&&u.searchParams.get('concept')===r.topic&&u.searchParams.get('conceptId')===r.id}),target+' route identity');

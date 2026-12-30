@@ -1,5 +1,6 @@
 /* SkillUp Maths shared header — consistent navigation and sizing across Maths pages. */
 (function(){
+  if (/^\/maths-[^/]+-(?:quiz|practice)\.html$/i.test(location.pathname)) return;
   function apply(){
     if(document.querySelector('.su-maths-standard-header'))return;
     var header=document.querySelector('header');

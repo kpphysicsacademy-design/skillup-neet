@@ -48,18 +48,20 @@
 
 
   // Dedicated Maths practice owns its layout; shared services and other subjects are unchanged.
-  const isMathsQuizPage = /^\/maths-[^/]+-(?:quiz|practice)\.html$/i.test(location.pathname);
+  const isMathsQuizPage = /^\/maths-[^/]+-(?:quiz|practice)\.html$/i.test(location.pathname) || location.pathname === '/maths-chord-properties-class9-quiz-archive.html';
+  const isMathsStudyPage = /^\/maths-[^/]+-(?:learn|simulator)\.html$/i.test(location.pathname);
+  const isMathsTopicPage = isMathsQuizPage || isMathsStudyPage;
   if (isMathsQuizPage) {
     document.documentElement.classList.add('su-maths-practice');
     if (!document.querySelector('link[href*="assets/maths-practice.css"]')) {
       const css = document.createElement('link');
       css.rel = 'stylesheet';
-      css.href = '/assets/maths-practice.css?v=20261231-maths-practice-v1';
+      css.href = '/assets/maths-practice.css?v=20261231-maths-study-v2';
       document.head.appendChild(css);
     }
     if (!document.querySelector('script[src*="assets/maths-practice.js"]')) {
       const js = document.createElement('script');
-      js.src = '/assets/maths-practice.js?v=20261231-maths-practice-v1';
+      js.src = '/assets/maths-practice.js?v=20261231-maths-study-v2';
       document.head.appendChild(js);
     }
     const themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -67,8 +69,22 @@
     document.querySelectorAll('[id*="eye-shield" i],[class*="eye-shield" i],[aria-label*="eye shield" i]').forEach(el => el.remove());
   }
 
-  // Non-practice Maths pages retain the existing shared header.
-  if (!standardPractice && !isMathsQuizPage && location.pathname.startsWith('/maths') && location.pathname.toLowerCase().endsWith('.html') &&
+  // Standalone study pages own the same clean topic shell without changing simulator engines.
+  if (isMathsStudyPage) {
+    document.documentElement.classList.add('su-maths-study');
+    if (!document.querySelector('link[href*="assets/maths-study.css"]')) {
+      const css = document.createElement('link'); css.rel = 'stylesheet';
+      css.href = '/assets/maths-study.css?v=20261231-maths-study-v2'; document.head.appendChild(css);
+    }
+    if (!document.querySelector('script[src*="assets/maths-study.js"]')) {
+      const js = document.createElement('script'); js.src = '/assets/maths-study.js?v=20261231-maths-study-v2';
+      document.head.appendChild(js);
+    }
+    document.querySelectorAll('[id*="eye-shield" i],[class*="eye-shield" i],[aria-label*="eye shield" i]').forEach(el=>el.remove());
+  }
+
+  // Maths hubs retain their existing shared header.
+  if (!standardPractice && !isMathsTopicPage && location.pathname.startsWith('/maths') && location.pathname.toLowerCase().endsWith('.html') &&
       !document.querySelector('meta[name="skillup-no-standard-menu"][content="true"]') &&
       !document.querySelector('script[src*="maths-standard-header.js"]')) {
     const mathsHeader = document.createElement('script');
@@ -185,7 +201,7 @@
 
   // Shared Botany-quiz visual system: applied to all subject paths and quiz routes.
   // Palette and component treatment are aligned with botany-mcq.html.
-  if (!standardPractice && !isMathsQuizPage && !document.getElementById('skillup-unified-learning-theme')) {
+  if (!standardPractice && !isMathsTopicPage && !document.getElementById('skillup-unified-learning-theme')) {
     const style = document.createElement('style');
     style.id = 'skillup-unified-learning-theme';
     style.textContent = `
@@ -237,7 +253,7 @@
 
   // Load the centralized component/theme layer after page CSS and shared inline defaults.
   // This file owns visual consistency only; it does not replace page scripts or content.
-  if (!standardPractice && !isMathsQuizPage && !document.querySelector('link[data-skillup-design-system]')) {
+  if (!standardPractice && !isMathsTopicPage && !document.querySelector('link[data-skillup-design-system]')) {
     const designSystem = document.createElement('link');
     designSystem.rel = 'stylesheet';
     designSystem.href = '/skillup-design-system.css?v=20261125-v2';

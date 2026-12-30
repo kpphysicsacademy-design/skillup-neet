@@ -25,6 +25,7 @@ const route=(topic,id='zoo-Evolution--'+encodeURIComponent(topic))=>origin+'/zoo
      const sheet=page.locator('#'+id);
      assert.ok(await sheet.isVisible(),topic+' content must be visible');
      assert.equal(await sheet.getAttribute('data-zoo-revision-content'),expected);
+     assert.equal(await sheet.locator('.hero h1').innerText(),topic,'Visible semantic lesson title');
      assert.equal(await page.locator('#zooRevisionUnavailable').count(),0);
      assert.equal(await page.locator('main').count(),1,'No nested main');
      assert.equal(await page.locator('.sum-map:visible').count(),1);

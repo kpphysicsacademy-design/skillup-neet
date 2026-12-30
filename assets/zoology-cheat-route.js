@@ -1712,10 +1712,17 @@
   };
   function evolution(main, lesson) {
     const sheet = document.getElementById(lesson.id);
-    // Fail closed if the exact lesson failed to mount rather than publish fallback content.
-    if (!sheet || sheet.parentElement !== main || !sheet.querySelector('h1') ||
-        normalize(sheet.querySelector('h1').textContent) !== normalize(route.topic) ||
+    // The production SEO pass demotes dynamic HTML template h1 tags to h2.
+    // Identify the actual topic heading by its hero location and exact title,
+    // not the build-dependent heading level.
+    const heading=sheet?.querySelector('.hero h1,.hero h2');
+    if (!sheet || sheet.parentElement !== main || !heading ||
+        normalize(heading.textContent) !== normalize(route.topic) ||
         sheet.querySelectorAll('.quizq').length !== 8) return false;
+    if(heading.tagName==='H2'){
+      const title=document.createElement('h1');title.textContent=heading.textContent;
+      heading.replaceWith(title);
+    }
     removeLegacy(main);
     sheet.style.setProperty('display','block','important');
     sheet.dataset.conceptId=route.id;

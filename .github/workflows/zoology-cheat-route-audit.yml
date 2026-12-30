@@ -32,6 +32,20 @@ jobs:
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/zoology-audit-server.log 2>&1 &
           node tests/zoology-evolution-revision.cjs
+          # Test the exact production HTML transformation that runs during Pages deployment.
+          cp zoology-topic-cheat-sheet.html /tmp/zoology-cheat-source.html
+          python3 - <<'PY'
+          import importlib.util
+          import sys
+          from pathlib import Path
+          spec = importlib.util.spec_from_file_location("seo_enrich", ".github/scripts/seo-enrich.py")
+          seo = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = seo
+          spec.loader.exec_module(seo)
+          seo.normalize_page(Path("zoology-topic-cheat-sheet.html").resolve(), Path.cwd())
+          PY
+          node tests/zoology-evolution-revision.cjs
+          mv /tmp/zoology-cheat-source.html zoology-topic-cheat-sheet.html
           node tests/zoology-cheat-route-audit.cjs
       - uses: actions/upload-artifact@v4
         if: always()

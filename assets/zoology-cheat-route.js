@@ -34,6 +34,13 @@
     root.dataset.zooRevisionConcept = route?.id || '';
     document.dispatchEvent(new CustomEvent('zoo:revision-ready'));
   }
+  // Shared DOM factory for all lesson renderers, including the four parasite lessons.
+  const el = (tag, cls, txt) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (txt !== undefined) node.textContent = txt;
+    return node;
+  };
   function removeLegacy(main) {
     for(const el of main.children) if(!el.matches('nav,script,style,footer,.foot,.hero,.learning-links'))hide(el);
   }
@@ -1960,7 +1967,8 @@
     const hero=main.querySelector('.hero');
     if(hero){
       hero.style.setProperty('display','block','important');
-      hero.querySelector('h1').textContent='Primary and Secondary Immune Response';
+      const heading=hero.querySelector('h1,h2');
+      if(heading){heading.textContent='Primary and Secondary Immune Response';}
       hero.querySelector('.eyebrow').textContent='ZOOLOGY · HUMAN HEALTH AND DISEASE';
       hero.querySelector('p').textContent='Compare the first encounter with an antigen and the rapid, amplified response that follows re-exposure. Understand how memory B and T cells create immunological memory.';
       hero.querySelector('.hero-key').textContent='First exposure · Memory cells · Booster response · Antibody titre';
@@ -2020,7 +2028,8 @@
     const hero=main.querySelector('.hero');
     if(hero){
       hero.style.setProperty('display','block','important');
-      hero.querySelector('h1').textContent='Vaccination and Immunisation';
+      const heading=hero.querySelector('h1,h2');
+      if(heading){heading.textContent='Vaccination and Immunisation';}
       hero.querySelector('.eyebrow').textContent='ZOOLOGY · HUMAN HEALTH AND DISEASE';
       hero.querySelector('p').textContent='Learn how vaccines safely expose the immune system to antigens, generate immune memory and prepare the body for future encounters with a pathogen.';
       hero.querySelector('.hero-key').textContent='Vaccine principle · Active immunity · Memory B and T cells · Passive immunisation';
@@ -2078,7 +2087,8 @@
     const hero=main.querySelector('.hero');
     if(hero){
       hero.style.setProperty('display','block','important');
-      hero.querySelector('h1').textContent='Antigens and Antibodies';
+      const heading=hero.querySelector('h1,h2');
+      if(heading){heading.textContent='Antigens and Antibodies';}
       hero.querySelector('.eyebrow').textContent='ZOOLOGY · HUMAN HEALTH AND DISEASE';
       hero.querySelector('p').textContent='Understand antigen recognition, antibody structure, immunoglobulin classes and the major antigen–antibody reactions.';
       hero.querySelector('.hero-key').textContent='Antigens · H₂L₂ antibody · Five immunoglobulin classes · Antigen–antibody reactions';
@@ -2212,6 +2222,7 @@
   function malaria(main) {
     removeLegacy(main);
     const sheet=el('section','zoo-acquired-sheet');
+    sheet.id='malariaSheet';sheet.dataset.conceptId=route.id;
     const hero=el('div','zoo-acquired-hero');
     hero.append(el('p','zoo-acquired-kicker','HUMAN HEALTH AND DISEASE'),el('h1','','Malaria'),
       el('p','zoo-acquired-lead','A protozoan infection transmitted by an infected female Anopheles mosquito. Follow the parasite through two hosts and connect red blood cell rupture with recurring fever.'));
@@ -2220,7 +2231,7 @@
     const intro=section('1. Cause, vector and important species');
     intro.append(el('p','','Malaria is caused by protozoan parasites of the genus Plasmodium. The vector is the infected female Anopheles mosquito. The parasite requires two hosts: human and mosquito.'));
     const grid=el('div','zoo-acquired-grid');
-    [['Causative agent','Plasmodium species'],['Vector','Infected female Anopheles mosquito'],['Infective stage for humans','Sporozoite'],['Infective stage for mosquito','Gametocytes in human blood'],['Most severe NCERT example','Plasmodium falciparum'],['Key symptom link','Haemozoin released when infected RBCs rupture']];
+    [['Causative agent','Plasmodium species'],['Vector','Infected female Anopheles mosquito'],['Infective stage for humans','Sporozoite'],['Infective stage for mosquito','Gametocytes in human blood'],['Most severe NCERT example','Plasmodium falciparum'],['Key symptom link','Haemozoin released when infected RBCs rupture']].forEach(([a,b])=>{const c=el('article','zoo-acquired-card');c.append(el('h3','',a),el('p','',b));grid.append(c);});
     [['P. vivax','A common human malaria species; some parasites can persist as dormant liver hypnozoites.'],['P. falciparum','Can cause severe or life-threatening malaria; classically linked with malignant malaria in NCERT.'],['P. malariae','Another species that infects humans.'],['P. ovale and P. knowlesi','Additional recognised human-infecting species.']].forEach(([a,b])=>{const c=el('article','zoo-acquired-card');c.append(el('h3','',a),el('p','',b));grid.append(c);});
     intro.append(grid);
     const life=section('2. Life cycle of Plasmodium');
@@ -2234,7 +2245,7 @@
     const table=el('div','zoo-acquired-table-wrap'),tbl=el('table','zoo-acquired-table'),thead=el('thead',''),tr=el('tr','');
     ['Feature','Human host','Female Anopheles host'].forEach(x=>tr.append(el('th','',x)));thead.append(tr);tbl.append(thead);
     const body=el('tbody','');
-    [['Main reproduction','Asexual multiplication','Sexual reproduction and sporogony'],['Major sites','Liver cells and RBCs','Gut and salivary glands'],['Stage taken up / released','Gametocytes taken up by mosquito','Sporozoites delivered to human'],['Role in cycle','Intermediate host','Definitive host and vector']].forEach(row=>{const r=el('tr','');row.forEach(x=>r.append(el('td','',x)));body.append(r);});
+    [['Main reproduction','Asexual multiplication','Sexual reproduction and sporogony'],['Major sites','Liver cells and RBCs','Gut and salivary glands'],['Stage transmitted onward','Gametocytes in blood','Sporozoites in saliva'],['Role in cycle','Intermediate host','Definitive host and vector']].forEach(row=>{const r=el('tr','');row.forEach(x=>r.append(el('td','',x)));body.append(r);});
     tbl.append(body);table.append(tbl);compare.append(table);
     const symptoms=section('5. Symptoms, diagnosis and prevention');
     symptoms.append(el('p','','Common features include fever, chills, headache, body aches, sweating and fatigue. Severe malaria may involve impaired consciousness, seizures, breathing difficulty, jaundice or other organ complications.'));
@@ -2264,6 +2275,7 @@
   function plasmodiumLifeCycle(main) {
     removeLegacy(main);
     const sheet=el('section','zoo-acquired-sheet');
+    sheet.id='plasmodiumLifeCycleSheet';sheet.dataset.conceptId=route.id;
     const hero=el('div','zoo-acquired-hero');
     hero.append(el('p','zoo-acquired-kicker','HUMAN HEALTH AND DISEASE'),el('h1','','Plasmodium Life Cycle'),el('p','zoo-acquired-lead','Trace the malaria parasite through two hosts: asexual multiplication in humans and sexual reproduction in the female Anopheles mosquito.'));
     sheet.append(hero);
@@ -2303,6 +2315,7 @@
   function filariasis(main) {
     removeLegacy(main);
     const sheet=el('section','zoo-acquired-sheet');
+    sheet.id='filariasisSheet';sheet.dataset.conceptId=route.id;
     const hero=el('div','zoo-acquired-hero');
     hero.append(el('p','zoo-acquired-kicker','HUMAN HEALTH AND DISEASE'),el('h1','','Filariasis (Lymphatic Filariasis)'),el('p','zoo-acquired-lead','Understand how mosquito-borne filarial worms damage lymphatic vessels and can cause elephantiasis. Focus on the parasite, transmission, affected organs and prevention.'));
     sheet.append(hero);
@@ -2351,6 +2364,7 @@
   function ascariasis(main) {
     removeLegacy(main);
     const sheet=el('section','zoo-acquired-sheet');
+    sheet.id='ascariasisSheet';sheet.dataset.conceptId=route.id;
     const hero=el('div','zoo-acquired-hero');
     hero.append(el('p','zoo-acquired-kicker','HUMAN HEALTH AND DISEASE'),el('h1','','Ascariasis'),el('p','zoo-acquired-lead','Learn how the intestinal roundworm Ascaris infects humans, completes its life cycle and causes disease. Revise transmission, larval migration, symptoms and prevention.'));
     sheet.append(hero);
@@ -2387,6 +2401,242 @@
       q[1].forEach((v,j)=>{const b=el('button','zoo-acquired-option',String.fromCharCode(65+j)+'. '+v);b.type='button';b.addEventListener('click',()=>{if(box.dataset.done)return;box.dataset.done='1';answered++;const ok=j===q[2];if(ok)correct++;b.classList.add(ok?'is-correct':'is-wrong');if(!ok)box.querySelectorAll('button')[q[2]].classList.add('is-correct');fb.hidden=false;fb.textContent=(ok?'Correct. ':'Review: ')+q[3];box.querySelectorAll('button').forEach(x=>x.disabled=true);score.textContent='Answered: '+answered+' / 8 · Correct: '+correct;});box.append(b);});box.append(fb);quiz.append(box);});
     main.insertBefore(sheet,main.querySelector('.foot')||null);
     const back=document.getElementById('backQuiz');if(back)back.href='/zoology-mcq.html?'+new URLSearchParams({concept:route.topic,conceptId:route.id});
+  }
+
+  // Curated topic-specific mind maps; never infer content from an unrelated legacy sheet.
+  const healthMaps = {
+  "Ascariasis": [
+    [
+      "Cause and host",
+      "Ascaris lumbricoides is a parasitic nematode; adult worms live mainly in the small intestine."
+    ],
+    [
+      "Transmission",
+      "Swallowing embryonated eggs from faecally contaminated food, water, soil or hands."
+    ],
+    [
+      "Larval migration",
+      "Egg hatches in intestine → larva migrates through liver and lungs → ascends airways → is swallowed."
+    ],
+    [
+      "Adult stage",
+      "Larvae mature in the small intestine; adult females release eggs that leave in faeces."
+    ],
+    [
+      "Clinical features",
+      "Heavy infection may cause intestinal blockage; NCERT also lists fever, anaemia, muscular pain and internal bleeding."
+    ],
+    [
+      "Prevention",
+      "Sanitation, handwashing and safe food and water interrupt faecal–oral transmission."
+    ]
+  ],
+  "Filariasis": [
+    [
+      "Causative worms",
+      "Wuchereria bancrofti and Brugia malayi (historically Wuchereria malayi) are lymphatic filarial nematodes."
+    ],
+    [
+      "Vector",
+      "An infected female mosquito transmits infective third-stage larvae."
+    ],
+    [
+      "Human stage",
+      "Larvae develop into adult worms in lymphatic vessels; adult females produce microfilariae."
+    ],
+    [
+      "Mosquito stage",
+      "A mosquito ingests circulating microfilariae; these develop into infective larvae."
+    ],
+    [
+      "Elephantiasis",
+      "Chronic inflammation and impaired lymph drainage can produce persistent swelling, notably of limbs or genital tissues."
+    ],
+    [
+      "Prevention",
+      "Prevent mosquito bites and reduce vector breeding; community programmes help interrupt transmission."
+    ]
+  ],
+  "Plasmodium Life Cycle": [
+    [
+      "Human entry",
+      "Female Anopheles injects sporozoites; they travel to the liver."
+    ],
+    [
+      "Liver schizogony",
+      "Asexual multiplication in hepatocytes yields merozoites."
+    ],
+    [
+      "RBC cycle",
+      "Merozoites enter erythrocytes; repeated multiplication and rupture release merozoites and haemozoin."
+    ],
+    [
+      "Mosquito uptake",
+      "Some blood-stage parasites become gametocytes; a mosquito ingests them."
+    ],
+    [
+      "Fertilisation and oocyst",
+      "Gametes fuse in the mosquito gut → zygote → ookinete → oocyst at the gut wall."
+    ],
+    [
+      "Sporogony",
+      "Sporozoites form in the oocyst and migrate to salivary glands; the next bite restarts the cycle."
+    ]
+  ],
+  "Malaria": [
+    [
+      "Pathogen",
+      "Plasmodium is a protozoan parasite; P. falciparum may cause severe malaria."
+    ],
+    [
+      "Vector",
+      "Infected female Anopheles mosquito. Humans are the intermediate host; the mosquito is the definitive host."
+    ],
+    [
+      "Human infection",
+      "Sporozoites enter humans, multiply in liver cells and produce merozoites that invade RBCs."
+    ],
+    [
+      "Characteristic fever",
+      "Rupture of infected erythrocytes releases haemozoin and other parasite material, linked with recurring chills and fever."
+    ],
+    [
+      "Return to mosquito",
+      "A mosquito ingests gametocytes; sexual reproduction and development occur in the mosquito."
+    ],
+    [
+      "Prevention and diagnosis",
+      "Mosquito-bite prevention and vector control reduce infection; blood films or rapid diagnostic tests can detect malaria."
+    ]
+  ],
+  "Vaccination and Immunisation": [
+    [
+      "Vaccination",
+      "Administration of antigenic material or instructions that stimulate a protective immune response."
+    ],
+    [
+      "Artificial active immunity",
+      "The recipient makes their own immune response and can develop antigen-specific memory."
+    ],
+    [
+      "Primary response",
+      "First antigen encounter activates naive lymphocytes and produces effector and memory cells."
+    ],
+    [
+      "Booster response",
+      "Repeat antigen exposure can rapidly activate memory cells, producing a stronger response."
+    ],
+    [
+      "Passive immunity",
+      "Ready-made antibodies provide immediate but generally short-lived protection without establishing the recipient’s own memory."
+    ],
+    [
+      "NEET examples",
+      "Vaccination is artificial active immunity; maternal IgG and colostrum IgA are natural passive immunity."
+    ]
+  ],
+  "Primary and Secondary Immune Response": [
+    [
+      "First exposure",
+      "Naive antigen-specific B and T lymphocytes are activated; a primary response develops."
+    ],
+    [
+      "Primary pattern",
+      "Longer lag, usually lower antibody peak; IgM is often the first antibody class produced."
+    ],
+    [
+      "Memory formation",
+      "Some activated B and T cells become long-lived antigen-specific memory lymphocytes."
+    ],
+    [
+      "Repeat exposure",
+      "Memory cells rapidly generate effector cells; the secondary response is anamnestic."
+    ],
+    [
+      "Secondary pattern",
+      "Usually shorter lag, higher antibody titre and longer persistence; class-switched antibodies often predominate."
+    ],
+    [
+      "Vaccination",
+      "Vaccines establish memory; boosters can reactivate it for a faster protective response."
+    ]
+  ],
+  "Antigens and Antibodies": [
+    [
+      "Antigen and epitope",
+      "An antigen is recognised by immune receptors; the epitope is the specific part recognised."
+    ],
+    [
+      "Antibody origin",
+      "Activated B lymphocytes differentiate into plasma cells that secrete antibodies."
+    ],
+    [
+      "Structure",
+      "A typical antibody monomer has two heavy and two light chains (H₂L₂), with antigen-binding tips."
+    ],
+    [
+      "Specific binding",
+      "The paratope of an antibody binds a matching epitope; Fc regions help recruit effector functions."
+    ],
+    [
+      "Immunoglobulin classes",
+      "IgM: early response; IgG: placental transfer; IgA: mucosal secretions; IgE: allergy; IgD: B-cell receptor."
+    ],
+    [
+      "Antibody actions",
+      "Neutralisation, agglutination, opsonisation and complement activation help defend against pathogens."
+    ]
+  ]
+};
+  const healthRenderers = {
+    'Ascariasis': [ascariasis,'ascariasisSheet'],
+    'Filariasis': [filariasis,'filariasisSheet'],
+    'Plasmodium Life Cycle': [plasmodiumLifeCycle,'plasmodiumLifeCycleSheet'],
+    'Malaria': [malaria,'malariaSheet'],
+    'Vaccination and Immunisation': [vaccinationAndImmunisation,'vaccinationImmunisationSheet'],
+    'Primary and Secondary Immune Response': [primarySecondaryImmuneResponse,'primarySecondaryImmuneSheet'],
+    'Antigens and Antibodies': [antigensAndAntibodies,'antigensAntibodiesSheet']
+  };
+  function renderHealth(main) {
+    const [mount,id] = healthRenderers[route.topic];
+    mount(main);
+    const sheet = document.getElementById(id);
+    if (!sheet || sheet.parentElement !== main || sheet.dataset.conceptId !== route.id) return false;
+    sheet.classList.add('zoo-health-revision');
+    sheet.style.setProperty('display','block','important');
+    const embeddedHero = sheet.querySelector('.zoo-acquired-hero');
+    if (embeddedHero) {
+      hide(main.querySelector(':scope > .hero'));
+      embeddedHero.classList.add('hero');
+      const heading=embeddedHero.querySelector('h1,h2');
+      if(heading)heading.textContent=route.topic;
+    }
+    const map=el('div','sum-map zoo-health-map');
+    map.dataset.topic=route.topic;map.dataset.subject='zoology';
+    map.setAttribute('role','region');map.setAttribute('aria-label',route.topic+' mind map');
+    const head=el('div','sum-map-head');
+    head.append(el('h2','sum-map-heading','Interactive mind map'),el('p','sum-map-caption','Select any branch to expand or collapse its explanation.'));
+    const graph=el('div','sum-map-graph');
+    const hub=el('div','sum-map-hub');
+    hub.append(el('span','sum-map-kicker','HUMAN HEALTH AND DISEASE'),el('strong','sum-map-title',route.topic));
+    const tree=el('div','sum-map-tree');tree.setAttribute('role','list');
+    healthMaps[route.topic].forEach(([label,fact],i)=>{
+      const node=el('div','sum-map-node');node.dataset.branch=String(i);node.setAttribute('role','listitem');
+      const detail=el('details','sum-map-detail');detail.open=true;
+      detail.append(el('summary','sum-map-label',label),el('p','sum-map-fact',fact));
+      node.append(detail);tree.append(node);
+    });
+    graph.append(hub,tree);map.append(head,graph);
+    if(embeddedHero)embeddedHero.after(map);else sheet.prepend(map);
+    const footer=el('nav','learning-links zoo-health-footer');
+    footer.setAttribute('aria-label','Lesson footer navigation');
+    const query='?'+new URLSearchParams({concept:route.topic,conceptId:route.id});
+    for (const [file,label] of [['zoology-home.html','Zoology pathway'],['zoology-quicklearn.html','Quick Learn'],['zoology-mcq.html','Practice']]) {
+      const a=el('a','',label);a.href='/'+file+(file==='zoology-home.html'?'':query);footer.append(a);
+    }
+    sheet.append(footer);
+    document.title=route.topic+' | Cheat Sheet | SkillUp';
+    return sheet.querySelectorAll('.zoo-acquired-question,.zoo-ag-question').length === 8;
   }
 
   function run() {
@@ -2443,13 +2693,11 @@
     if(route.topic === 'Health and Disease')healthAndDisease(main);
     if(route.topic === 'Innate Immunity')innateImmunity(main);
     if(route.topic === 'Acquired Immunity')acquiredImmunity(main);
-    if(route.topic === 'Primary and Secondary Immune Response')primarySecondaryImmuneResponse(main);
-    if(route.topic === 'Vaccination and Immunisation')vaccinationAndImmunisation(main);
-    if(route.topic === 'Antigens and Antibodies')antigensAndAntibodies(main);
-    if(route.topic === 'Malaria')malaria(main);
-    if(route.topic === 'Plasmodium Life Cycle')plasmodiumLifeCycle(main);
-    if(route.topic === 'Filariasis')filariasis(main);
-    if(route.topic === 'Ascariasis')ascariasis(main);
+    if(route.unit === 'Human Health and Disease' && Object.hasOwn(healthRenderers,route.topic)){
+      if(!renderHealth(main)){
+        unavailable(main,'This concept’s lesson could not load. Please use Quick Learn or Practice.');return;
+      }
+    }
     if(route.unit === 'Evolution' && Object.hasOwn(evolutionLessons,route.topic)){
       if(!evolution(main,evolutionLessons[route.topic])){
         unavailable(main,'This concept’s lesson could not load. Please use Quick Learn or Practice.');return;

@@ -13398,3 +13398,25 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  if(nav)host.replaceChildren(nav,root);else host.replaceChildren(root);
 })();
 </script>
+
+
+<!-- NATURAL-SELECTION-FITNESS-ACCURACY-PATCH-20261230 -->
+<script>
+(function(){
+ const p=new URLSearchParams(location.search),k=(p.get('concept')||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ if(k!=='naturalselectionandfitness'||document.getElementById('su-sf-accuracy-patch'))return;
+ const root=document.getElementById('su-selection-fitness');if(!root)return;
+ const patch=document.createElement('div');patch.id='su-sf-accuracy-patch';
+ patch.innerHTML=`
+ <section class="card"><h2>3A. Conditions required for evolution by natural selection</h2>
+ <ul><li><b>Variation:</b> individuals in a population differ in a trait.</li><li><b>Heritability:</b> at least part of the variation is genetically inherited.</li><li><b>Differential reproductive success:</b> individuals with some heritable variants contribute more offspring to later generations.</li></ul>
+ <div class="callout"><b>Remember:</b> Selection does not create the useful variation on demand. Mutation and recombination generate new genetic variation; selection changes the relative contribution of variants over generations.</div></section>
+ <section class="card"><h2>3B. Relative fitness and selection coefficient</h2>
+ <p>In a simple population-genetics model, the genotype with the highest fitness is assigned relative fitness <b>1</b>. Other genotypes are expressed relative to it.</p>
+ <div class="callout"><b>Relative fitness:</b> (w_i = W_i / W_{max}) &nbsp; • &nbsp; <b>Selection coefficient:</b> (s_i = 1-w_i)</div>
+ <ul><li>A genotype with relative fitness 1 has the highest reproductive contribution in that comparison.</li><li>A positive selection coefficient indicates a fitness disadvantage relative to the reference genotype.</li><li>These are model measures; real fitness depends on the environment and the life-history stage being measured.</li></ul></section>`;
+ const target=Array.from(root.querySelectorAll('h2')).find(h=>h.textContent.includes('Three patterns of natural selection'));
+ if(target)target.closest('section').before(patch);else root.appendChild(patch);
+ const style=document.createElement('style');style.textContent='#su-selection-fitness .flow div{min-height:76px;display:flex;align-items:center;justify-content:center}#su-selection-fitness .callout{overflow-wrap:anywhere}';root.appendChild(style);
+})();
+</script>

@@ -11,6 +11,7 @@ on:
       - 'question-banks/**'
       - '.github/scripts/rewrite-question-bank-paths.py'
       - 'tests/zoology-cheat-route-audit.cjs'
+      - 'tests/zoology-evolution-revision.cjs'
       - '.github/workflows/zoology-cheat-route-audit.yml'
   workflow_dispatch:
 permissions:
@@ -30,6 +31,7 @@ jobs:
       - name: Audit every syllabus route and Pancreas study modes
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/zoology-audit-server.log 2>&1 &
+          node tests/zoology-evolution-revision.cjs
           node tests/zoology-cheat-route-audit.cjs
       - uses: actions/upload-artifact@v4
         if: always()

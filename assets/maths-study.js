@@ -33,19 +33,24 @@
     h.classList.add('su-mp-header');
     row.classList.add('su-mp-header-row');
     const links=$$('a[href]',row).filter(a=>!a.closest('.home-menu,.home-menu-panel'));
-    const back=links.find(isHome)||links.find(a=>a.classList.contains('back')||/^\s*←/.test(a.textContent))||document.createElement('a');
-    back.href=links.find(isHome)?.getAttribute('href')||'maths-home.html';
+    let brand=$('.brand',row)||Array.from(row.children).find(el=>/^(B|STRONG)$/.test(el.tagName)&&/skillup/i.test(el.textContent));
+    const back=links.find(a=>a!==brand&&(a.classList.contains('back')||/^\s*←/.test(a.textContent)))||links.find(a=>a!==brand&&isHome(a))||document.createElement('a');
+    const homeHref=links.find(isHome)?.getAttribute('href')||'maths-home.html';
+    back.href=homeHref;
+    back.classList.remove('brand');
     back.classList.add('back','su-mp-back');
     back.textContent='←';
     back.removeAttribute('aria-labelledby');back.setAttribute('aria-label','Back to Maths path');
-    if(back.parentElement!==row)row.prepend(back);
+    row.prepend(back);
     // Header links are consolidated into the two topic buttons below.
-    for(const a of links)if(a!==back&&(modeLink(a)||isHome(a)))a.remove();
-    let brand=$('.brand',row)||Array.from(row.children).find(el=>/^(B|STRONG)$/.test(el.tagName)&&/skillup/i.test(el.textContent));
-    if(!brand){brand=document.createElement('span');back.after(brand);}
+    for(const a of links)if(a!==back&&a!==brand&&(modeLink(a)||isHome(a)))a.remove();
+    if(!brand||brand===back){brand=document.createElement('span');}
+    else if(brand.matches('a')){
+      const replacement=document.createElement('span');brand.replaceWith(replacement);brand=replacement;
+    }
     brand.classList.add('brand');
     brand.replaceChildren(document.createTextNode('SkillUp '),Object.assign(document.createElement('span'),{textContent:'Maths'}));
-    if(brand.parentElement!==row)back.after(brand);
+    back.after(brand);
     // Old menus and redundant labels are not part of the new topic navigation.
     for(const el of Array.from(row.children))if(el!==brand&&el!==back&&!(el.matches('#xp,#streak,#hearts')||$('#xp,#streak,#hearts',el)))el.classList.add('su-ms-header-extra');
     return h;

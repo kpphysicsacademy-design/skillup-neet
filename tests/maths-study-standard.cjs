@@ -71,11 +71,12 @@ async function check(page,file,width,fullWidth){
    await page.close();
   }
   // Every existing study route: verified two-mode navigation and touch targets.
-  let i=0;const warnings=[];
+  let i=0;const warnings=[],errors=[];
   await Promise.all(Array.from({length:4},async()=>{
    const page=await prepare(browser,390);
-   try{while(i<files.length){const f=files[i++];await check(page,f,390,false);const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(overflow>1)warnings.push([f,overflow]);}}finally{await page.close()}
+   try{while(i<files.length){const f=files[i++];try{await check(page,f,390,false);const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(overflow>1)warnings.push([f,overflow]);}catch(e){errors.push([f,e.message]);}}}finally{await page.close()}
   }));
+  if(errors.length)throw Error('Study navigation audit failures: '+JSON.stringify(errors));
   console.log('PASS all standalone study navigation at 390px',files.length);
   if(warnings.length)console.warn('Existing study content overflow outside the standard navigation:',JSON.stringify(warnings));
   const page=await prepare(browser,390);

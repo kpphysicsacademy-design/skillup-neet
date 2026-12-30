@@ -40,10 +40,10 @@ const representative=[
       await page.waitForSelector('html[data-maths-practice-ready="true"]');
       const nav=page.locator('.su-mp-modes');
       assert.equal(await nav.count(),1,name+' navigation');
-      assert.deepEqual(await nav.locator(':scope > *').allTextContents(),['Quiz','Learn','Simulator'],name+' labels');
-      const rects=await nav.locator(':scope > *').evaluateAll(xs=>xs.map(x=>{const r=x.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));
+      assert.deepEqual(await nav.locator(':scope > :visible').allTextContents(),['Learn','Simulator'],name+' labels');
+      const rects=await nav.locator(':scope > :visible').evaluateAll(xs=>xs.map(x=>{const r=x.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));
       assert.ok(rects.every(r=>r.h>=44&&r.w>0&&Math.abs(r.y-rects[0].y)<1),name+' touch targets');
-      assert.ok(Math.abs(rects[0].w-rects[2].w)<2,name+' equal navigation widths');
+      assert.ok(Math.abs(rects[0].w-rects[1].w)<2,name+' equal navigation widths');
       assert.equal(await page.locator('.su-mp-header .su-mp-back').count(),1,name+' single Back');
       assert.equal(await page.locator('.su-mp-header .brand').innerText(),'SkillUp Maths');
       assert.equal(await page.locator('#skillup-unified-learning-theme,#skillup-chemistry-quiz-theme,.su-maths-standard-header').count(),0,name+' competing themes');
@@ -54,7 +54,7 @@ const representative=[
           else assert.equal(await nav.locator('[aria-disabled="true"]').filter({hasText:label}).count(),1);
         }
       }else{
-        assert.ok(await page.locator('#tabquiz').isVisible());
+        assert.ok(!(await page.locator('#tabquiz').isVisible()),name+' current Quiz must be hidden');
         assert.ok(await page.locator('#tablearn').isVisible());
         assert.ok(await page.locator('#tabsimulator').isVisible());
       }
@@ -80,10 +80,13 @@ const representative=[
   const question=await page.locator('#question').textContent();
   await page.locator('#tablearn').click();
   assert.ok(await page.locator('#learnPanel').isVisible());
+  assert.deepEqual(await page.locator('.su-mp-modes > :visible').allTextContents(),['Quiz','Simulator']);
   await page.locator('#tabsimulator').click();
   assert.ok(await page.locator('#simulatorPanel').isVisible());
+  assert.deepEqual(await page.locator('.su-mp-modes > :visible').allTextContents(),['Quiz','Learn']);
   await page.locator('#tabquiz').click();
   assert.ok(await page.locator('#quizPanel').isVisible());
+  assert.deepEqual(await page.locator('.su-mp-modes > :visible').allTextContents(),['Learn','Simulator']);
   assert.equal(await page.locator('#question').textContent(),question);
   console.log('PASS standalone question flow and integrated learning-mode round trip');
  }finally{await browser.close();}

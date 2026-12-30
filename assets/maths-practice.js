@@ -81,10 +81,6 @@
     const nav = document.createElement('nav');
     nav.className = 'topic-actions su-mp-modes';
     nav.setAttribute('aria-label','Learning modes');
-    const current = document.createElement('span');
-    current.textContent = 'Quiz';
-    current.setAttribute('aria-current','page');
-    nav.append(current);
     for (const [mode,label] of [['learn','Learn'],['simulator','Simulator']]) {
       const href = route[mode];
       const verified = href && findTarget(href,mode);

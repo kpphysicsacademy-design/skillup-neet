@@ -6,7 +6,7 @@ const path=require('node:path');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..');
 const registry=JSON.parse(fs.readFileSync(path.join(root,'assets/maths-practice-routes.json'),'utf8'));
-const files=fs.readdirSync(root).filter(f=>/^maths-.+-(quiz|practice)\.html$/i.test(f)).sort();
+const files=fs.readdirSync(root).filter(f=>/^maths-.+-(quiz|practice)\.html$/i.test(f)||f==='maths-chord-properties-class9-quiz-archive.html').sort();
 assert.deepEqual(Object.keys(registry).sort(),files);
 assert.ok(files.length>=430);
 for(const file of files){
@@ -50,7 +50,11 @@ const representative=[
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' horizontal overflow '+width);
       if(!registry[name].integrated){
         for(const [mode,label] of [['learn','Learn'],['simulator','Simulator']]){
-          if(registry[name][mode]) assert.equal(await nav.getByRole('link',{name:label,exact:true}).getAttribute('href'),registry[name][mode]);
+          if(registry[name][mode]) {
+            const href=await nav.getByRole('link',{name:label,exact:true}).getAttribute('href');
+            if(registry[name].contextModes?.includes(mode)) assert.equal(new URL(href,'http://127.0.0.1:8765').searchParams.get('fromQuiz'),name);
+            else assert.equal(href,registry[name][mode]);
+          }
           else assert.equal(await nav.locator('[aria-disabled="true"]').filter({hasText:label}).count(),1);
         }
       }else{

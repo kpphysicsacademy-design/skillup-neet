@@ -1,6 +1,6 @@
 /* SkillUp Maths shared header — consistent navigation and sizing across Maths pages. */
 (function(){
-  if (/^\/maths-[^/]+-(?:quiz|practice)\.html$/i.test(location.pathname)) return;
+  if (/^\/maths-[^/]+-(?:quiz|practice|learn|simulator)\.html$/i.test(location.pathname) || location.pathname === '/maths-chord-properties-class9-quiz-archive.html') return;
   function apply(){
     if(document.querySelector('.su-maths-standard-header'))return;
     var header=document.querySelector('header');

@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const file = location.pathname.split('/').pop();
-  if (!/^maths-.+-(?:quiz|practice)\.html$/i.test(file)) return;
+  if (!/^maths-.+-(?:quiz|practice)\.html$/i.test(file) && file !== 'maths-chord-properties-class9-quiz-archive.html') return;
   const root = document.documentElement;
   root.classList.add('su-maths-practice');
   const $ = (s, el = document) => el.querySelector(s);
@@ -74,7 +74,7 @@
     const links = $$('a[href]').filter(a => ['learn','simulator'].some(m => findTarget(a.href,m)));
     let route = {}, registryLoaded = false;
     try {
-      const response = await fetch('/assets/maths-practice-routes.json?v=20261231-maths-practice-v1');
+      const response = await fetch('/assets/maths-practice-routes.json?v=20261231-maths-study-v2');
       if (!response.ok) throw new Error('Route registry unavailable');
       route = (await response.json())[file] || {}; registryLoaded = true;
     } catch(e) { console.warn('Maths practice route registry:', e.message); }
@@ -90,7 +90,15 @@
       const a = original || fallback || (verified ? document.createElement('a') : null);
       if (a) {
         const parent = a.parentElement;
-        if (verified) a.setAttribute('href',href);
+        if (verified) {
+          let destination=href;
+          if (route.contextModes?.includes(mode)) {
+            const url=new URL(href,location.href);
+            url.searchParams.set('fromQuiz',file);
+            destination=url.pathname+url.search+url.hash;
+          }
+          a.setAttribute('href',destination);
+        }
         a.textContent = label;
         a.removeAttribute('aria-labelledby');
         a.setAttribute('aria-label',label);

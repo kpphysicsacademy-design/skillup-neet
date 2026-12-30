@@ -12,6 +12,7 @@ on:
       - '.github/scripts/rewrite-question-bank-paths.py'
       - 'tests/zoology-cheat-route-audit.cjs'
       - 'tests/zoology-evolution-revision.cjs'
+      - 'tests/zoology-health-revision.cjs'
       - '.github/workflows/zoology-cheat-route-audit.yml'
   workflow_dispatch:
 permissions:
@@ -32,6 +33,7 @@ jobs:
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/zoology-audit-server.log 2>&1 &
           node tests/zoology-evolution-revision.cjs
+          node tests/zoology-health-revision.cjs
           # Test the exact production HTML transformation that runs during Pages deployment.
           cp zoology-topic-cheat-sheet.html /tmp/zoology-cheat-source.html
           python3 - <<'PY'
@@ -45,6 +47,7 @@ jobs:
           seo.normalize_page(Path("zoology-topic-cheat-sheet.html").resolve(), Path.cwd())
           PY
           node tests/zoology-evolution-revision.cjs
+          node tests/zoology-health-revision.cjs
           mv /tmp/zoology-cheat-source.html zoology-topic-cheat-sheet.html
           node tests/zoology-cheat-route-audit.cjs
       - uses: actions/upload-artifact@v4

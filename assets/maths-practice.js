@@ -96,6 +96,8 @@
         const parent = a.parentElement;
         if (verified) a.setAttribute('href',href);
         a.textContent = label;
+        a.removeAttribute('aria-labelledby');
+        a.setAttribute('aria-label',label);
         nav.append(a);
         if (parent && parent !== hero && parent !== document.body && parent !== document.querySelector('main') && !parent.children.length && !parent.textContent.trim() && parent.matches('nav,.topic-actions,.topic-links,.study-links,.links')) parent.remove();
         for (const duplicate of links) {

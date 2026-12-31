@@ -1,0 +1,31 @@
+name: Profile dashboard qualification
+on:
+  pull_request:
+    paths:
+      - 'profile.html'
+      - 'assets/skillup-profile.css'
+      - 'assets/skillup-profile.js'
+      - 'tests/profile-dashboard.cjs'
+      - 'central-auth.js'
+      - 'firestore.rules'
+      - 'shared-nav.js'
+      - 'assets/skillup-footer-nav.js'
+      - '.github/workflows/profile-dashboard.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Validate profile statistics, private account switching and five viewports
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/profile-dashboard-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/profile.html >/dev/null && break; sleep 1; done
+          node tests/profile-dashboard.cjs

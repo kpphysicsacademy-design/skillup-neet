@@ -1,0 +1,30 @@
+name: Shared subject intro qualification
+on:
+  pull_request:
+    paths:
+      - 'maths-home.html'
+      - 'physics-home-fast.html'
+      - 'chemistry-home.html'
+      - 'zoology-home.html'
+      - 'botany-home.html'
+      - 'assets/skillup-subject-intro.css'
+      - 'tests/subject-intro-browser.cjs'
+      - '.github/workflows/subject-intro-design.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Validate five subjects at five viewport widths
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/subject-intro-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/maths-home.html >/dev/null && break; sleep 1; done
+          node tests/subject-intro-browser.cjs

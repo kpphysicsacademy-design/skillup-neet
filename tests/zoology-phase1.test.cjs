@@ -14,7 +14,7 @@ const ctx={};vm.createContext(ctx);vm.runInContext(home.slice(start,end),ctx);
 test('all catalog IDs unique',()=>{assert.equal(new Set(ctx.a.map(x=>x.id)).size,ctx.a.length);assert.equal(ctx.units.length,14);});
 test('Biodiversity titles have distinct IDs',()=>{const rows=ctx.a.filter(x=>x.c==='Biodiversity');assert.equal(rows.length,2);assert.notEqual(rows[0].id,rows[1].id);});
 test('resume uses the full catalog and resolves duplicate legacy Biodiversity records deterministically',()=>{
- assert.ok(home.includes('Math.max(I,target.ix)'));
+ assert.match(home,/render\(target\?target\.u:null\)/,'resume must render and open the resolved unit, including late catalogue concepts');
  assert.ok(ctx.a.at(-1).ix>20);
  const start=home.indexOf('function resolveResumeTarget('),end=home.indexOf('var target=resolveResumeTarget',start);
  assert.ok(start>=0&&end>start);
@@ -408,7 +408,8 @@ test('catalogue search tolerates punctuation and preserves unit identity',()=>{
  assert.ok(c.matchingConcepts('Biodiversity','1').some(row=>row.c==='Biodiversity'));
  assert.equal(c.matchingConcepts('nonexistentxyz','').length,0);
  assert.match(home,/id="unitPicker"/);
- assert.match(home,/id="loadMore"/);
+ assert.match(home,/id="toggleUnits"/);
+ assert.match(home,/id="resetFilters"/);
 });
 test('Quick Learn cannot navigate or reveal before its bank loads',()=>{
  assert.match(quickLearn,/id="reveal"[^>]*disabled[^>]*aria-expanded="false"/);

@@ -14,8 +14,10 @@ assert.deepEqual(JSON.parse(JSON.stringify(units.map(([u,ts])=>[u,ts.map(t=>t[0]
 const url=r=>origin+'/zoology-topic-cheat-sheet.html?'+new URLSearchParams({concept:r.topic,conceptId:r.id});
 const results=[],failures=[];
 async function inspect(page,r) {
-  await page.goto(url(r),{waitUntil:'domcontentloaded',timeout:45000});
+  await page.goto(url(r),{waitUntil:'load',timeout:45000});
   await page.waitForFunction(()=>['ready','missing','invalid'].includes(document.documentElement.dataset.zooRevisionState),{},{timeout:10000});
+  // Legacy lesson initializers can run in a zero-delay load timer. Audit the settled view too.
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   return page.evaluate(({fallbackOwners})=>{
     const visible=e=>!!e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
     const main=document.querySelector('main'),clean=s=>String(s||'').replace(/\s+/g,' ').trim();

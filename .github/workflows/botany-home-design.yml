@@ -1,0 +1,29 @@
+name: Botany home design qualification
+on:
+  pull_request:
+    paths:
+      - 'botany-home.html'
+      - 'shared-nav.js'
+      - 'assets/skillup-footer-nav.js'
+      - 'tests/botany-home-browser.cjs'
+      - '.github/workflows/botany-home-design.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Audit existing Chapter 2 content and progress contract
+        run: node scripts/audit-botany-ch2.cjs
+      - name: Verify Botany homepage layout, routes and existing chapter progress
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/botany-home-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/botany-home.html >/dev/null && break; sleep 1; done
+          node tests/botany-home-browser.cjs

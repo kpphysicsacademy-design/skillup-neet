@@ -44,23 +44,70 @@
   function removeLegacy(main) {
     for(const el of main.children) if(!el.matches('nav,script,style,footer,.foot,.hero,.learning-links'))hide(el);
   }
-  function unavailable(main, reason) {
-    removeLegacy(main);
-    // An invalid/mismatched ID must not send a student to another concept's practice.
-    if(!route)main.querySelectorAll('nav.learning-links').forEach(hide);
-    const hero = main.querySelector('.hero');
-    if(hero) {
-      hero.style.setProperty('display','block','important');
-      const intro = hero.querySelector('p'); if(intro)intro.textContent = 'Topic-specific revision notes are not available.';
+  // Resolve all study actions against the canonical unit-qualified route.
+  const studyTargets = [['zoology-quicklearn.html','Quick Learn'],['zoology-mcq.html','Practice']];
+  function studyLink(file,label) {
+    const a=el('a','',label);a.href='/'+file+'?'+new URLSearchParams({concept:route.topic,conceptId:route.id});
+    a.style.setProperty('display','inline-flex','important');return a;
+  }
+  function repairStudyLinks(main) {
+    if(!route)return;
+    for(const a of main.querySelectorAll('a[href]')){
+      const u=new URL(a.href,location.href);
+      if(!/\/zoology-(?:mcq|quicklearn)\.html$/.test(u.pathname))continue;
+      if(u.searchParams.get('concept')===route.topic&&u.searchParams.get('conceptId')===route.id)continue;
+      u.searchParams.set('concept',route.topic);u.searchParams.set('conceptId',route.id);
+      a.setAttribute('href',u.pathname+u.search+u.hash);
     }
-    const section = document.createElement('section');
-    section.id = 'zooRevisionUnavailable';section.className = 'card zoo-revision-unavailable';
-    section.setAttribute('role','status');section.style.setProperty('display','block','important');
-    const heading = document.createElement('h2');heading.textContent = route ? 'Cheat sheet coming soon' : 'Concept not found';
-    const p = document.createElement('p');p.textContent = reason;
-    const home = document.createElement('a');home.href = '/zoology-home.html';home.textContent = 'Browse Zoology concepts';
-    section.append(heading,p,home);main.insertBefore(section,main.querySelector('.foot') || null);
-    setStatus(route ? 'missing' : 'invalid');
+    const missing=studyTargets.filter(([file])=>![...main.querySelectorAll('a[href]')].some(a=>visible(a)&&
+      new URL(a.href,location.href).pathname.endsWith('/'+file)));
+    if(!missing.length)return;
+    let nav=main.querySelector(':scope > .zoo-restored-links');
+    if(!nav){
+      nav=el('nav','learning-links revision-links zoo-restored-links');
+      nav.setAttribute('aria-label','Additional learning resources');
+      nav.style.setProperty('display','flex','important');
+      nav.style.setProperty('visibility','visible','important');
+      main.prepend(nav);
+    }
+    for(const [file,label] of missing){
+      const existing=[...nav.querySelectorAll('a[href]')].find(a=>new URL(a.href).pathname.endsWith('/'+file));
+      if(!existing)nav.append(studyLink(file,label));
+    }
+  }
+  let unavailableReason='';
+  function unavailable(main, reason) {
+    unavailableReason=reason;
+    // The fallback is the sole lesson view for an unreviewed or invalid route.
+    // Legacy topic scripts may replace main on load; restore this exact view
+    // without deleting their source, or exposing an unrelated lesson.
+    for(const child of main.children){
+      if(!child.matches('script,style,footer,.foot,#zooRevisionUnavailable') &&
+        child.style.getPropertyValue('display')!=='none')hide(child);
+    }
+    let section=main.querySelector(':scope > #zooRevisionUnavailable');
+    if(!section){
+      section=el('section','card zoo-revision-unavailable');
+      section.id='zooRevisionUnavailable';section.setAttribute('role','status');
+      section.style.setProperty('display','block','important');
+      section.style.setProperty('visibility','visible','important');
+      section.append(el('h2','',route?route.topic:'Concept not found'),
+        el('h3','',route?'Cheat sheet coming soon':'Choose a Zoology concept'),el('p','',reason));
+      if(route){
+        const nav=el('nav','learning-links');
+        nav.setAttribute('aria-label','Learning resources');
+        nav.style.setProperty('display','flex','important');
+        nav.style.setProperty('flex-wrap','wrap');
+        for(const [file,label] of studyTargets)nav.append(studyLink(file,label));
+        section.append(nav);
+      }
+      const home=el('a','','Browse Zoology concepts');home.href='/zoology-home.html';section.append(home);
+      main.insertBefore(section,main.querySelector(':scope > .foot')||null);
+    } else if(!visible(section)){
+      section.style.setProperty('display','block','important');
+      section.style.setProperty('visibility','visible','important');
+    }
+    if(root.dataset.zooRevisionState!==(route?'missing':'invalid'))setStatus(route?'missing':'invalid');
   }
   function pancreas(main) {
     removeLegacy(main);
@@ -2648,28 +2695,6 @@
       location.replace(canonical.href);return;
     }
     for(const [section,owner] of Object.entries(fallbackOwners))if(owner!==route.topic)hide(document.getElementById(section));
-    // Repair every existing study link without replacing the student's quiz or question bank.
-    for(const a of main.querySelectorAll('a[href]')){
-      const u=new URL(a.href,location.href);
-      if(!/\/zoology-(?:mcq|quicklearn)\.html$/.test(u.pathname))continue;
-      if(u.searchParams.get('concept')===route.topic&&u.searchParams.get('conceptId')===route.id)continue;
-      u.searchParams.set('concept',route.topic);u.searchParams.set('conceptId',route.id);
-      a.setAttribute('href',u.pathname+u.search+u.hash);
-    }
-    // Some bespoke legacy layouts have only one study action or hide the shared navigation.
-    // Restore only missing visible actions, without disturbing a working custom control.
-    const missingLinks = [['zoology-quicklearn.html','Quick Learn'],['zoology-mcq.html','Practice']].filter(([file]) =>
-      ![...main.querySelectorAll('a[href]')].some(a => visible(a) && new URL(a.href).pathname.endsWith('/'+file)));
-    if(missingLinks.length){
-      const nav=document.createElement('nav');nav.className='learning-links revision-links zoo-restored-links';
-      nav.setAttribute('aria-label','Additional learning resources');
-      nav.style.setProperty('display','flex','important');
-      for(const [file,label] of missingLinks){
-        const a=document.createElement('a');a.href='/'+file+'?'+new URLSearchParams({concept:route.topic,conceptId:route.id});
-        a.textContent=label+' ↗';a.style.setProperty('display','inline-flex','important');nav.append(a);
-      }
-      main.prepend(nav);
-    }
     if(!isPublished(route)){unavailable(main,'This concept has no published cheat-sheet lesson yet. Use its existing practice or Quick Learn links if available.');return;}
     if(route.topic === 'Pancreas and Islets')pancreas(main);
     if(route.topic === 'Pineal and Thymus')pinealThymus(main);
@@ -2709,7 +2734,32 @@
       bodyText(el).length >= 100);
     if(!content.length){unavailable(main,'This concept has no published cheat-sheet lesson yet. Use its existing practice or Quick Learn links if available.');return;}
     content.forEach(el=>el.dataset.zooRevisionContent=route.id);
+    repairStudyLinks(main);
     setStatus('ready');
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run();
+  function start(){
+    run();
+    const main=document.querySelector('main');
+    if(!main||!root.dataset.zooRevisionState)return;
+    function reconcile(){
+      const state=root.dataset.zooRevisionState;
+      if(state==='missing'||state==='invalid'){
+        unavailable(main,unavailableReason);
+      }else if(state==='ready'){
+        repairStudyLinks(main);
+      }
+    }
+    // Old inline lessons mount at DOMContentLoaded/load (some in a timer),
+    // and may replace the existing main or rewrite its study actions.
+    // Reconcile after each relevant mutation rather than rerendering a lesson
+    // or restarting quiz state. All writes above are idempotent.
+    const observer=new MutationObserver(records=>{
+      if(records.some(r=>r.target===main || r.type==='childList' ||
+        (r.target instanceof Element && r.target.matches('a[href],nav,.learning-links,#zooRevisionUnavailable'))))reconcile();
+    });
+    observer.observe(main,{childList:true,subtree:true,attributes:true,attributeFilter:['href','class','style','hidden']});
+    window.addEventListener('load',()=>{reconcile();setTimeout(reconcile,0);},{once:true});
+    window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

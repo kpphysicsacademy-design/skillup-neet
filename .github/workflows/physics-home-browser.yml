@@ -4,6 +4,9 @@ on:
     paths:
       - physics-home-fast.html
       - physics-400-concepts-base.js
+      - assets/skillup-physics-routes.js
+      - shared-nav.js
+      - assets/skillup-footer-nav.js
       - assets/skillup-physics-topic.css
       - .github/workflows/physics-home-browser.yml
 jobs:
@@ -20,7 +23,8 @@ jobs:
           python3 -m http.server 8765 > /tmp/physics-http.log 2>&1 &
           cat > /tmp/physics-qa/check.cjs <<'JS'
           const {chromium}=require('playwright');
-          const assert=require('node:assert/strict');
+          const assert=require('node:assert/strict'),fs=require('node:fs');
+          const routes=require(process.cwd()+'/assets/skillup-physics-routes.js');
           (async()=>{
             const browser=await chromium.launch();
             try {
@@ -30,6 +34,14 @@ jobs:
                 await page.route('**/central-auth.js',r=>r.fulfill({contentType:'application/javascript',body:`const user={uid:'layout-test'};let listener;window.SkillUpAuth={auth:{currentUser:user,onAuthStateChanged(fn){listener=fn;queueMicrotask(()=>fn(user));}},requireAuth:async()=>({user}),getProgress:async function(){return [{user_id:'layout-test',subject:'physics',topic:'physical_quantities_practice',quiz_state:{v:2,score:4,questionIds:[1,2,3,4,5],updatedAt:1}},{user_id:'layout-test',subject:'Physics',topic:'wave_motion_practice',quiz_state:{v:2,score:3,ids:[0,1,2],updatedAt:2}},{user_id:'other',subject:'physics',topic:'other_practice',quiz_state:{v:2,score:6,ids:[1,2,3,4,5,6],updatedAt:2}},{user_id:'layout-test',subject:'chemistry',topic:'other_practice',quiz_state:{v:2,score:5,ids:[1,2,3,4,5],updatedAt:2}},{user_id:'layout-test',subject:'physics',topic:'bad_practice',quiz_state:{v:2,score:9,ids:[1],updatedAt:2}}]}};window.testSignOut=()=>{window.SkillUpAuth.auth.currentUser=null;listener(null);};`}));
                 await page.goto('http://127.0.0.1:8765/physics-home-fast.html?v=12');
                 await page.locator('.chapter a').first().waitFor();
+                await page.locator('#skillup-footer-navigation').waitFor();
+                assert.equal(await page.locator('#skillup-footer-navigation .su-footer-tab').count(),5);
+                assert.equal(await page.locator('#skillup-footer-navigation [aria-current=page]').innerText(),'Learn');
+                assert.equal(await page.locator('#physicsUnits').textContent(),'20');
+                assert.equal(await page.locator('#physicsConcepts').textContent(),'400');
+                assert.equal(await page.locator('.unit').count(),20);
+                assert.equal(await page.locator('.unit[open]').count(),1);
+                assert.equal(await page.locator('#unitFilter option').count(),21);
                 await page.locator('#physics-path-xp[data-status="ready"]').waitFor();
                 assert.equal(await page.locator('#physics-path-xp-value').textContent(),'70','saved XP uses valid owner-scoped practice scores');
                 const checkHeader=()=>page.evaluate(()=>{
@@ -38,6 +50,11 @@ jobs:
                   return h.top>=-1&&h.top<=1&&items.every(r=>r.left>=0&&r.right<=innerWidth+1&&Math.abs((r.top+r.bottom)/2-(h.top+h.bottom)/2)<=2)&&items.every((r,i)=>i===0||r.left>=items[i-1].right-1);
                 });
                 assert(await checkHeader(),'brand, saved XP and menu share one row');
+                await page.locator('#home-menu-toggle').click();
+                assert.ok(await page.locator('#home-menu-panel').isVisible());
+                assert.equal(await page.locator('#home-menu-panel [role=menuitem]').count(),8);
+                await page.keyboard.press('Escape');
+                assert.ok(await page.locator('#home-menu-panel').isHidden());
                 await page.evaluate(()=>window.scrollTo({top:900,behavior:'instant'}));
                 await page.waitForFunction(()=>window.scrollY>200);
                 assert(await checkHeader(),'header and XP stay sticky while scrolling: '+JSON.stringify(await page.locator('.su-subject-header').evaluate(e=>({top:e.getBoundingClientRect().top,position:getComputedStyle(e).position,overflow:getComputedStyle(document.body).overflow,scrollY:window.scrollY}))));
@@ -46,27 +63,52 @@ jobs:
                 await page.evaluate(()=>window.scrollTo(0,0));
                 const expected=await page.evaluate(()=>window.SKILLUP_PHYSICS_400.flatMap(u=>u[2]));
                 assert.equal(expected.length,400);
-                for(let i=0;i<25;i++){
-                  if(await page.locator('.chapter a').count()===400)break;
-                  await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
-                  await page.waitForTimeout(150);
-                }
                 const links=await page.locator('.chapter a').evaluateAll(es=>es.map(e=>({path:new URL(e.href).pathname,concept:new URL(e.href).searchParams.get('concept')})));
                 assert.deepEqual(links.map(x=>x.concept),expected);
                 assert(links.every(x=>x.path==='/physics-path-concept-3.html'));
+                for(const c of expected){assert.ok(routes.resolve(c),c);assert.ok(fs.existsSync(routes.resolve(c)),c+' destination');}
                 assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
                 assert.equal(await page.locator('.chapter a').first().evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');
+                await page.getByRole('button',{name:'Expand all',exact:true}).click();
+                assert.equal(await page.locator('.unit[open]').count(),20);
+                await page.getByRole('button',{name:'Collapse all',exact:true}).click();
+                assert.equal(await page.locator('.unit[open]').count(),0);
+                await page.locator('#unit-1 summary').focus();
+                await page.keyboard.press('Enter');
+                assert.equal(await page.locator('.unit[open]').count(),1);
+                assert.ok(await page.locator('.chapter a').first().isVisible());
                 await page.locator('#q').fill('Physical quantities');
-                await page.locator('#searchBtn').click();
                 assert.equal(await page.locator('.chapter a').count(),1);
+                assert.equal(await page.locator('.unit[open]').count(),1);
+                assert.equal(await page.locator('#resultCount').textContent(),'1 concept · 1 unit');
                 await page.locator('#q').fill('zzzz-no-match');
-                await page.locator('#q').press('Enter');
                 assert.equal(await page.locator('.chapter a').count(),0);
                 assert(await page.locator('#empty').isVisible());
-                await page.locator('#q').fill('');
-                await page.locator('#searchBtn').click();
-                assert(await page.locator('.chapter a').count()>0);
-                console.log(width+'px: 400 curriculum links, layout and search passed');
+                assert(await page.locator('#toggleUnits').isDisabled());
+                await page.getByRole('button',{name:'Reset',exact:true}).click();
+                assert.equal(await page.locator('.chapter a').count(),400);
+                await page.getByLabel('Unit',{exact:true}).selectOption('13');
+                assert.equal(await page.locator('.chapter a').count(),20);
+                assert.equal(await page.locator('#unit-13[open]').count(),1);
+                await page.locator('#q').fill('wave');
+                assert.ok(await page.locator('.chapter a').count()>0);
+                assert.equal(await page.locator('.unit').count(),1);
+                assert.ok(await page.locator('#unit-13[open]').count());
+                await page.getByRole('button',{name:'Reset',exact:true}).click();
+                await page.getByLabel('Unit',{exact:true}).selectOption('20');
+                await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+                const last=await page.locator('.chapter a').last().boundingBox(),footer=await page.locator('#skillup-footer-navigation').boundingBox();
+                assert.ok(last.y+last.height<=footer.y,'last concept must not be obscured by footer');
+                const lastConcept=expected.at(-1);
+                await page.goto('http://127.0.0.1:8765/physics-home-fast.html?v=12&resumeConcept='+encodeURIComponent(lastConcept));
+                const resumed=page.locator('a.resume-highlight');
+                await resumed.waitFor();
+                assert.equal(await resumed.getAttribute('href'),routes.pathHref(lastConcept));
+                assert.equal(await page.locator('#unit-20[open]').count(),1);
+                await page.waitForFunction(()=>!new URLSearchParams(location.search).has('resumeConcept'));
+                assert.equal(new URL(page.url()).searchParams.get('v'),'12');
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+                console.log(width+'px: 400 preserved curriculum links, XP, menu, footer, expandable units, filters, keyboard and resume passed');
                 await page.close();
               }
             } finally {await browser.close();}

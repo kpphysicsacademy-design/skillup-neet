@@ -1,0 +1,28 @@
+name: Zoology home design qualification
+on:
+  pull_request:
+    paths:
+      - 'zoology-home.html'
+      - 'shared-nav.js'
+      - 'assets/skillup-footer-nav.js'
+      - 'assets/zoology-cheat-route.js'
+      - 'tests/zoology-home-browser.cjs'
+      - '.github/workflows/zoology-home-design.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Verify Zoology homepage layout, routes and existing XP
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/zoology-home-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/zoology-home.html >/dev/null && break; sleep 1; done
+          node tests/zoology-home-browser.cjs

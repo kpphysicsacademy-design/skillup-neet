@@ -1,0 +1,85 @@
+'use strict';
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const base='http://127.0.0.1:8765/';
+(async()=>{
+ const browser=await chromium.launch();
+ try{
+  for(const width of [320,360,390,768,1440]){
+   const page=await browser.newPage({viewport:{width,height:850},serviceWorkers:'block'});
+   await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+   await page.route('**/central-auth.js',r=>r.fulfill({contentType:'application/javascript',body:'window.SkillUpAuth={requireAuth:async href=>{window.authRequest=href;return {user:{uid:"chemistry-layout-fixture"}};}};'}));
+   await page.goto(base+'chemistry-home.html');
+   await page.waitForSelector('#skillup-footer-navigation');
+   await page.waitForFunction(()=>window.authRequest===location.href);
+   const data=await page.evaluate(()=>window.SKILLUP_CHEMISTRY_PROGRESSIVE.map(x=>({unit:x.u,name:x.unit,id:x.id,title:x.title||x.base,base:x.base})));
+   assert.equal(data.length,515);
+   assert.equal(new Set(data.map(x=>x.id)).size,515);
+   assert.equal(await page.locator('#chemistryUnits').textContent(),'20');
+   assert.equal(await page.locator('#chemistryConcepts').textContent(),'515');
+   assert.equal(await page.locator('.unit').count(),20);
+   assert.equal(await page.locator('.unit[open]').count(),1);
+   assert.equal(await page.locator('#unitFilter option').count(),21);
+   const expected=data.map(x=>'chemistry-mcq.html?concept='+encodeURIComponent(x.title)+'&micro='+encodeURIComponent(x.id));
+   const links=await page.locator('.chapter a').evaluateAll(es=>es.map(e=>e.getAttribute('href')));
+   assert.deepEqual(links,expected,'every existing raw concept and micro link must remain identical');
+   assert.equal(await page.locator('.chapter a').first().evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');
+   assert.equal(await page.locator('#skillup-footer-navigation .su-footer-tab').count(),5);
+   assert.equal(await page.locator('#skillup-footer-navigation [aria-current=page]').innerText(),'Learn');
+   assert.equal(await page.locator('.su-subject-brand').getAttribute('href'),'index.html');
+   assert.deepEqual(await page.locator('#home-menu-panel a').evaluateAll(xs=>xs.map(x=>x.getAttribute('href'))),['physics-home.html','chemistry-home.html','botany-home.html','zoology-home.html','maths-home.html','profile.html','plan-upgrade.html','community.html']);
+   await page.getByRole('button',{name:'Subject menu'}).click();
+   assert.ok(await page.locator('#home-menu-panel').isVisible());
+   await page.keyboard.press('Escape');
+   assert.ok(await page.locator('#home-menu-panel').isHidden());
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await page.evaluate(()=>window.scrollTo(0,900));
+   await page.waitForFunction(()=>scrollY>200);
+   assert.ok(await page.locator('.su-subject-header').evaluate(e=>Math.abs(e.getBoundingClientRect().top)<=1));
+   await page.getByRole('button',{name:'Expand all',exact:true}).click();
+   assert.equal(await page.locator('.unit[open]').count(),20);
+   await page.getByRole('button',{name:'Collapse all',exact:true}).click();
+   assert.equal(await page.locator('.unit[open]').count(),0);
+   await page.locator('#unit-1 summary').focus();
+   await page.keyboard.press('Enter');
+   assert.equal(await page.locator('.unit[open]').count(),1);
+   assert.ok(await page.locator('.chapter a').first().isVisible());
+   await page.getByLabel('Search concepts or units').fill('Matter and Its Nature');
+   assert.equal(await page.locator('.chapter a').count(),1);
+   assert.equal(await page.locator('.chapter a').getAttribute('href'),expected[0]);
+   assert.equal(await page.locator('#resultCount').textContent(),'1 concept · 1 unit');
+   await page.getByLabel('Search concepts or units').fill('zzzz-no-concept');
+   assert.ok(await page.locator('#empty').isVisible());
+   assert.equal(await page.locator('.chapter a').count(),0);
+   assert.ok(await page.locator('#toggleUnits').isDisabled());
+   await page.getByRole('button',{name:'Reset',exact:true}).click();
+   assert.equal(await page.locator('.chapter a').count(),515);
+   await page.getByLabel('Unit',{exact:true}).selectOption('3');
+   assert.equal(await page.locator('.chapter a').count(),data.filter(x=>x.unit===3).length);
+   assert.equal(await page.locator('#unit-3[open]').count(),1);
+   await page.getByLabel('Search concepts or units').fill('bond');
+   assert.ok(await page.locator('.chapter a').count()>0);
+   assert.equal(await page.locator('.unit').count(),1);
+   await page.getByRole('button',{name:'Reset',exact:true}).click();
+   await page.getByLabel('Unit',{exact:true}).selectOption('20');
+   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+   const last=await page.locator('.chapter a').last().boundingBox(),footer=await page.locator('#skillup-footer-navigation').boundingBox();
+   assert.ok(last.y+last.height<=footer.y,'last topic visible above footer');
+   const resume=data.at(-1);
+   await page.goto(base+'chemistry-home.html?v=existing&resumeConcept='+encodeURIComponent(resume.title));
+   await page.locator('a.resume-highlight').waitFor();
+   assert.equal(await page.locator('a.resume-highlight').getAttribute('href'),expected.at(-1));
+   assert.equal(await page.locator('#unit-20[open]').count(),1);
+   await page.waitForFunction(()=>!new URLSearchParams(location.search).has('resumeConcept'));
+   assert.equal(new URL(page.url()).searchParams.get('v'),'existing');
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   if(width===390){
+    await page.goto(base+'chemistry-home.html?resumeConcept='+encodeURIComponent(data[0].id));
+    await page.locator('a.resume-highlight').waitFor();
+    assert.equal(await page.locator('a.resume-highlight').getAttribute('href'),expected[0]);
+   }
+   console.log(width+'px: 515 preserved Chemistry routes, 20 units, search, keyboard, menu, auth, footer and resume passed');
+   await page.close();
+  }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

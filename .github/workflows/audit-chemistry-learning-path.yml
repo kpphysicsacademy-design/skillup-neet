@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'chemistry-home.html'
+      - 'shared-nav.js'
+      - 'assets/skillup-footer-nav.js'
+      - 'tests/chemistry-home-browser.cjs'
       - 'chemistry-mcq.html'
       - 'chemistry-quicklearn.html'
       - 'chemistry-1062-concepts-base.js'
@@ -19,3 +22,10 @@ jobs:
         with:
           node-version: '24'
       - run: node scripts/audit-chemistry-learning-path.cjs
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Verify Chemistry home layout and navigation
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/chemistry-home-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/chemistry-home.html >/dev/null && break; sleep 1; done
+          node tests/chemistry-home-browser.cjs

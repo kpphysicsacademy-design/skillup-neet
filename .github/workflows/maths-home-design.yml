@@ -1,0 +1,27 @@
+name: Maths home design qualification
+on:
+  pull_request:
+    paths:
+      - 'maths-home.html'
+      - 'maths-path-data.js'
+      - 'shared-nav.js'
+      - 'assets/skillup-footer-nav.js'
+      - 'tests/maths-home-design.cjs'
+      - '.github/workflows/maths-home-design.yml'
+  workflow_dispatch:
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/maths-home.html >/dev/null && break; sleep 1; done
+          node tests/maths-home-design.cjs

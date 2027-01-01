@@ -12,7 +12,9 @@ for(const width of [320,360,390,768,1440])test('daily quiz without ranking previ
  await expect(page.locator('.daily-ranking')).toHaveCount(0);
  await expect(page.getByRole('heading',{name:'Leaderboard'})).toHaveCount(0);
  await expect(page.locator('a.olympiad-link')).toHaveAttribute('href','maths-olympiad.html');
- await expect(page.locator('a.olympiad-link + section')).toHaveAttribute('aria-labelledby','daily');
+ await expect(page.locator('.test-aside > a.olympiad-link')).toHaveCount(1);
+ await expect(page.locator('.test-setup > section[aria-labelledby="daily"]')).toHaveCount(1);
+ await expect(page.locator('.test-setup > section[aria-labelledby="daily"]')).toBeVisible();
  await expect(page.locator('#daily')).toBeVisible();
  await expect(page.locator('input[name=exam]')).toHaveCount(2);
  expect(requests).not.toContain('/assets/daily-ranking-preview.js');

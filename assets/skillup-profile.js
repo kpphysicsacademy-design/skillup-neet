@@ -87,11 +87,11 @@ function status(id,message,kind=''){
  p.classList.toggle('bad',kind==='bad');p.classList.toggle('ok',kind==='ok');
 }
 function shortName(value){
- const str=String(value||'SkillUp Learner').trim();
+ const str=String(value||'Praxio Learner').trim();
  return str.split(/\s+/).slice(0,2).map(x=>Array.from(x)[0]?.toUpperCase()||'').join('')||'S';
 }
 function renderIdentity(p,user,fill=true){
- const name=String(p?.name||p?.display_name||user?.displayName||'SkillUp Learner').trim()||'SkillUp Learner';
+ const name=String(p?.name||p?.display_name||user?.displayName||'Praxio Learner').trim()||'Praxio Learner';
  set('heroName',name);set('avatar',shortName(name));
  set('viewClass',String(p?.class_level||'').trim()||'Not set');
  set('viewCollege',String(p?.college||p?.institution||'').trim()||'Not set');

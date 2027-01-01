@@ -28,7 +28,8 @@
     '#bottomNav',
     '#bottom-nav',
     '#bottom-navigation',
-    'nav[aria-label="SkillUp main navigation"]'
+    'nav[aria-label="SkillUp main navigation"]',
+    'nav[aria-label="Praxio main navigation"]'
   ].join(',');
 
   document.querySelectorAll(legacyBars).forEach(element => element.remove());

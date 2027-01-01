@@ -24,6 +24,10 @@ const PRECACHE_URLS = [
   '/progress.html',
   '/offline.html',
   '/manifest.webmanifest',
+  '/assets/praxio-branding.js?v=20270101',
+  '/assets/praxio-mark.svg',
+  '/icons/skillup-pwa-192.png',
+  '/icons/skillup-pwa-512.png',
   '/skillup-logo.svg',
   '/icons/skillup-pwa-192.svg',
   '/icons/skillup-pwa-512.svg'

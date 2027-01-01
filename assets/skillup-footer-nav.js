@@ -53,7 +53,7 @@
     document.body.setAttribute('data-skillup-footer','');
     const nav = document.createElement('nav');
     nav.id = id;
-    nav.setAttribute('aria-label','SkillUp primary navigation');
+    nav.setAttribute('aria-label','Praxio primary navigation');
     nav.innerHTML = '<div class="su-footer-grid">' + tabs.map(([key,label,href]) => '<a class="su-footer-tab" data-tab="'+key+'" href="'+href+'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+icons[key]+'</svg><span>'+label+'</span></a>').join('') + '</div>';
     document.body.append(nav);
     function updateActive() {

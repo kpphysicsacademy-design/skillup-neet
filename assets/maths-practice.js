@@ -37,7 +37,7 @@
       brand.className = 'brand';
       back.after(brand);
     }
-    brand.replaceChildren(document.createTextNode('SkillUp '), Object.assign(document.createElement('span'), {textContent:'Maths'}));
+    brand.replaceChildren(document.createTextNode('Praxio '), Object.assign(document.createElement('span'), {textContent:'Maths'}));
     // Keep the original live XP/streak/hearts elements in their engine-owned positions.
     for (const pill of $$('.pill', row)) {
       if (pill.matches('#xp, #streak, #hearts, .xp, .streak, .heart') || $('#xp,#streak,#hearts', pill)) pill.classList.add('su-mp-stat');
@@ -53,8 +53,8 @@
       hero.className = 'hero';
       const h = document.createElement('h1');
       const intro = $('#intro h1');
-      const clean = document.title.split(/\s*[|·–—]\s*/)[0].replace(/\s*[-:]\s*(?:Maths|SkillUp).*$/i,'').replace(/\s+(?:Quiz|Practice)\s*$/i,'').trim();
-      h.textContent = intro?.textContent?.trim() || (clean && !/^(SkillUp|Maths)$/i.test(clean) ? clean : file.replace(/^maths-/, '').replace(/-(?:quiz|practice)\.html$/, '').split('-').map(s=>s.charAt(0).toUpperCase()+s.slice(1)).join(' '));
+      const clean = document.title.split(/\s*[|·–—]\s*/)[0].replace(/\s*[-:]\s*(?:Maths|SkillUp|Praxio).*$/i,'').replace(/\s+(?:Quiz|Practice)\s*$/i,'').trim();
+      h.textContent = intro?.textContent?.trim() || (clean && !/^(SkillUp|Praxio|Maths)$/i.test(clean) ? clean : file.replace(/^maths-/, '').replace(/-(?:quiz|practice)\.html$/, '').split('-').map(s=>s.charAt(0).toUpperCase()+s.slice(1)).join(' '));
       hero.append(h);
       const main = $('main') || $('.wrap') || document.body;
       main.prepend(hero);

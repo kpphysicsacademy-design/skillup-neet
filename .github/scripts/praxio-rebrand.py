@@ -7,6 +7,7 @@ configuration and the existing domain remain unchanged.
 import re
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 import sys
 
 WORD = re.compile(r"(?<![\w./@-])skillup(?![\w@/-]|\.[\w])", re.I)
@@ -14,7 +15,16 @@ ATTR = re.compile(r"""([\w:-]+)(\s*=\s*)("[^"]*"|'[^']*'|[^\s>]+)""")
 DISPLAY = {"alt", "title", "aria-label", "aria-description", "placeholder"}
 META = {"description", "application-name", "apple-mobile-web-app-title", "og:title", "og:description", "og:site_name", "twitter:title", "twitter:description"}
 SKIP = {"script", "style", "code", "pre", "textarea"}
-RUNTIME = '<script defer src="/assets/praxio-branding.js?v=20270101"></script>'
+RUNTIME = '<script defer src="/assets/praxio-branding.js?v=20270101-2"></script>'
+LOGOS = {
+    "skillup-logo-exact.webp": "/assets/praxio-mark.webp",
+    "skillup-logo.png": "/assets/praxio-mark-512.png",
+    "skillup-logo.svg": "/assets/praxio-mark.svg",
+    "skillup-pwa-192.svg": "/assets/praxio-mark.svg",
+    "skillup-pwa-512.svg": "/assets/praxio-mark.svg",
+    "skillup-pwa-192.png": "/assets/praxio-mark-192.png",
+    "skillup-pwa-512.png": "/assets/praxio-mark-512.png",
+}
 EXCLUDED = {".git", ".github", "tests", "staging-hosting", "staging-server", "node_modules"}
 
 def rename(value):
@@ -22,6 +32,15 @@ def rename(value):
     if value.strip() == "SkillUp is now Praxio!":
         return value
     return WORD.sub("Praxio", value)
+
+def logo_url(value):
+    try:
+        parts = urlsplit(value)
+    except ValueError:
+        return value
+    if parts.scheme or parts.netloc:
+        return value
+    return LOGOS.get(parts.path.rsplit("/", 1)[-1], value)
 
 class BrandingParser(HTMLParser):
     def __init__(self, source):
@@ -66,7 +85,12 @@ class BrandingParser(HTMLParser):
 
         def replace(match):
             attr, equals, value = match.groups()
-            if attr.lower() not in allow:
+            name = attr.lower()
+            if (tag == "img" and name == "src") or (tag == "link" and name == "href"):
+                quote = value[0] if value.startswith(('"', "'")) else ""
+                raw = value[1:-1] if quote else value
+                return attr + equals + quote + logo_url(raw) + quote
+            if name not in allow:
                 return match.group(0)
             return attr + equals + rename(value)
 

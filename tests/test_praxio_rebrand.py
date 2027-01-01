@@ -22,9 +22,9 @@ class BrandingTests(unittest.TestCase):
 <code>SkillUp</code><input name="SkillUp" value="SkillUp" placeholder="Ask SkillUp">
 <h2>SkillUp is now Praxio!</h2><p>Contact help@skillupedu.in or https://skillupedu.in.</p></body></html>"""
         output = mod.transform(source)
-        for expected in ["<title>Praxio | Physics</title>", 'content="Learn with Praxio."', '<h1>Praxio Academy</h1>', 'aria-label="Praxio Home">Praxio', 'alt="Praxio logo"', 'placeholder="Ask Praxio"', mod.RUNTIME]:
+        for expected in ["<title>Praxio | Physics</title>", 'content="Learn with Praxio."', '<h1>Praxio Academy</h1>', 'aria-label="Praxio Home">Praxio', 'alt="Praxio logo"', 'src="/assets/praxio-mark.webp"', 'placeholder="Ask Praxio"', mod.RUNTIME]:
             self.assertIn(expected, output)
-        for unchanged in ['content="SkillUp"', 'href="https://skillupedu.in/"', 'href="skillup-logo.svg" id="skillup-home"', 'src="skillup-logo-exact.webp"', "localStorage.setItem('skillup.progress', 'SkillUp'); window.SkillUpAuth = true;", '<code>SkillUp</code>', 'name="SkillUp" value="SkillUp"', 'SkillUp is now Praxio!', 'help@skillupedu.in or https://skillupedu.in.']:
+        for unchanged in ['content="SkillUp"', 'href="https://skillupedu.in/"', 'href="skillup-logo.svg" id="skillup-home"', "localStorage.setItem('skillup.progress', 'SkillUp'); window.SkillUpAuth = true;", '<code>SkillUp</code>', 'name="SkillUp" value="SkillUp"', 'SkillUp is now Praxio!', 'help@skillupedu.in or https://skillupedu.in.']:
             self.assertIn(unchanged, output)
         self.assertEqual(output, mod.transform(output))
 

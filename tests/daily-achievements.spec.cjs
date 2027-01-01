@@ -1,45 +1,102 @@
 const {test,expect}=require('@playwright/test');
-for(const width of [320,360,390,768,1440])test('achievements '+width,async({page})=>{
- await page.setViewportSize({width,height:900});
- await page.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!=='http://127.0.0.1:8765')return r.abort();if(u.pathname==='/central-auth.js')return r.fulfill({contentType:'application/javascript',body:`
+const base='http://127.0.0.1:8765';
+const widths=[320,360,390,768,1440];
+async function mockAccount(page){
+ await page.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!==base)return r.abort();if(u.pathname==='/central-config.js')return r.fulfill({contentType:'application/javascript',body:''});if(u.pathname==='/central-auth.js')return r.fulfill({contentType:'application/javascript',body:`
  const now=Date.now(),day=86400000;
- const row=(exam,i,t)=>({exam,topic:exam+'-'+i,completed:true,test_date:'2020-01-0'+(i+1),quiz_finished_at:t,correct_answers:20,incorrect_answers:5,total_questions:60});
- const extra=(i,c,w)=>({...row('COLOUR',i,now),correct_answers:c,incorrect_answers:w});
- const rows=[extra(0,3,1),extra(1,1,3),extra(2,0,1),extra(3,0,0),...Array.from({length:7},(_,i)=>row('NEET',i,now)),...Array.from({length:7},(_,i)=>row('JEE',i,now-i*day))];
+ const row=(exam,i,t,c=20,w=5)=>({exam,topic:exam+'-'+i,completed:true,test_date:'2020-01-'+String(i+1).padStart(2,'0'),quiz_finished_at:t,correct_answers:c,incorrect_answers:w,skipped_answers:60-c-w,total_questions:60,subject_breakdown:{Physics:{correct:c,wrong:w,skip:60-c-w}},mistake_review:[{subject:'Physics',question:'Revision example',selected:'A',correct:'B'}]});
+ const rows=[...Array.from({length:7},(_,i)=>row('NEET',i,now)),...Array.from({length:7},(_,i)=>row('JEE',i,now-i*day)),row('NEET',7,now,3,1),row('NEET',8,now,1,3),row('NEET',9,now,0,1),row('NEET',10,now,0,0)];
  const auth={currentUser:null,onAuthStateChanged(fn){window.emitUser=(uid,stale=false)=>{const user=uid?{uid}:null;if(!stale)auth.currentUser=user;fn(user);};window.emitUser('a');}};
- window.SkillUpAuth={auth,getProgress:async()=>{const uid=auth.currentUser.uid;await new Promise(r=>setTimeout(r,30));return uid==='a'?rows:[];},saveProgress(){throw Error('Unexpected write');}};
+ window.progressReads=0;window.SkillUpAuth={auth,getProgress:async(subject)=>{window.progressReads++;const uid=auth.currentUser.uid;await new Promise(r=>setTimeout(r,30));return uid==='a'&&subject==='TestCentre'?rows:[];},saveProgress(){throw Error('Unexpected write');}};
  `});return r.continue();});
- await page.goto('http://127.0.0.1:8765/daily-progress.html?view=progress');
- const cards=page.locator('.achievement');await expect(cards).toHaveCount(6);
- const picker=page.getByLabel('Select exam');await picker.selectOption('NEET');
- await expect(page.locator('.achievement.earned')).toHaveCount(3);
+}
+async function noOverflow(page){
+ const measurement=await page.evaluate(()=>{const width=innerWidth,scrollWidth=document.documentElement.scrollWidth;return {width,scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>width+1&&!e.closest('.tabs')}).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className),right:Math.round(e.getBoundingClientRect().right)})).slice(0,15)}});
+ expect(measurement.scrollWidth<=measurement.width+1,JSON.stringify(measurement)).toBeTruthy();
+}
+for(const width of widths)test('progress overview, achievements, history and owner isolation '+width,async({page})=>{
+ await page.setViewportSize({width,height:900});await mockAccount(page);
+ await page.goto(base+'/daily-progress.html?view=progress');
+ await expect(page.locator('.dt-score-week .dt-score-day')).toHaveCount(7);
+ await expect(page.getByRole('heading',{name:'Subject focus'})).toBeVisible();
+ await expect(page.getByLabel('Physics accuracy 78%')).toBeVisible();
+ await expect(page.locator('.progress-tabs a[aria-current=page]')).toHaveText('Progress');
+ await expect(page.locator('#skillup-footer-navigation')).toBeVisible();
+ await noOverflow(page);
+ await page.getByRole('button',{name:'NEET',exact:true}).click();
+ await page.getByRole('button',{name:'Achievements',exact:true}).click();
+ const cards=page.locator('.dt-achievement');await expect(cards).toHaveCount(6);
+ await expect(page.locator('.dt-achievement.earned')).toHaveCount(3);
  await expect(page.getByLabel('Consistent learner progress')).toHaveJSProperty('value',1);
  await expect(page.getByLabel('On a roll progress')).toHaveJSProperty('value',1);
- await expect(page.locator('.next-goal')).toContainText('Next:');
- expect(await page.locator('.achievement-grid').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length)).toBe(3);
- const history=page.locator('details').filter({has:page.getByText('Practice history',{exact:true})});
- await expect(history).toHaveJSProperty('open',false);
- await history.locator('summary').click();await expect(history).toHaveJSProperty('open',true);
- await expect(history.getByRole('heading',{name:'Daily performance history'})).toBeVisible();
- const table=history.getByRole('table',{name:'Exam History'});
- await expect(table.getByRole('columnheader')).toHaveText(['Date','Exam','Marks','Accuracy']);
- await expect(table.locator('tbody tr')).toHaveCount(7);
- await expect(table.locator('tbody tr.good')).toHaveCount(7);
- await expect(table.locator('tbody tr').first().locator('td')).toHaveText(['01 Jan 2020','NEET','75/240','80%']);
- expect(await table.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBeTruthy();
- await history.locator('summary').click();
- await picker.selectOption('JEE');await expect(page.locator('.achievement.earned')).toHaveCount(6);await expect(page.locator('.next-goal')).toHaveText('All six achievements earned!');
+ await expect(page.locator('.dt-note')).toContainText('Next goal');
+ await page.getByRole('button',{name:'History',exact:true}).click();
+ const table=page.getByRole('table',{name:'Saved daily test attempts'});
+ await expect(table.getByRole('columnheader')).toHaveText(['Date','Marks','Accuracy']);
+ await expect(table.locator('tbody tr')).toHaveCount(10);
+ await page.getByRole('button',{name:'Show more (1)',exact:true}).click();
+ await expect(table.locator('tbody tr')).toHaveCount(11);
+ for(const [cls,value] of [['good','75%'],['practice','25%'],['low','0%'],['neutral','—']])await expect(table.locator('.dt-result.'+cls).filter({hasText:value})).toHaveCount(1);
+ await noOverflow(page);
+ await page.getByRole('button',{name:'JEE',exact:true}).click();
+ await page.getByRole('button',{name:'Achievements',exact:true}).click();
+ await expect(page.locator('.dt-achievement.earned')).toHaveCount(6);
  await expect(page.getByLabel('Week warrior progress')).toHaveJSProperty('value',7);
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
- await picker.selectOption('COLOUR');
- await history.locator('summary').click();
- for(const [cls,colour,value] of [['good','rgb(232, 247, 233)','75%'],['practice','rgb(255, 241, 214)','25%'],['low','rgb(254, 226, 226)','0%'],['unattempted','rgb(241, 245, 249)','—']]){
- const row=table.locator('tbody tr.'+cls);await expect(row).toHaveCount(1);await expect(row).toHaveCSS('background-color',colour);await expect(row.locator('td').last()).toHaveText(value);
- }
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
- await page.evaluate(()=>{window.emitUser('a');window.emitUser('b');window.emitUser('a',true);});
- await expect(cards).toHaveCount(6);await expect(page.locator('.achievement.earned')).toHaveCount(0);
+ await page.evaluate(()=>{window.emitUser('a');window.emitUser('b');window.emitUser('a',true)});
+ await expect(page.locator('#status')).toHaveText('Showing your saved daily test results.');
+ await expect(page.locator('.dt-score-week .dt-score-day')).toHaveCount(7);
+ await page.getByRole('button',{name:'Achievements',exact:true}).click();
+ await expect(cards).toHaveCount(6);
+ await expect(page.locator('.dt-achievement.earned')).toHaveCount(0);
  await expect(page.getByLabel('First step progress')).toHaveJSProperty('value',0);
  await page.evaluate(()=>window.emitUser(null));await expect(cards).toHaveCount(0);
- await expect(page.locator('#status')).toContainText('Sign in');
+ await expect(page.locator('#status')).toContainText('Sign in');await expect(page.getByRole('link',{name:'Sign in',exact:true})).toBeVisible();
+});
+test('analysis and mistakes remain real account reads and navigation works',async({page})=>{
+ await mockAccount(page);
+ await page.goto(base+'/daily-progress.html?view=analysis');
+ await expect(page.getByRole('heading',{name:'Test overview'})).toBeVisible();
+ await page.getByRole('button',{name:/Accuracy:/}).click();
+ await expect(page.locator('.an-metric-summary')).toContainText('Answer accuracy');
+ await expect(page.getByRole('heading',{name:'Revision priorities'})).toBeVisible();
+ await page.locator('.progress-tabs [data-progress-view=mistakes]').click();
+ await expect(page.getByLabel('Filter mistakes by subject')).toBeVisible();
+ await expect(page.locator('#content')).toContainText('Revision example');
+ await expect(page.locator('.progress-tabs [aria-current=page]')).toHaveText('Mistakes');
+});
+for(const width of widths)test('Study Buddy private routines, dimensions and persistence '+width,async({page})=>{
+ await page.setViewportSize({width,height:900});await mockAccount(page);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(base+'/daily-progress.html?view=study-buddy');
+ await expect(page.getByRole('heading',{name:'Praxio Study Buddy',exact:true})).toBeVisible();
+ await expect(page.locator('.progress-tabs [aria-current=page]')).toHaveText('Study Buddy');
+ await expect(page.locator('#buddyGrid .buddy')).toHaveCount(6);
+ await expect(page.locator('#skillup-footer-navigation')).toBeVisible();
+ await expect(page.locator('.privacy-notice')).toContainText('No live matching or messages');
+ await expect(page.locator('#content')).toBeHidden();await noOverflow(page);
+ expect(await page.evaluate(()=>window.progressReads||0)).toBe(0);
+ await page.locator('#examTabs [data-exam=NEET]').click();
+ await expect(page.locator('#buddyGrid .buddy')).toHaveCount(2);
+ await page.locator('#buddyGrid .buddy button').first().click();
+ const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
+ await page.locator('#sessionName').fill('Physics revision');
+ await page.getByRole('button',{name:'Create session',exact:true}).click();
+ await expect(page.locator('#activeSession')).toHaveText('Physics revision');
+ await page.getByRole('button',{name:'Start focus',exact:true}).click();await expect(page.locator('#startTimer')).toHaveText('Pause');
+ await page.locator('#resetTimer').click();await expect(page.locator('#timer')).toHaveText('25:00');
+ await page.locator('#study-buddy [data-view=home]:visible').first().click();
+ await page.locator('#goalInput').fill('Review vectors');await page.locator('#goalForm button').click();
+ await page.getByLabel('Complete Review vectors').check();
+ await expect(page.locator('#taskSummary')).toHaveText('1 / 1 completed');
+ await page.locator('#postText').fill('Revision note for mechanics');await page.locator('#postForm button').click();
+ await expect(page.locator('#feed')).toContainText('Revision note for mechanics');
+ await page.reload();await expect(page.locator('#goalList')).toContainText('Review vectors');
+ await expect(page.getByLabel('Complete Review vectors')).toBeChecked();
+ await expect(page.locator('#feed')).toContainText('Revision note for mechanics');
+ await expect(page.locator('#activeSession')).toHaveText('Physics revision');await noOverflow(page);
+ page.once('dialog',d=>d.accept());await page.locator('#clearStudyData').click();
+ await expect(page.locator('#goalList')).not.toContainText('Review vectors');
+ await expect(page.locator('#feed')).not.toContainText('Revision note for mechanics');
+ expect(await page.evaluate(()=>window.progressReads||0)).toBe(0);
+ expect(errors).toEqual([]);
 });

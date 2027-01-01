@@ -6,9 +6,10 @@ const count=x=>Number.isInteger(x)&&x>=0?x:0;
 const label=x=>typeof x==="string"?x.trim().slice(0,120):"";
 const keyOf=(s,t)=>JSON.stringify([s.toLowerCase(),t.toLowerCase()]);
 const exams=new Set(["testcentre","mathsolympiad"]);
+const topics=typeof module==="object"&&module.exports?require("./daily-topic-metadata.js"):window.PraxioDailyTopics;
 function analyse(rows){
  const groups=new Map();let correct=0,wrong=0,skipped=0,attempts=0;
- const add=(subject,topic,c,w,k,level)=>{subject=label(subject);topic=label(topic);if(!subject||!topic||!(c+w+k))return;const key=keyOf(subject,topic)+(level==="Subject only"?":subject":""),g=groups.get(key)||{key,subject,topic,correct:0,wrong:0,skipped:0,level};g.correct+=c;g.wrong+=w;g.skipped+=k;groups.set(key,g)};
+ const add=(subject,topic,c,w,k,level,conceptId="")=>{subject=label(subject);topic=label(topic);if(!subject||!topic||!(c+w+k))return;const key=keyOf(subject,topic)+(level==="Subject only"?":subject":""),g=groups.get(key)||{key,subject,topic,correct:0,wrong:0,skipped:0,level,conceptId};if(!g.conceptId&&conceptId)g.conceptId=conceptId;g.correct+=c;g.wrong+=w;g.skipped+=k;groups.set(key,g)};
  for(const r of Array.isArray(rows)?rows:[]){
   if(!r||typeof r!=="object")continue;
   const subject=label(r.subject),type=subject.toLowerCase(),c=count(r.correct_answers),w=count(r.incorrect_answers),k=count(r.skipped_answers);
@@ -16,8 +17,9 @@ function analyse(rows){
    if(c+w+k){attempts++;correct+=c;wrong+=w;skipped+=k}
    if(Array.isArray(r.responses)&&r.responses.length)for(const q of r.responses){
     if(!q||typeof q!=="object")continue;
-    const concept=label(q.concept)||label(q.topic),chapter=label(q.chapter),topic=concept||chapter||label(q.subject),o=String(q.outcome||"").toLowerCase();
-    add(q.subject,topic,+(o==="correct"),+(o==="wrong"||o==="incorrect"),+(o==="skipped"),concept?"Concept":chapter?"Chapter":"Subject only");
+    const meta=topics?.savedFields(q)||{};
+    const concept=label(q.concept)||label(q.topic)||label(meta.concept),chapter=label(q.chapter_title)||label(meta.chapter_title)||label(q.chapter)||label(meta.chapter),topic=concept||chapter||label(q.subject),o=String(q.outcome||"").toLowerCase();
+    add(q.subject,topic,+(o==="correct"),+(o==="wrong"||o==="incorrect"),+(o==="skipped"),concept?"Concept":chapter?"Chapter":"Subject only",label(q.concept_id)||label(meta.concept_id));
    }
    else if(r.subject_breakdown&&typeof r.subject_breakdown==="object")for(const [s,v] of Object.entries(r.subject_breakdown)){if(v&&typeof v==="object")add(s,s,count(v.correct),count(v.wrong),count(v.skip),"Subject only");}
   }
@@ -35,7 +37,7 @@ function planFor(stats,reviews,today){
  const tasks=[];
  const due=reviews.filter(r=>r.step<steps.length&&r.due<=today);
  if(due.length)tasks.push({id:"review",title:"Complete due reviews",detail:due.length+" topic(s) ready",action:"review"});
- if(stats.priorities.length){const g=stats.priorities[0];tasks.push({id:"learn:"+g.key,title:"Revise "+g.topic,detail:g.subject+" · "+g.wrong+" incorrect, "+g.skipped+" skipped",action:"learn"});}
+ if(stats.priorities.length){const g=stats.priorities.find(x=>x.level==="Concept"&&x.wrong>0)||stats.priorities.find(x=>x.level==="Chapter"&&x.wrong>0)||stats.priorities.find(x=>x.level==="Concept")||stats.priorities.find(x=>x.level==="Chapter")||stats.priorities[0];tasks.push({id:"learn:"+g.key,title:"Revise "+g.topic,detail:g.subject+" · "+g.level+" · "+g.wrong+" incorrect, "+g.skipped+" skipped",action:"learn",target:topics?.routeFor(g.subject,g.conceptId)});}
  else tasks.push({id:"learn",title:"Choose a concept to learn",detail:"Start with your current syllabus",action:"learn"});
  tasks.push({id:"practice",title:"Practice questions",detail:"Use a daily test to check understanding",action:"practice"});
  tasks.push({id:"mistakes",title:"Review mistakes",detail:"Understand the reason before retrying",action:"mistakes"});
@@ -52,7 +54,7 @@ function read(){try{const x=JSON.parse(localStorage.getItem(storageKey())||"null
 function save(){try{localStorage.setItem(storageKey(),JSON.stringify(data));$("pa-feedback").textContent=""}catch{$("pa-feedback").textContent="Browser storage unavailable; changes are temporary."}}
 function el(tag,txt,cls){const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n}
 function button(txt,action){const n=el("button",txt,"pa-button");n.type="button";n.addEventListener("click",action);return n}
-function go(action){if(action==="review"){$("pa-review").scrollIntoView({block:"start"});return}if(action==="focus"){$("praxioFocusJump").click();return}if(action==="notes"){root.querySelector('[data-view="feed"]').click();return}if(action==="goals"){root.querySelector('[data-view="goals"]').click();return}location.href={learn:"learn.html",practice:"take-a-test.html",mistakes:"daily-progress.html?view=mistakes"}[action]}
+function go(action,target){if(action==="review"){$("pa-review").scrollIntoView({block:"start"});return}if(action==="focus"){$("praxioFocusJump").click();return}if(action==="notes"){root.querySelector('[data-view="feed"]').click();return}if(action==="goals"){root.querySelector('[data-view="goals"]').click();return}location.href=action==="learn"&&target?target:{learn:"learn.html",practice:"take-a-test.html",mistakes:"daily-progress.html?view=mistakes"}[action]}
 function addReview(subject,topic){topic=label(topic);subject=label(subject)||"Personal";if(!topic)return;const key=keyOf(subject,topic);if(data.reviews.some(r=>r.key===key)){$("pa-feedback").textContent="This topic is already on your review list.";return}data.reviews.push({key,subject,topic,step:0,due:plus(day(),1)});save();render()}
 function render(){
  const today=day();$("pa-date").textContent=new Intl.DateTimeFormat("en-IN",{dateStyle:"full",timeZone:"Asia/Kolkata"}).format(new Date());
@@ -62,10 +64,10 @@ function render(){
  $("pa-answers").textContent=owner&&status.startsWith("Saved")?String(stats.correct+stats.wrong):"—";
  const tasks=planFor(stats,data.reviews,today),done=data.done[today]||{},list=$("pa-plan-list");list.replaceChildren();
  $("pa-plan-count").textContent=tasks.filter(t=>done[t.id]).length+" / "+tasks.length+" done";
- for(const t of tasks){const row=el("div",null,"pa-row");const check=el("input");check.type="checkbox";check.checked=!!done[t.id];check.setAttribute("aria-label","Mark "+t.title+" complete");check.addEventListener("change",()=>{data.done={[today]:{...done,[t.id]:check.checked}};save();render()});const copy=el("div",null,"pa-copy");copy.append(el("strong",t.title),el("small",t.detail));row.append(check,copy,button("Open",()=>go(t.action)));list.append(row)}
+ for(const t of tasks){const row=el("div",null,"pa-row");const check=el("input");check.type="checkbox";check.checked=!!done[t.id];check.setAttribute("aria-label","Mark "+t.title+" complete");check.addEventListener("change",()=>{data.done={[today]:{...done,[t.id]:check.checked}};save();render()});const copy=el("div",null,"pa-copy");copy.append(el("strong",t.title),el("small",t.detail));row.append(check,copy,button("Open",()=>go(t.action,t.target)));list.append(row)}
  const priorities=$("pa-priority-list");priorities.replaceChildren();
  if(!stats.priorities.length)priorities.append(el("p",owner&&status.startsWith("Saved")?"No recorded topic or subject with incorrect or skipped answers yet. Complete a test to build a revision history.":"Sign in and complete tests to see priorities based on recorded answers.","pa-muted"));
- for(const g of stats.priorities.slice(0,5)){const row=el("div",null,"pa-row");const copy=el("div",null,"pa-copy");copy.append(el("strong",g.topic),el("small",g.subject+" · "+g.level+" · "+g.correct+" correct · "+g.wrong+" incorrect · "+g.skipped+" skipped"));const add=button("Schedule",()=>addReview(g.subject,g.topic));if(data.reviews.some(r=>r.key===keyOf(g.subject,g.topic))){add.disabled=true;add.textContent="Scheduled"}row.append(copy,add);priorities.append(row)}
+ for(const g of [...stats.priorities].sort((a,b)=>({"Concept":0,"Chapter":1,"Subject only":2}[a.level]-{"Concept":0,"Chapter":1,"Subject only":2}[b.level])).slice(0,8)){const row=el("div",null,"pa-row");const copy=el("div",null,"pa-copy");copy.append(el("strong",g.topic),el("small",g.subject+" · "+g.level+" · "+g.correct+" correct · "+g.wrong+" incorrect · "+g.skipped+" skipped"));const add=button("Schedule",()=>addReview(g.subject,g.topic));if(data.reviews.some(r=>r.key===keyOf(g.subject,g.topic))){add.disabled=true;add.textContent="Scheduled"}row.append(copy,add);priorities.append(row)}
  const reviews=$("pa-review-list");reviews.replaceChildren();const due=data.reviews.filter(r=>r.step<4&&r.due<=today).length;$("pa-review-count").textContent=due+" due";
  if(!data.reviews.length)reviews.append(el("p","Add a topic manually or schedule a priority above.","pa-muted"));
  for(const r of [...data.reviews].sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"))){const row=el("div",null,"pa-row pa-review-row");const copy=el("div",null,"pa-copy");copy.append(el("strong",r.topic),el("small",r.subject+" · "+(r.step===4?"All 4 reviews complete":"Review "+(r.step+1)+" of 4 · "+(r.due<=today?"Due now":r.due))));const actions=el("div",null,"pa-review-actions");const complete=button("Reviewed",()=>{data.reviews=data.reviews.map(x=>x.key===r.key?advance(x,day()):x);save();render()});complete.disabled=r.step===4||r.due>today;const remove=button("Remove",()=>{data.reviews=data.reviews.filter(x=>x.key!==r.key);save();render()});remove.setAttribute("aria-label","Remove "+r.topic+" from reviews");actions.append(complete,remove);row.append(copy,actions);reviews.append(row)}

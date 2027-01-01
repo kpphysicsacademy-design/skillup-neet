@@ -190,16 +190,19 @@ service cloud.firestore {
     // the service and provisions verified teacher accounts and class rosters.
     function liveEnabled() {
       return signedIn() &&
+        exists(/databases/$(database)/documents/skillup_study_config/live) &&
         get(/databases/$(database)/documents/skillup_study_config/live).data.enabled == true;
     }
     function isStudyTeacher(uid) {
-      return get(/databases/$(database)/documents/skillup_study_teachers/$(uid)).data.enabled == true;
+      return exists(/databases/$(database)/documents/skillup_study_teachers/$(uid)) &&
+        get(/databases/$(database)/documents/skillup_study_teachers/$(uid)).data.enabled == true;
     }
     function rosterEntry(teacher, learner) {
       return get(/databases/$(database)/documents/skillup_study_teachers/$(teacher)/roster/$(learner)).data;
     }
     function enrolled(teacher, learner) {
-      return rosterEntry(teacher, learner).enabled == true;
+      return exists(/databases/$(database)/documents/skillup_study_teachers/$(teacher)/roster/$(learner)) &&
+        rosterEntry(teacher, learner).enabled == true;
     }
     function roomData(room) {
       return get(/databases/$(database)/documents/skillup_study_rooms/$(room)).data;
@@ -220,6 +223,7 @@ service cloud.firestore {
     function member(room) {
       let d = roomData(room);
       return classAccess(d) &&
+        exists(/databases/$(database)/documents/skillup_study_rooms/$(room)/members/$(request.auth.uid)) &&
         get(/databases/$(database)/documents/skillup_study_rooms/$(room)/members/$(request.auth.uid)).data.status == 'joined';
     }
     function noContact(s) {
@@ -274,8 +278,7 @@ service cloud.firestore {
             d.alias == rosterEntry(roomData(room).teacher_id, uid).alias &&
             d.status == 'joined' && d.joined_at == request.time && retained(d, room);
         }
-        allow get: if moderator(room) ||
-          (classAccess(roomData(room)) && uid == request.auth.uid);
+        allow get: if liveEnabled() && ((uid == request.auth.uid && classAccess(roomData(room))) || moderator(room));
         allow list: if moderator(room) && request.query.limit <= 100;
         allow create: if classAccess(roomData(room)) && uid == request.auth.uid &&
           validMember(request.resource.data);
@@ -307,7 +310,7 @@ service cloud.firestore {
         allow get: if liveEnabled() && ((uid == request.auth.uid && member(room)) || moderator(room));
         allow list: if moderator(room) && request.query.limit <= 100;
         allow create: if member(room) && uid == request.auth.uid && validPending(request.resource.data);
-        allow update: if (member(room) && uid == request.auth.uid &&
+        allow update: if (signedIn() && uid == request.auth.uid && member(room) &&
           resource.data.status in ['approved','rejected'] && validPending(request.resource.data)) ||
           (moderator(room) && resource.data.status == 'pending' &&
             request.resource.data.status in ['approved','rejected'] &&

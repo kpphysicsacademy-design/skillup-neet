@@ -29,6 +29,9 @@ jobs:
           node --check assets/study-rooms.js
           echo '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"port":8080}}}' > firebase.rooms-test.json
           npx firebase emulators:exec --only firestore --project demo-skillup-rooms --config firebase.rooms-test.json 'node tests/study-rooms-rules.cjs'
+      - name: Responsive browser tests
+        if: always()
+        run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/rooms-server.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/study-rooms.html >/dev/null && break; sleep 1; done
           npx playwright test tests/study-rooms-browser.spec.cjs --workers=1

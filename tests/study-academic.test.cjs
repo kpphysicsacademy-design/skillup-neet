@@ -16,3 +16,15 @@ test("IST day and due tasks",()=>{assert.equal(day(Date.parse("2027-01-01T19:00:
 test("legacy subject-only data is labeled; no chapter is invented",()=>{
  const s=analyse([{subject:"TestCentre",correct_answers:1,incorrect_answers:1,responses:[{subject:"Physics",outcome:"correct"},{subject:"Physics",outcome:"wrong"}]},{subject:"TestCentre",correct_answers:1,incorrect_answers:2,subject_breakdown:{Chemistry:{correct:1,wrong:2,skip:0}}}]);assert.equal(s.priorities[0].level,"Subject only");assert.equal(s.priorities[0].topic,"Chemistry");assert.equal(s.priorities[1].topic,"Physics");
 });
+test("verified historical question-bank provenance recovers concepts without modifying records",()=>{
+ const legacy={subject:"TestCentre",correct_answers:0,incorrect_answers:1,responses:[{subject:"Physics",source:"question-banks/photoelectric-effect-question-bank.js",source_sha:"81ef16af531a32e22ae2a79dcc4e1867d9b6b503",outcome:"incorrect"}]};
+ const before=JSON.stringify(legacy);const result=analyse([legacy]);assert.equal(result.priorities[0].topic,"Photoelectric Effect");assert.equal(result.priorities[0].level,"Concept");assert.equal(JSON.stringify(legacy),before);assert.equal(planFor(result,[],"2027-01-02")[0].target,"physics-home-fast.html");
+});
+test("specific concepts drive plan over larger subject-only groups",()=>{
+ const stats=analyse([{subject:"TestCentre",incorrect_answers:20,subject_breakdown:{Chemistry:{wrong:20}}},{subject:"TestCentre",incorrect_answers:1,responses:[{subject:"Physics",concept:"Dimensional Analysis",concept_id:"physics:physics-dimensional-analysis",outcome:"incorrect"}]}]);
+ const task=planFor(stats,[],"2027-01-02")[0];assert.equal(task.title,"Revise Dimensional Analysis");assert.equal(task.target,"physics-dimensional-analysis-learn.html");
+});
+test("unknown source stays subject-only while verified broad bank stays chapter",()=>{
+ const stats=analyse([{subject:"TestCentre",incorrect_answers:2,responses:[{subject:"Physics",source:"question-banks/photoelectric-effect-question-bank.js",source_sha:"changed",outcome:"incorrect"},{subject:"Physics",source:"question-banks/kinematics-question-bank.js",source_sha:"e7751f04f39b74595c8b15df0bbb003f027d5181",outcome:"incorrect"}]}]);
+ assert.ok(stats.priorities.some(x=>x.level==="Subject only"&&x.topic==="Physics"));assert.ok(stats.priorities.some(x=>x.level==="Chapter"&&x.topic==="Kinematics"));assert.ok(!stats.priorities.some(x=>x.level==="Concept"));
+});

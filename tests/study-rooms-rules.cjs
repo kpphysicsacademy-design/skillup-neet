@@ -55,10 +55,10 @@ const msg=(text=draft().text,alias='Learner A123',kind='student')=>({text,alias,
  await assertSucceeds(put(s,report,{reporter:'learner',message_id:'1234567890ABCDEFGHIJ',reason:'Other safety concern',created_at:serverTimestamp(),retention_until:ret}));
  await assertFails(get(s,report));await assertSucceeds(get(t,report));await assertFails(get(t2,report));
  await assertSucceeds(deleteDoc(D(t,message)));await assertFails(deleteDoc(D(s,m)));
- await assertSucceeds(updateDoc(D(t,m),{status:'removed'}));await assertFails(get(s,message));await assertFails(put(s,m,memberData('Learner A123')));
- await assertSucceeds(updateDoc(D(s2,m2),{status:'left'}));await assertFails(get(s2,message));await assertSucceeds(put(s2,m2,memberData('Learner B456')));
+ console.log('Verify teacher removal: membership status',(await assertSucceeds(get(t,m))).data().status);await assertSucceeds(updateDoc(D(t,m),{status:'removed'}));await assertFails(get(s,message));await assertFails(put(s,m,memberData('Learner A123')));
+ console.log('Verify learner voluntary leave');await assertSucceeds(updateDoc(D(s2,m2),{status:'left'}));await assertFails(get(s2,message));await assertSucceeds(put(s2,m2,memberData('Learner B456')));
  await admin(db=>put(db,roster2,{enabled:false,alias:'Learner B456'}));await assertFails(get(s2,room));await assertFails(get(s2,message));
- await assertFails(updateDoc(D(s,room),{open:false}));await assertSucceeds(updateDoc(D(t,room),{open:false}));await assertFails(updateDoc(D(t,room),{open:true}));
+ console.log('Verify teacher room closure');await assertFails(updateDoc(D(s,room),{open:false}));await assertSucceeds(updateDoc(D(t,room),{open:false}));await assertFails(updateDoc(D(t,room),{open:true}));
  await assertFails(put(t,message,msg('Teacher question','Teacher','teacher')));
  await admin(db=>put(db,cfg,{enabled:false}));await assertFails(get(t,room));await assertFails(put(t,room2,roomData()));
  console.log('PASS: disabled-by-default gate, approved roster, teacher role, private membership, review-only publishing, reports, removal, closure, revocation.');

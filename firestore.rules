@@ -279,13 +279,20 @@ service cloud.firestore {
         allow list: if moderator(room) && request.query.limit <= 100;
         allow create: if classAccess(roomData(room)) && uid == request.auth.uid &&
           validMember(request.resource.data);
-        allow update: if (moderator(room) &&
-          resource.data.status in ['joined','left'] && request.resource.data.status == 'removed' &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])) ||
-          (classAccess(roomData(room)) && uid == request.auth.uid &&
-          ((resource.data.status == 'joined' && request.resource.data.status == 'left' &&
-            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])) ||
-           (resource.data.status == 'left' && validMember(request.resource.data))));
+        function sameMemberFields() {
+          return request.resource.data.keys().hasOnly(['alias','status','joined_at','retention_until']) &&
+            request.resource.data.alias == resource.data.alias &&
+            request.resource.data.joined_at == resource.data.joined_at &&
+            request.resource.data.retention_until == resource.data.retention_until;
+        }
+        allow update: if liveEnabled() && (
+          (roomData(room).teacher_id == request.auth.uid && isStudyTeacher(request.auth.uid) &&
+            request.resource.data.status == 'removed' && resource.data.status != 'removed' &&
+            sameMemberFields()) ||
+          (uid == request.auth.uid && classAccess(roomData(room)) &&
+            ((resource.data.status == 'joined' && request.resource.data.status == 'left' && sameMemberFields()) ||
+             (resource.data.status == 'left' && validMember(request.resource.data)))));
+
         allow delete: if false;
       }
       // One outstanding submission per member. Students never write published messages.

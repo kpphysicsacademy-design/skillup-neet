@@ -186,9 +186,166 @@ service cloud.firestore {
       }
     }
 
+    // Supervised study rooms. Disabled unless an administrator explicitly enables
+    // the service and provisions verified teacher accounts and class rosters.
+    function liveEnabled() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/skillup_study_config/live).data.enabled == true;
+    }
+    function isStudyTeacher(uid) {
+      return get(/databases/$(database)/documents/skillup_study_teachers/$(uid)).data.enabled == true;
+    }
+    function rosterEntry(teacher, learner) {
+      return get(/databases/$(database)/documents/skillup_study_teachers/$(teacher)/roster/$(learner)).data;
+    }
+    function enrolled(teacher, learner) {
+      return rosterEntry(teacher, learner).enabled == true;
+    }
+    function roomData(room) {
+      return get(/databases/$(database)/documents/skillup_study_rooms/$(room)).data;
+    }
+    function roomOwner(d) {
+      return liveEnabled() && d.teacher_id == request.auth.uid &&
+        isStudyTeacher(request.auth.uid);
+    }
+    function roomOpen(d) {
+      return d.open == true && d.ends_at > request.time && isStudyTeacher(d.teacher_id);
+    }
+    function classAccess(d) {
+      return liveEnabled() && roomOpen(d) && enrolled(d.teacher_id, request.auth.uid);
+    }
+    function moderator(room) {
+      return roomOwner(roomData(room));
+    }
+    function member(room) {
+      let d = roomData(room);
+      return classAccess(d) &&
+        get(/databases/$(database)/documents/skillup_study_rooms/$(room)/members/$(request.auth.uid)).data.status == 'joined';
+    }
+    function noContact(s) {
+      // Defense in depth only. Mandatory teacher pre-moderation is the safety boundary.
+      return s is string && s.size() > 0 && s.size() <= 400 &&
+        !s.matches('(?is).*(https?://|www[.]|@|[0-9][0-9 .()+-]{7,}[0-9]).*');
+    }
+    function retained(d, room) {
+      return d.retention_until == roomData(room).retention_until;
+    }
+    match /skillup_study_config/live {
+      allow get: if signedIn();
+      allow list, write: if false;
+    }
+    match /skillup_study_teachers/{teacher} {
+      allow get: if liveEnabled() && request.auth.uid == teacher;
+      allow list, write: if false;
+      match /roster/{learner} {
+        allow get: if liveEnabled() && (request.auth.uid == learner ||
+          (request.auth.uid == teacher && isStudyTeacher(teacher)));
+        allow list: if liveEnabled() && request.auth.uid == teacher && isStudyTeacher(teacher);
+        allow write: if false;
+      }
+    }
+    match /skillup_study_rooms/{room} {
+      function roomFields(d) {
+        return d.keys().hasAll(['teacher_id','subject','exam','open','created_at','ends_at','retention_until']) &&
+          d.keys().hasOnly(['teacher_id','subject','exam','open','created_at','ends_at','retention_until']) &&
+          d.subject in ['Physics','Chemistry','Biology','Maths','Pharmacy','General revision'] &&
+          d.exam in ['NEET','JEE','GPAT','School'];
+      }
+      allow get: if roomOwner(resource.data) || classAccess(resource.data);
+      // No public room directory; teacher queries must be owner-constrained.
+      allow list: if roomOwner(resource.data) && request.query.limit <= 30;
+      allow create: if liveEnabled() && isStudyTeacher(request.auth.uid) &&
+        request.resource.data.teacher_id == request.auth.uid &&
+        roomFields(request.resource.data) && request.resource.data.open == true &&
+        request.resource.data.created_at == request.time &&
+        request.resource.data.ends_at is timestamp &&
+        request.resource.data.ends_at > request.time &&
+        request.resource.data.ends_at <= request.time + duration.value(120,'m') &&
+        request.resource.data.retention_until == request.resource.data.ends_at + duration.value(7,'d');
+      allow update: if roomOwner(resource.data) && resource.data.open == true &&
+        request.resource.data.open == false &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['open']);
+      allow delete: if false;
+      match /members/{uid} {
+        function validMember(d) {
+          return d.keys().hasAll(['alias','status','joined_at','retention_until']) &&
+            d.keys().hasOnly(['alias','status','joined_at','retention_until']) &&
+            d.alias is string && d.alias.matches('Learner [A-Z0-9]{4,12}') &&
+            d.alias == rosterEntry(roomData(room).teacher_id, uid).alias &&
+            d.status == 'joined' && d.joined_at == request.time && retained(d, room);
+        }
+        allow get: if moderator(room) ||
+          (classAccess(roomData(room)) && uid == request.auth.uid);
+        allow list: if moderator(room) && request.query.limit <= 100;
+        allow create: if classAccess(roomData(room)) && uid == request.auth.uid &&
+          validMember(request.resource.data);
+        allow update: if (moderator(room) &&
+          resource.data.status in ['joined','left'] && request.resource.data.status == 'removed' &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])) ||
+          (classAccess(roomData(room)) && uid == request.auth.uid &&
+          ((resource.data.status == 'joined' && request.resource.data.status == 'left' &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])) ||
+           (resource.data.status == 'left' && validMember(request.resource.data))));
+        allow delete: if false;
+      }
+      // One outstanding submission per member. Students never write published messages.
+      match /pending/{uid} {
+        function validPending(d) {
+          return d.keys().hasAll(['message_id','alias','text','status','created_at','retention_until']) &&
+            d.keys().hasOnly(['message_id','alias','text','status','created_at','retention_until']) &&
+            d.message_id is string && d.message_id.matches('[A-Za-z0-9]{20}') &&
+            d.alias == get(/databases/$(database)/documents/skillup_study_rooms/$(room)/members/$(uid)).data.alias &&
+            noContact(d.text) && d.status == 'pending' && d.created_at == request.time && retained(d,room);
+        }
+        allow get: if moderator(room) || (member(room) && uid == request.auth.uid);
+        allow list: if moderator(room) && request.query.limit <= 100;
+        allow create: if member(room) && uid == request.auth.uid && validPending(request.resource.data);
+        allow update: if (member(room) && uid == request.auth.uid &&
+          resource.data.status in ['approved','rejected'] && validPending(request.resource.data)) ||
+          (moderator(room) && resource.data.status == 'pending' &&
+            request.resource.data.status in ['approved','rejected'] &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+            (request.resource.data.status == 'rejected' ||
+              (roomOpen(roomData(room)) &&
+               getAfter(/databases/$(database)/documents/skillup_study_rooms/$(room)/messages/$(resource.data.message_id)).data.text == resource.data.text &&
+               getAfter(/databases/$(database)/documents/skillup_study_rooms/$(room)/messages/$(resource.data.message_id)).data.alias == resource.data.alias)));
+        allow delete: if false;
+      }
+      match /messages/{message} {
+        function validPublic(d) {
+          return d.keys().hasAll(['alias','text','kind','published_at','retention_until']) &&
+            d.keys().hasOnly(['alias','text','kind','published_at','retention_until']) &&
+            noContact(d.text) && d.published_at == request.time && retained(d,room) &&
+            ((d.kind == 'teacher' && d.alias == 'Teacher') ||
+             (d.kind == 'student' && d.alias is string && d.alias.matches('Learner [A-Z0-9]{4,12}')));
+        }
+        allow get: if moderator(room) || member(room);
+        allow list: if (moderator(room) || member(room)) && request.query.limit <= 100;
+        allow create: if moderator(room) && roomOpen(roomData(room)) && validPublic(request.resource.data);
+        allow delete: if moderator(room);
+        allow update: if false;
+      }
+      match /reports/{report} {
+        allow create: if member(room) &&
+          request.resource.data.keys().hasAll(['reporter','message_id','reason','created_at','retention_until']) &&
+          request.resource.data.keys().hasOnly(['reporter','message_id','reason','created_at','retention_until']) &&
+          request.resource.data.reporter == request.auth.uid &&
+          request.resource.data.message_id is string &&
+          report == request.auth.uid + '_' + request.resource.data.message_id &&
+          request.resource.data.reason in ['Personal information','Harassment','Off-topic','Other safety concern'] &&
+          request.resource.data.created_at == request.time && retained(request.resource.data,room) &&
+          exists(/databases/$(database)/documents/skillup_study_rooms/$(room)/messages/$(request.resource.data.message_id));
+        allow get: if moderator(room);
+        allow list: if moderator(room) && request.query.limit <= 100;
+        allow delete: if moderator(room);
+        allow update: if false;
+      }
+    }
+
     // Everything else is denied by default.
     match /{document=**} {
       allow read, write: if false;
     }
   }
 }
+

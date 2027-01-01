@@ -48,9 +48,9 @@ assert parser.exam_values == ["NEET", "JEE"]
 assert parser.panel_hidden == {"examPanel": True, "results": True}
 assert {"assets/daily-test.js", "assets/daily-benchmark-rank.js", "central-auth.js",
         "/shared-nav.js"}.issubset(parser.scripts)
-assert {"maths-olympiad.html", "daily-progress.html?view=analysis",
-        "daily-progress.html?view=mistakes",
-        "daily-progress.html?view=progress"}.issubset(parser.links)
+for link in ("maths-olympiad.html", "daily-progress.html?view=analysis",
+             "daily-progress.html?view=mistakes", "daily-progress.html?view=progress"):
+    assert parser.links.count(link) == 1, f"Missing or duplicate shortcut: {link}"
 style = re.search(r'<style id="skillup-test-centre-v2">([\s\S]*?)</style>', html)
 assert style, "Missing page-specific Test Centre styles"
 page_css = style.group(1)

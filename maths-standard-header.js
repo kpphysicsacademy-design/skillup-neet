@@ -34,7 +34,7 @@
     }
     var brand=header.querySelector('.brand');
     if(!brand){brand=document.createElement('div');brand.className='su-maths-brand';}
-    brand.innerHTML='SkillUp <span>Maths</span>';
+    brand.innerHTML='Praxio <span>Maths</span>';
     if(back && back.parentNode!==header)header.insertBefore(back,header.firstChild);
     if(brand.parentNode!==header)header.insertBefore(brand,back?back.nextSibling:header.firstChild);
     else if(brand.previousElementSibling!==back && back)header.insertBefore(brand,back.nextSibling);

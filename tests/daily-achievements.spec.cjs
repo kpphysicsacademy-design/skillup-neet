@@ -10,7 +10,10 @@ async function mockAccount(page){
  window.progressReads=0;window.SkillUpAuth={auth,getProgress:async(subject)=>{window.progressReads++;const uid=auth.currentUser.uid;await new Promise(r=>setTimeout(r,30));return uid==='a'&&subject==='TestCentre'?rows:[];},saveProgress(){throw Error('Unexpected write');}};
  `});return r.continue();});
 }
-async function noOverflow(page){expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy()}
+async function noOverflow(page){
+ const measurement=await page.evaluate(()=>{const width=innerWidth,scrollWidth=document.documentElement.scrollWidth;return {width,scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>width+1&&!e.closest('.tabs')}).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className),right:Math.round(e.getBoundingClientRect().right)})).slice(0,15)}});
+ expect(measurement.scrollWidth<=measurement.width+1,JSON.stringify(measurement)).toBeTruthy();
+}
 for(const width of widths)test('progress overview, achievements, history and owner isolation '+width,async({page})=>{
  await page.setViewportSize({width,height:900});await mockAccount(page);
  await page.goto(base+'/daily-progress.html?view=progress');

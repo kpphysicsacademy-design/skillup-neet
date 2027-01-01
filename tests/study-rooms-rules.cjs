@@ -42,7 +42,9 @@ const msg=(text=draft().text,alias='Learner A123',kind='student')=>({text,alias,
  await assertFails(put(s,pending,{...draft(),alias:'Learner B456'}));
  await assertSucceeds(put(s,pending,draft()));
  await assertFails(put(s,pending,draft('Another submission')));
- await assertFails(get(s2,pending));await assertFails(get(stranger,pending));await assertSucceeds(get(t,pending));await assertSucceeds(get(s,pending));
+ console.log('Verify learner own pending access');await assertSucceeds(get(s,pending));
+ console.log('Verify teacher pending access');await assertSucceeds(get(t,room));await assertSucceeds(get(t,pending));
+ console.log('Verify other learners and strangers are denied');await assertFails(get(s2,pending));await assertFails(get(stranger,pending));
  await assertFails(updateDoc(D(s,pending),{status:'approved'}));await assertFails(updateDoc(D(t,pending),{status:'approved'}));
  const batch=writeBatch(t);batch.set(D(t,message),msg());batch.update(D(t,pending),{status:'approved'});await assertSucceeds(batch.commit());
  await assertSucceeds(get(s2,message));await assertFails(get(stranger,message));await assertFails(get(t2,message));

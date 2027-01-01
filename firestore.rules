@@ -215,7 +215,7 @@ service cloud.firestore {
       return liveEnabled() && roomOpen(d) && enrolled(d.teacher_id, request.auth.uid);
     }
     function moderator(room) {
-      return roomOwner(roomData(room));
+      return liveEnabled() && roomData(room).teacher_id == request.auth.uid && isStudyTeacher(request.auth.uid);
     }
     function member(room) {
       let d = roomData(room);
@@ -297,7 +297,7 @@ service cloud.firestore {
             d.alias == get(/databases/$(database)/documents/skillup_study_rooms/$(room)/members/$(uid)).data.alias &&
             noContact(d.text) && d.status == 'pending' && d.created_at == request.time && retained(d,room);
         }
-        allow get: if moderator(room) || (member(room) && uid == request.auth.uid);
+        allow get: if liveEnabled() && ((uid == request.auth.uid && member(room)) || moderator(room));
         allow list: if moderator(room) && request.query.limit <= 100;
         allow create: if member(room) && uid == request.auth.uid && validPending(request.resource.data);
         allow update: if (member(room) && uid == request.auth.uid &&

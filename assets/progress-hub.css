@@ -1,0 +1,89 @@
+/* SkillUp progress hub — aligned with the Test Centre, using actual saved data. */
+:root{color-scheme:light;--page:#f4f7fb;--paper:#fff;--ink:#18273c;--muted:#52637a;--line:#dce5ef;--blue:#205cb7;--blue-dark:#17458b;--blue-soft:#eaf2ff;--green:#16734c;--green-soft:#e9f7ef;--amber:#875716;--amber-soft:#fff2df;--red:#a33c36;--red-soft:#fff0ee}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body.progress-hub{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+body.progress-hub #progress-main{width:100%;max-width:1080px;margin:0 auto;padding:0 20px 28px;min-width:0}
+body.progress-hub .track-header{position:static;display:flex;align-items:center;justify-content:space-between;min-height:66px;margin:0;padding:12px 0;background:none;border:0}
+body.progress-hub .track-header a.track-brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;min-height:44px}
+body.progress-hub .track-header .track-brand img{width:42px;height:42px;object-fit:contain;flex:none;border-radius:0}
+body.progress-hub .track-header .track-brand strong{font-size:22px;letter-spacing:-.035em}
+.progress-hero{padding:20px 24px;background:#193d72;color:#fff;border-radius:22px;margin:2px 0 16px;box-shadow:0 6px 20px #193d7218}
+body.progress-hub .progress-hero h1{font-size:clamp(26px,4vw,36px);line-height:1.16;font-weight:800;letter-spacing:-.035em;margin:0;color:#fff;overflow-wrap:anywhere}
+body.progress-hub .progress-hero #status{font-size:13px;color:#e3edff;margin:7px 0 0;line-height:1.45}
+body.progress-hub .progress-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 14px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:15px}
+body.progress-hub .progress-tabs a{display:grid;place-items:center;min-height:46px;padding:7px 3px;border:1px solid transparent;color:#425771;font-size:13px;text-align:center;font-weight:750;border-radius:10px;line-height:1.25;overflow-wrap:anywhere}
+body.progress-hub .progress-tabs a[aria-current=page]{background:var(--blue);color:#fff;border-color:var(--blue)}
+body.progress-hub .progress-tabs a:last-child:not([aria-current]){color:#176b51;background:#edf8f2}
+.progress-empty{border:1px solid var(--line);border-radius:18px;background:#fff;padding:20px;margin:12px 0}
+.progress-empty h2{margin:0 0 7px;color:var(--ink)}
+.progress-empty p{color:var(--muted);margin:0 0 14px}
+.progress-actions{display:flex;gap:8px;flex-wrap:wrap}
+.progress-actions a{padding:11px 14px;border:1px solid var(--line);border-radius:11px;min-height:46px;text-decoration:none;font-weight:700;color:var(--blue)}
+.progress-actions a:first-child{background:var(--blue);color:white;border-color:var(--blue)}
+body.progress-hub #content{min-width:0}
+body.progress-hub #content article{border:1px solid var(--line);background:var(--paper);border-radius:18px;padding:17px;margin:0 0 12px;min-width:0;box-shadow:0 3px 12px #243e6310}
+body.progress-hub #content article h2{font-size:18px;font-weight:800;line-height:1.3;color:var(--ink);margin:0 0 12px}
+body.progress-hub #content .dt-toolbar{margin:0 0 8px}
+body.progress-hub #content :is(.dt-exams,.dt-tabs,.dt-period,.an-outcome-filters){display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;padding:5px;background:#edf2f8;border:1px solid var(--line);border-radius:12px}
+body.progress-hub #content .dt-exams{max-width:340px}
+body.progress-hub #content .dt-tabs{margin:10px 0 15px}
+body.progress-hub #content :is(.dt-exams,.dt-tabs,.dt-period,.an-outcome-filters) button{font:700 13px/1.2 system-ui;min-height:44px;min-width:0;padding:6px 4px;color:#52637a;background:transparent;border:1px solid transparent;cursor:pointer;border-radius:9px}
+body.progress-hub #content :is(.dt-exams,.dt-tabs,.dt-period,.an-outcome-filters) button[aria-pressed=true]{background:#fff;color:var(--blue);border-color:#bdd2f2;box-shadow:0 1px 3px #204b7b12}
+body.progress-hub #content .dt-streak{display:flex;gap:14px;align-items:center;background:var(--amber-soft);border:1px solid #efdcbf;border-radius:13px;padding:13px;margin:0 0 13px}
+body.progress-hub #content .dt-streak-number strong{color:var(--amber);font-size:31px}
+body.progress-hub #content .dt-streak-copy strong{color:#624616}
+body.progress-hub #content .dt-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+body.progress-hub #content .dt-day{border:1px solid #e3e9f1;border-radius:10px;background:#f4f7fb;color:var(--muted);padding:7px 1px}
+body.progress-hub #content .dt-day.done{background:var(--green-soft);color:var(--green);border-color:#cde7d8}
+body.progress-hub #content .dt-day.done strong{color:var(--green)}
+body.progress-hub #content .dt-day.today{outline:2px solid var(--blue);outline-offset:-2px}
+body.progress-hub #content .dt-day.future{opacity:.76}
+body.progress-hub #content .dt-metrics{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px}
+body.progress-hub #content .dt-metric,body.progress-hub #content .an-metric{background:var(--blue-soft);color:#28568d;border:1px solid #dbe8fc;border-radius:12px;min-width:0;padding:10px 5px}
+body.progress-hub #content .dt-metric:nth-child(2),body.progress-hub #content .an-metric:nth-child(2){background:var(--green-soft);color:#226b4c;border-color:#d3ebdf}
+body.progress-hub #content .dt-metric:nth-child(3),body.progress-hub #content .an-metric:nth-child(3){background:#f2edfc;color:#5c438a;border-color:#e7dcfb}
+body.progress-hub #content .dt-metric strong,body.progress-hub #content .an-metric strong{font-size:clamp(16px,3.5vw,22px);color:inherit;overflow-wrap:anywhere}
+body.progress-hub #content .dt-metric small,body.progress-hub #content .an-metric small{font-size:11px;color:inherit;line-height:1.3}
+body.progress-hub #content .dt-note.positive{background:var(--green-soft);color:var(--green)}
+body.progress-hub #content .dt-note.negative{background:var(--amber-soft);color:#805219}
+body.progress-hub #content .dt-accuracy,body.progress-hub #content .dt-achievement progress{accent-color:var(--green);filter:none;height:8px}
+body.progress-hub #content .dt-caption,body.progress-hub #content .an-caption{color:var(--muted);font-size:12px}
+body.progress-hub #content :is(.dt-more,.an-review-button,.an-nav-button,.an-more){background:#fff;color:var(--blue);border:1px solid #d2e0f1;border-radius:11px;min-height:44px}
+body.progress-hub #content :is(.dt-action,.an-action){background:var(--blue);color:white;border:1px solid var(--blue);border-radius:12px;min-height:48px;font-size:14px;font-weight:750;text-decoration:none;box-shadow:0 3px 0 var(--blue-dark)}
+body.progress-hub #content .dt-achievement{border:1px solid var(--line);border-radius:13px;background:#fff}
+body.progress-hub #content .dt-achievement.earned{background:#f5fcf8;border-color:#bde1cb}
+body.progress-hub #content .dt-achievement.earned .dt-achievement-icon{background:#ffedc5;color:#946200}
+body.progress-hub #content .dt-achievement-icon{background:var(--blue-soft);color:var(--blue)}
+body.progress-hub #content .dt-result.good{background:var(--green-soft);color:var(--green)}
+body.progress-hub #content .dt-result.practice{background:var(--amber-soft);color:var(--amber)}
+body.progress-hub #content .dt-result.low{background:var(--red-soft);color:var(--red)}
+body.progress-hub #content .dt-result.neutral{background:#eef2f6;color:var(--muted)}
+body.progress-hub #content .dt-score-week-button{background:#f4f8ff;color:var(--blue);border-color:var(--line)}
+body.progress-hub #content .dt-score-week-total{font-size:13px;color:var(--ink)}
+body.progress-hub .dt-subject-list{display:grid;gap:10px}
+body.progress-hub .dt-subject-row{padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe;min-width:0}
+body.progress-hub .dt-subject-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+body.progress-hub .dt-subject-head span{font-weight:700;color:var(--blue)}
+body.progress-hub .dt-subject-row .dt-accuracy{margin:6px 0 0}
+body.progress-hub #content select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:11px;background:white;color:var(--ink);padding:9px}
+body.progress-hub #content:not(.smart-track):not(.standard-analysis)>select{margin-bottom:8px}
+body.progress-hub #content .revision-wrong{background:var(--red-soft);color:var(--red)}
+body.progress-hub #content .revision-right{background:var(--green-soft);color:var(--green)}
+body.progress-hub #content .revision-explanation{background:#f3f6fb;color:var(--ink)}
+body.progress-hub #content .an-counts .correct strong{color:var(--green)}
+body.progress-hub #content .an-counts .incorrect strong{color:var(--red)}
+body.progress-hub #content .an-metric-toggle[aria-pressed=true]{outline:2px solid var(--blue);outline-offset:1px}
+body.progress-hub :is(a,button,select,input,textarea,summary):focus-visible{outline:3px solid #1768d7;outline-offset:3px}
+@media(min-width:820px){
+ body.progress-hub #content.smart-track>section:has(>article:nth-of-type(2)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
+ body.progress-hub #content.smart-track>section:has(>article:nth-of-type(2))>article{margin:0}
+ body.progress-hub #content.smart-track>section>.dt-action{grid-column:1/-1}
+ body.progress-hub #content.standard-analysis>section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+ body.progress-hub #content.standard-analysis>section>article{margin:0}
+ body.progress-hub #content.standard-analysis #analysis-revision,body.progress-hub #content.standard-analysis .an-action{grid-column:1/-1}
+}
+@media(max-width:700px){body.progress-hub #progress-main{padding:0 13px 24px}.progress-hero{padding:17px 19px;margin-bottom:12px}body.progress-hub #content article{padding:14px}}
+@media(max-width:420px){body.progress-hub #progress-main{padding-inline:11px}.progress-hero h1{font-size:26px}.progress-tabs{gap:4px}body.progress-hub .progress-tabs a{font-size:12px;min-height:44px}body.progress-hub #content .dt-metrics{gap:5px}body.progress-hub #content .dt-metric{padding:8px 2px}body.progress-hub #content .dt-week{gap:3px}body.progress-hub #content .dt-day{padding:6px 0}.progress-actions a{width:100%;text-align:center}}
+@media(max-width:340px){body.progress-hub .progress-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.progress-hero{padding:15px}.dt-score-week{gap:2px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

@@ -18,7 +18,7 @@
   function currentTab() {
     const path = location.pathname.toLowerCase();
     if (path === '/' || path === '/index.html') return location.hash === '#subjects' ? 'learn' : 'home';
-    if (/^\/(daily-progress|daily-track)\.html$/.test(path)) return 'progress';
+    if (/^\/(daily-progress|daily-track|study-rooms)\.html$/.test(path)) return 'progress';
     if (/^\/(take-a-test|daily-test|maths-olympiad|neet-test|jee-test)(?:[-\w]*)\.html$/.test(path)) return 'tests';
     if (/^\/(profile|plan-upgrade|community|share|progress)\.html$/.test(path)) return 'profile';
     if (/^\/(learn|ai-quiz|(?:physics|chemistry|botany|zoology|maths|mathematics)(?:[-\w]*))\.html$/.test(path)) return 'learn';
@@ -70,3 +70,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',mount,{once:true});
   else mount();
 })();
+

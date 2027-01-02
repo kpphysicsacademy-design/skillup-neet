@@ -1,7 +1,13 @@
 (()=>{
 
 "use strict";
-const root=document.getElementById("study-buddy");if(!root||root.hidden)return;const $=id=>root.querySelector("#"+id), KEY="skillup.studyBuddy.local.v1";
+const root=document.getElementById("study-buddy");if(!root||root.hidden)return;const $=id=>root.querySelector("#"+id), api=window.SkillUpAuth;
+const storageKey=owner=>owner?"skillup.studyBuddy.local.v2.user."+owner:null;
+let owner=null,ready=false;
+const currentOwner=()=>api?.auth?.currentUser?.uid||null;
+const ownsWorkspace=()=>ready&&owner===currentOwner();
+// Legacy v1 belongs to an unknown person. Never read, display, migrate or delete it automatically.
+root.inert=true;
 const buddies=[
 {id:"bio",name:"Biology Revision Buddy",exam:"NEET",initials:"BR",color:"",topic:"NCERT Biology",description:"Read, recall and answer 15 concept questions."},
 {id:"phys",name:"Physics Problem Buddy",exam:"JEE",initials:"PP",color:"blue",topic:"Mechanics",description:"Solve numericals step by step and check mistakes."},
@@ -19,10 +25,10 @@ const samplePosts=[
 const EXAMS=["NEET","JEE","GPAT"], TAGS=["Doubt","Study Note","Daily Win","MCQ"], empty=()=>({sessions:[],posts:[],saved:[],liked:[],votes:{},replies:{},goals:[],focus:[],selectedBuddy:"",activeSession:""});
 function dateKey(d=new Date()){return new Date(+d+19800000).toISOString().slice(0,10)}
 function validText(v,n=1200){return typeof v==="string"&&v.trim()&&v.length<=n}
-function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(!v||typeof v!=="object")return empty();const s=empty();s.sessions=Array.isArray(v.sessions)?v.sessions.filter(x=>x&&validText(x.id,80)&&/^s-[A-Za-z0-9-]+$/.test(x.id)&&validText(x.title,80)&&EXAMS.includes(x.exam)&&(!x.buddy||buddies.some(b=>b.id===x.buddy))):[];s.posts=Array.isArray(v.posts)?v.posts.filter(x=>x&&validText(x.id,80)&&/^p-[A-Za-z0-9-]+$/.test(x.id)&&validText(x.content)&&EXAMS.includes(x.exam)&&TAGS.includes(x.tag)).map(x=>({id:x.id,content:x.content,exam:x.exam,tag:x.tag,author:"My study note"})):[];for(const k of ["saved","liked"])s[k]=Array.isArray(v[k])?v[k].filter(x=>typeof x==="string"):[];if(v.votes&&typeof v.votes==="object")for(const p of samplePosts)if(p.poll&&Number.isInteger(v.votes[p.id])&&v.votes[p.id]>=0&&v.votes[p.id]<p.poll.options.length)s.votes[p.id]=v.votes[p.id];if(v.replies&&typeof v.replies==="object")for(const p of [...samplePosts,...s.posts])if(Array.isArray(v.replies[p.id]))s.replies[p.id]=v.replies[p.id].filter(x=>validText(x,400));s.goals=Array.isArray(v.goals)?v.goals.filter(g=>g&&validText(g.id,80)&&validText(g.text,120)&&/^\d{4}-\d{2}-\d{2}$/.test(g.day)).map(g=>({...g,done:!!g.done})):[];s.focus=Array.isArray(v.focus)?v.focus.filter(x=>x&&typeof x.id==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.day)&&x.minutes===25):[];s.focus=[...new Map(s.focus.map(x=>[x.id,x])).values()];s.selectedBuddy=buddies.some(b=>b.id===v.selectedBuddy)?v.selectedBuddy:"";s.activeSession=typeof v.activeSession==="string"?v.activeSession:"";return s}catch{return empty()}}
-let state=load(), view="home", exam="All", filter="All", search="", openReplies=new Set(), toastHandle;
+function load(){const key=storageKey(owner);if(!key)return empty();try{const v=JSON.parse(localStorage.getItem(key)||"null");if(!v||typeof v!=="object")return empty();const s=empty();s.sessions=Array.isArray(v.sessions)?v.sessions.filter(x=>x&&validText(x.id,80)&&/^s-[A-Za-z0-9-]+$/.test(x.id)&&validText(x.title,80)&&EXAMS.includes(x.exam)&&(!x.buddy||buddies.some(b=>b.id===x.buddy))):[];s.posts=Array.isArray(v.posts)?v.posts.filter(x=>x&&validText(x.id,80)&&/^p-[A-Za-z0-9-]+$/.test(x.id)&&validText(x.content)&&EXAMS.includes(x.exam)&&TAGS.includes(x.tag)).map(x=>({id:x.id,content:x.content,exam:x.exam,tag:x.tag,author:"My study note"})):[];for(const k of ["saved","liked"])s[k]=Array.isArray(v[k])?v[k].filter(x=>typeof x==="string"):[];if(v.votes&&typeof v.votes==="object")for(const p of samplePosts)if(p.poll&&Number.isInteger(v.votes[p.id])&&v.votes[p.id]>=0&&v.votes[p.id]<p.poll.options.length)s.votes[p.id]=v.votes[p.id];if(v.replies&&typeof v.replies==="object")for(const p of [...samplePosts,...s.posts])if(Array.isArray(v.replies[p.id]))s.replies[p.id]=v.replies[p.id].filter(x=>validText(x,400));s.goals=Array.isArray(v.goals)?v.goals.filter(g=>g&&validText(g.id,80)&&validText(g.text,120)&&/^\d{4}-\d{2}-\d{2}$/.test(g.day)).map(g=>({...g,done:!!g.done})):[];s.focus=Array.isArray(v.focus)?v.focus.filter(x=>x&&typeof x.id==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.day)&&x.minutes===25):[];s.focus=[...new Map(s.focus.map(x=>[x.id,x])).values()];s.selectedBuddy=buddies.some(b=>b.id===v.selectedBuddy)?v.selectedBuddy:"";s.activeSession=typeof v.activeSession==="string"?v.activeSession:"";return s}catch{return empty()}}
+let state=empty(), view="home", exam="All", filter="All", search="", openReplies=new Set(), toastHandle;
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{notify("Storage unavailable; changes remain in this tab.")}}
+function save(){if(!ownsWorkspace())return;const key=storageKey(owner);if(!key)return;try{localStorage.setItem(key,JSON.stringify(state))}catch{notify("Storage unavailable; changes remain in this tab.")}}
 function notify(msg){$("toast").textContent=msg;$("toast").hidden=false;clearTimeout(toastHandle);toastHandle=setTimeout(()=>$("toast").hidden=true,3000)}
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
 function button(text,cls,fn){const b=el("button",cls,text);b.type="button";b.addEventListener("click",fn);return b}
@@ -52,10 +58,13 @@ const duration={focus:1500,break:300};let mode="focus",remaining=duration.focus,
 function timerUI(){const m=Math.floor(remaining/60),s=remaining%60;$("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");const label=running?(mode==="focus"?"Focusing":"Taking a break"):(remaining<duration[mode]?"Paused":mode==="focus"?"Ready to focus":"Ready for a break");if($("timerLabel").textContent!==label)$("timerLabel").textContent=label;$("startTimer").textContent=running?"Pause":remaining<duration[mode]?"Resume":mode==="focus"?"Start focus":"Start break";root.querySelectorAll("[data-mode]").forEach(b=>{const a=b.dataset.mode===mode;b.classList.toggle("active",a);b.setAttribute("aria-pressed",String(a))})}
 function stop(){clearInterval(interval);interval=null;running=false}
 function setMode(next){stop();mode=next;remaining=duration[mode];timerUI()}
-function syncTimer(){if(!running)return;remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));if(remaining===0){const old=mode;stop();if(old==="focus"){state.focus.push({id:uid(),day:dateKey(),minutes:25,session:state.activeSession});save();renderProgress();notify("Focus block complete! +25 XP. Take a break.")}else notify("Break complete. Continue when ready.");setMode(old==="focus"?"break":"focus")}else timerUI()}
+function syncTimer(){if(!ownsWorkspace()){stop();return}if(!running)return;remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));if(remaining===0){const old=mode;stop();if(old==="focus"){state.focus.push({id:uid(),day:dateKey(),minutes:25,session:state.activeSession});save();renderProgress();notify("Focus block complete! +25 XP. Take a break.")}else notify("Break complete. Continue when ready.");setMode(old==="focus"?"break":"focus")}else timerUI()}
 $("startTimer").addEventListener("click",()=>{if(running){syncTimer();if(running){stop();timerUI()}}else{running=true;deadline=Date.now()+remaining*1000;interval=setInterval(syncTimer,250);timerUI()}});
 $("resetTimer").addEventListener("click",()=>setMode(mode));root.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{if(running){notify("Pause or reset the current timer first.");return}setMode(b.dataset.mode)}));
 document.addEventListener("visibilitychange",syncTimer);
+for(const event of ["click","input","change","submit"])root.addEventListener(event,e=>{
+ if(!ownsWorkspace()){e.preventDefault();e.stopImmediatePropagation();}
+},true);
 root.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>{filter="All";setView(b.dataset.view)}));
 root.querySelectorAll("[data-exam]").forEach(b=>b.addEventListener("click",()=>{exam=b.dataset.exam;renderBuddies()}));
 root.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;renderFeed()}));
@@ -65,7 +74,31 @@ $("sessionForm").addEventListener("submit",e=>{e.preventDefault();const title=$(
 $("goalForm").addEventListener("submit",e=>{e.preventDefault();const text=$("goalInput").value.trim();if(!text)return;state.goals.push({id:uid(),text,day:dateKey(),done:false});$("goalInput").value="";save();renderGoals()});
 $("postForm").addEventListener("submit",e=>{e.preventDefault();const content=$("postText").value.trim();if(!content)return;state.posts.unshift({id:"p-"+uid(),author:"My study note",exam:$("postExam").value,tag:$("postTag").value,content});$("postText").value="";search="";$("search").value="";filter="All";save();renderAll();notify("Saved to your private study feed.")});
 $("praxioFocusJump").addEventListener("click",()=>$("timerPanel").scrollIntoView({block:"start"}));
-$("clearStudyData").addEventListener("click",()=>{if(!confirm("Clear Study Buddy sessions, notes, goals, planner, reviews and focus history from this browser? This does not delete your account or test progress."))return;try{localStorage.removeItem(KEY)}catch{notify("Unable to clear saved storage. Check browser settings.");return}root.dispatchEvent(new Event("praxio:clear-academic"));stop();state=empty();openReplies.clear();search="";exam="All";filter="All";$("search").value="";setMode("focus");renderAll();setView("home",false);notify("Local Study Buddy data cleared.")});
+$("clearStudyData").addEventListener("click",()=>{if(!confirm("Clear this account’s Study Buddy sessions, notes, goals, planner, reviews and focus history from this browser? This does not delete your account or test progress."))return;try{const key=storageKey(owner);if(key)localStorage.removeItem(key)}catch{notify("Unable to clear saved storage. Check browser settings.");return}root.dispatchEvent(new Event("praxio:clear-academic"));resetWorkspace();notify("Local Study Buddy data cleared.")});
+function resetWorkspace(){
+ stop();state=empty();openReplies.clear();search="";exam="All";filter="All";
+ for(const id of ["search","goalInput","postText","sessionName","pa-topic"])if($(id))$(id).value="";
+ $("postTag").selectedIndex=0;$("postExam").selectedIndex=0;
+ $("sessionExam").selectedIndex=0;$("sessionBuddy").replaceChildren();$("sessionError").hidden=true;
+ if($("sessionDialog").open)$("sessionDialog").close();
+ clearTimeout(toastHandle);$("toast").hidden=true;$("toast").textContent="";
+ setMode("focus");renderAll();setView("home",false);
+}
+function account(user){
+ const next=user?.uid||null;
+ // An already queued callback must never reveal another user's stored data.
+ if(next!==currentOwner())return;
+ if(ready&&owner===next)return;
+ root.inert=true;ready=false;
+ resetWorkspace();owner=next;state=load();
+ renderAll();timerUI();setView("home",false);ready=true;root.inert=false;
+ const notice=$("workspaceAccount");
+ if(notice)notice.textContent=owner?"Signed in · this account's workspace is saved on this browser.":"Guest · your workspace is temporary. Sign in to save it for your account.";
+}
 renderAll();timerUI();setView("home",false);
-
+if(api?.auth)api.auth.onAuthStateChanged(account,()=>{ready=false;root.inert=true;resetWorkspace();const n=$("workspaceAccount");if(n)n.textContent="Account service unavailable. Reload to try again.";});
+else account(null);
+// Do not restore cached DOM from a prior sign-in when navigating back.
+window.addEventListener("pagehide",e=>{if(e.persisted){root.inert=true;root.style.visibility="hidden";stop()}});
+window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
 })();

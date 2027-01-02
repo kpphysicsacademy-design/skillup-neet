@@ -203,7 +203,7 @@ service cloud.firestore {
 
     // Only admins can provision mentor records; applicants cannot grant themselves access.
     match /skillup_community_moderators/{uid} {
-      allow get: if signedIn() && uid == request.auth.uid;
+      allow get: if signedIn() && (uid == request.auth.uid || isCommunityAdmin());
       allow list: if false;
       allow create: if isCommunityAdmin() && uid != request.auth.uid &&
         request.resource.data.keys().hasOnly(['enabled','role']) &&

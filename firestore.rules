@@ -90,7 +90,7 @@ service cloud.firestore {
 
     // Community posts and all nested activity are restricted to joined members.
     match /skillup_posts/{postId} {
-      allow read: if mainCommunityMember();
+      allow read: if mainCommunityMember() || isCommunityModerator();
       allow create: if mainCommunityMember() && ownNew() &&
         request.resource.data.keys().hasAll(['user_id', 'text', 'type', 'created_at']) &&
         request.resource.data.text is string &&

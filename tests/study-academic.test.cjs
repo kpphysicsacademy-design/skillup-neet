@@ -18,7 +18,7 @@ test("legacy subject-only data is labeled; no chapter is invented",()=>{
 });
 test("verified historical question-bank provenance recovers concepts without modifying records",()=>{
  const legacy={subject:"TestCentre",correct_answers:0,incorrect_answers:1,responses:[{subject:"Physics",source:"question-banks/photoelectric-effect-question-bank.js",source_sha:"81ef16af531a32e22ae2a79dcc4e1867d9b6b503",outcome:"incorrect"}]};
- const before=JSON.stringify(legacy);const result=analyse([legacy]);assert.equal(result.priorities[0].topic,"Photoelectric Effect");assert.equal(result.priorities[0].level,"Concept");assert.equal(JSON.stringify(legacy),before);assert.equal(planFor(result,[],"2027-01-02")[0].target,"physics-home-fast.html");
+ const before=JSON.stringify(legacy);const result=analyse([legacy]);assert.equal(result.priorities[0].topic,"Photoelectric Effect");assert.equal(result.priorities[0].level,"Concept");assert.equal(JSON.stringify(legacy),before);assert.equal(planFor(result,[],"2027-01-02")[0].target,"physics-photoelectric-effect.html?view=learn");
 });
 test("specific concepts drive plan over larger subject-only groups",()=>{
  const stats=analyse([{subject:"TestCentre",incorrect_answers:20,subject_breakdown:{Chemistry:{wrong:20}}},{subject:"TestCentre",incorrect_answers:1,responses:[{subject:"Physics",concept:"Dimensional Analysis",concept_id:"physics:physics-dimensional-analysis",outcome:"incorrect"}]}]);
@@ -27,4 +27,36 @@ test("specific concepts drive plan over larger subject-only groups",()=>{
 test("unknown source stays subject-only while verified broad bank stays chapter",()=>{
  const stats=analyse([{subject:"TestCentre",incorrect_answers:2,responses:[{subject:"Physics",source:"question-banks/photoelectric-effect-question-bank.js",source_sha:"changed",outcome:"incorrect"},{subject:"Physics",source:"question-banks/kinematics-question-bank.js",source_sha:"e7751f04f39b74595c8b15df0bbb003f027d5181",outcome:"incorrect"}]}]);
  assert.ok(stats.priorities.some(x=>x.level==="Subject only"&&x.topic==="Physics"));assert.ok(stats.priorities.some(x=>x.level==="Chapter"&&x.topic==="Kinematics"));assert.ok(!stats.priorities.some(x=>x.level==="Concept"));
+});
+
+test("every current curriculum bank and starter numerical concept resolves to its exact reviewed route",()=>{
+ const {bankFields,numericalFields,routeDetails,lessonFor}=require("../assets/daily-topic-metadata.js");
+ const fs=require("node:fs"),path=require("node:path"),root=path.join(__dirname,"..");
+ const curriculum=require("../data/daily-practice-curriculum-v1.json"),starter=require("../data/daily-test-starter.json");
+ function check(subject,meta){
+  const title=meta.concept||meta.chapter_title;
+  const detail=routeDetails(subject,meta.concept_id,title,meta.concept?"Concept":"Chapter");
+  assert.ok(detail.exact,subject+" "+title);
+  const url=new URL(detail.target,"https://skillupedu.in/");
+  assert.equal(url.origin,"https://skillupedu.in");assert.ok(fs.existsSync(path.join(root,url.pathname.slice(1))),detail.target);
+  if(url.pathname==="/study-topic.html"){const lesson=lessonFor(url.searchParams.get("topic"));assert.equal(lesson.title,title);assert.ok(lesson.bullets.length>=3&&lesson.example);if(lesson.practice){const practice=new URL(lesson.practice,"https://skillupedu.in/");assert.equal(practice.origin,url.origin);assert.ok(fs.existsSync(path.join(root,practice.pathname.slice(1))));}}
+ }
+ for(const [subject,rows] of Object.entries(curriculum.bank))for(const q of rows)check(subject,bankFields(subject,q));
+ for(const [subject,rows] of Object.entries(starter.numerical))for(const [q] of rows)check(subject,numericalFields(subject,q));
+});
+test("unknown, mismatched or subject-only evidence never opens an unrelated topic",()=>{
+ const {routeDetails,lessonFor}=require("../assets/daily-topic-metadata.js");
+ assert.deepEqual(routeDetails("Physics","physics:bohr-energy-levels","Photoelectric Effect","Concept"),{target:"physics-home-fast.html",exact:false});
+ assert.deepEqual(routeDetails("Chemistry","physics:bohr-energy-levels","Bohr Energy Levels","Concept"),{target:"chemistry-home.html",exact:false});
+ assert.equal(routeDetails("Physics","physics:bohr-energy-levels","Bohr Energy Levels","Subject only").exact,false);
+ assert.equal(routeDetails("Physics","","Kinematics","Chapter").exact,true);
+ assert.equal(routeDetails("Physics","","Bohr Energy Levels").target,"physics-bohr-model.html?view=learn");
+ assert.equal(lessonFor("__proto__"),null);assert.equal(routeDetails("__proto__","__proto__").target,"learn.html");
+});
+test("combined Physics topic pages enter Learn only when explicitly requested",()=>{
+ const fs=require("node:fs"),path=require("node:path");
+ for(const name of ["physics-bohr-model.html","physics-photoelectric-effect.html","physics-ohms-law.html"]){
+  const html=fs.readFileSync(path.join(__dirname,"..",name),"utf8");
+  assert.ok(html.includes("show(new URLSearchParams(location.search).get('view')==='learn'?'Learn':'Practice');draw()"),name);
+ }
 });

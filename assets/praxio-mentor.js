@@ -37,7 +37,11 @@ function safeLink(target,fallback=hub){
  if(typeof target!=="string"||!target)return fallback;
  try{const url=new URL(target,"https://skillupedu.in/");return url.origin==="https://skillupedu.in"&&/^\/[a-z0-9-]+\.html$/i.test(url.pathname)?url.pathname+url.search+url.hash:fallback}catch{return fallback}
 }
-if(typeof module==="object"&&module.exports){module.exports={allowedPage,recentTrend,guidance,safeLink};return}
+const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+function positionWithin(box,position){return {x:box.minX+position.x*(box.maxX-box.minX),y:box.minY+position.y*(box.maxY-box.minY)}}
+function positionFraction(box,x,y){return {x:box.maxX===box.minX?0:clamp((x-box.minX)/(box.maxX-box.minX),0,1),y:box.maxY===box.minY?0:clamp((y-box.minY)/(box.maxY-box.minY),0,1)}}
+function isDrag(dx,dy){return Math.hypot(dx,dy)>=7}
+if(typeof module==="object"&&module.exports){module.exports={allowedPage,recentTrend,guidance,safeLink,positionWithin,positionFraction,isDrag};return}
 if(window!==window.top||!allowedPage(location.pathname,location.search)||document.getElementById("praxio-mentor-host"))return;
 const host=document.createElement("div");host.id="praxio-mentor-host";
 const shadow=host.attachShadow({mode:"open"});
@@ -45,11 +49,12 @@ const style=document.createElement("style");style.textContent=`
 :host{all:initial;position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:900;display:block;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#12263e}
 *,*::before,*::after{box-sizing:border-box}
 button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #17b69c;outline-offset:3px}
-.launch{display:flex;align-items:center;justify-content:center;gap:7px;border:2px solid #d5f5eb;background:#fff;border-radius:999px;padding:4px 12px 4px 4px;box-shadow:0 5px 24px #10243c25;color:#10243c;font-size:13px;font-weight:750;min-height:48px}
+.launch{display:flex;align-items:center;justify-content:center;gap:7px;border:2px solid #d5f5eb;background:#fff;border-radius:999px;padding:4px 12px 4px 4px;box-shadow:0 5px 24px #10243c25;color:#10243c;font-size:13px;font-weight:750;min-height:48px;touch-action:none;user-select:none;cursor:grab}
+.launch:active,.head:active{cursor:grabbing}
 .mascot{width:42px;height:42px;object-fit:cover;border-radius:50%;display:block;background:#e5eee9;flex:none}
 .panel{width:min(362px,calc(100vw - 24px));max-height:min(660px,calc(100dvh - 112px - env(safe-area-inset-bottom,0px)));display:flex;flex-direction:column;background:#f5f8fb;border:1px solid #dce6eb;border-radius:22px;box-shadow:0 16px 56px #12263e35;overflow:hidden}
 [hidden]{display:none!important}
-.head{background:#102b46;color:white;padding:14px 14px 13px;display:flex;gap:10px;align-items:center}
+.head{background:#102b46;color:white;padding:14px 14px 13px;display:flex;gap:10px;align-items:center;touch-action:none;user-select:none;cursor:grab}
 .head .mascot{width:50px;height:50px;border:2px solid #66dcc0}.head-copy{flex:1;min-width:0}.head h2{margin:0;font-size:17px;font-weight:750;line-height:1.25}.head p{margin:4px 0 0;font-size:11px;color:#c9e7e4;line-height:1.4}
 .close{border:0;background:#ffffff22;color:white;font-size:22px;border-radius:11px;min-width:40px;min-height:40px;line-height:1}
 .body{padding:10px 12px;overflow:auto;overscroll-behavior:contain;min-height:0}
@@ -69,12 +74,97 @@ button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible
 shadow.append(style);
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 function avatar(){const img=el("img","mascot");img.src=mascot;img.alt="";img.width=50;img.height=50;img.decoding="async";return img}
-const launcher=el("button","launch");launcher.type="button";launcher.setAttribute("aria-label","Open Study Buddy academic guide");launcher.setAttribute("aria-expanded","false");launcher.setAttribute("aria-controls","mentor-panel");launcher.append(avatar(),el("span","","Study Buddy"));
+const launcher=el("button","launch");launcher.type="button";launcher.setAttribute("aria-label","Open Study Buddy academic guide");launcher.title="Tap to open · drag to move";launcher.setAttribute("aria-description","Drag to move, or use arrow keys when focused. Press Home to reset position.");launcher.setAttribute("aria-expanded","false");launcher.setAttribute("aria-controls","mentor-panel");launcher.append(avatar(),el("span","","Study Buddy"));
 const panel=el("section","panel");panel.id="mentor-panel";panel.hidden=true;panel.setAttribute("role","dialog");panel.setAttribute("aria-label","Study Buddy academic guide");
-const head=el("header","head"),headCopy=el("div","head-copy"),close=el("button","close","×");close.type="button";close.setAttribute("aria-label","Close Study Buddy");headCopy.append(el("h2","","Study Buddy"),el("p","","Academic guide · based on your saved practice"));head.append(avatar(),headCopy,close);
+const head=el("header","head"),headCopy=el("div","head-copy"),close=el("button","close","×");close.type="button";close.setAttribute("aria-label","Close Study Buddy");headCopy.append(el("h2","","Study Buddy"),el("p","","Academic guide · based on your saved practice"));head.append(avatar(),headCopy,close);head.tabIndex=0;head.title="Drag to move Study Buddy";head.setAttribute("aria-label","Move Study Buddy panel with arrow keys or drag");
 const body=el("div","body"),status=el("p","status");status.setAttribute("role","status");const cards=el("div","cards");body.append(status,cards);
 const footer=el("div","footer"),all=el("a","primary","Open full Study Buddy");all.href=hub;footer.append(all);
 panel.append(head,body,footer);shadow.append(launcher,panel);document.body.append(host);
+// Store only a device-local layout preference, never account data.
+const positionKey="praxio.mentor.position.v1", margin=8;
+let position=null, drag=null, skipClick=false;
+try{
+ const saved=JSON.parse(localStorage.getItem(positionKey)||"null");
+ if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)&&saved.x>=0&&saved.x<=1&&saved.y>=0&&saved.y<=1)position=saved;
+}catch{}
+function bounds(){
+ const vv=window.visualViewport,left=vv?.offsetLeft||0,top=vv?.offsetTop||0;
+ const width=vv?.width||document.documentElement.clientWidth,height=vv?.height||window.innerHeight;
+ let bottom=top+height-margin;
+ // Reserve actual fixed bottom navigation, not arbitrary lesson controls.
+ const nav=document.getElementById("skillup-footer-navigation");
+ if(nav&&getComputedStyle(nav).display!=="none"){
+  const r=nav.getBoundingClientRect();
+  if(r.height>0&&r.bottom>=top+height-4&&r.top>top+100)bottom=Math.min(bottom,r.top-margin);
+ }
+ const active=panel.hidden?launcher:panel;
+ // Fit the opened panel to the visual viewport, including on keyboard resize.
+ if(!panel.hidden){
+  panel.style.maxHeight=Math.max(80, bottom-top-margin)+"px";
+  panel.style.maxWidth=Math.max(50,width-margin*2)+"px";
+ }
+ const r=active.getBoundingClientRect(),minX=left+margin,minY=top+margin;
+ return {minX,minY,maxX:Math.max(minX,left+width-margin-r.width),maxY:Math.max(minY,bottom-r.height)};
+}
+function place(x,y,b=bounds()){
+ host.style.right="auto";host.style.bottom="auto";
+ host.style.left=clamp(x,b.minX,b.maxX)+"px";
+ host.style.top=clamp(y,b.minY,b.maxY)+"px";
+}
+function restorePosition(){
+ if(drag)return;
+ const b=bounds();
+ if(position){const p=positionWithin(b,position);place(p.x,p.y,b)}
+ else place(b.maxX,Math.max(b.minY,b.maxY-(document.getElementById("skillup-footer-navigation")?0:76)),b);
+}
+function remember(){
+ const b=bounds(),r=host.getBoundingClientRect();
+ position=positionFraction(b,r.left,r.top);
+ try{localStorage.setItem(positionKey,JSON.stringify(position))}catch{}
+}
+function dragHandle(handle){
+ handle.addEventListener("pointerdown",e=>{
+  if(!e.isPrimary||e.button!==0||drag||e.target.closest(".close"))return;
+  skipClick=false;
+  const r=host.getBoundingClientRect();
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,moved:false,handle};
+  handle.setPointerCapture(e.pointerId);
+ });
+ handle.addEventListener("pointermove",e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved&&!isDrag(dx,dy))return;
+  drag.moved=true;
+  place(drag.left+dx,drag.top+dy);
+  e.preventDefault();
+ });
+ function finish(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const moved=drag.moved;drag=null;
+  if(moved){skipClick=true;remember()}
+  if(handle.hasPointerCapture(e.pointerId))handle.releasePointerCapture(e.pointerId);
+  restorePosition();
+ }
+ handle.addEventListener("pointerup",finish);
+ handle.addEventListener("pointercancel",finish);
+ handle.addEventListener("lostpointercapture",finish);
+ handle.addEventListener("keydown",e=>{
+  if(e.target!==handle||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home"].includes(e.key))return;
+  e.preventDefault();
+  if(e.key==="Home"){position=null;try{localStorage.removeItem(positionKey)}catch{}restorePosition();return}
+  const r=host.getBoundingClientRect(),step=e.shiftKey?64:16;
+  place(r.left+(e.key==="ArrowRight"?step:e.key==="ArrowLeft"?-step:0),r.top+(e.key==="ArrowDown"?step:e.key==="ArrowUp"?-step:0));
+  remember();
+ });
+}
+dragHandle(launcher);dragHandle(head);
+restorePosition();
+window.addEventListener("resize",restorePosition);
+window.visualViewport?.addEventListener("resize",restorePosition);
+window.visualViewport?.addEventListener("scroll",restorePosition);
+window.addEventListener("pageshow",restorePosition);
+requestAnimationFrame(restorePosition);
+if(window.ResizeObserver){const ro=new ResizeObserver(restorePosition);ro.observe(launcher);ro.observe(panel)}
 function card(question,title,detail,href,label){
  const section=el("section","card");section.append(el("h3","",question),el("strong","",title),el("p","",detail));const a=el("a","",label+" →");a.href=safeLink(href);section.append(a);cards.append(section);
 }
@@ -121,10 +211,10 @@ async function getAuth(){
  return window.SkillUpAuth?.configured?window.SkillUpAuth:null;
 }
 let generation=0,unsubscribe=null;
-function dismiss(restore=true){generation++;if(unsubscribe){unsubscribe();unsubscribe=null}panel.hidden=true;launcher.hidden=false;launcher.setAttribute("aria-expanded","false");cards.replaceChildren();status.textContent="";if(restore)launcher.focus()}
+function dismiss(restore=true){generation++;if(unsubscribe){unsubscribe();unsubscribe=null}panel.hidden=true;launcher.hidden=false;launcher.setAttribute("aria-expanded","false");cards.replaceChildren();status.textContent="";restorePosition();if(restore)launcher.focus()}
 async function open(){
  if(!panel.hidden)return;
- panel.hidden=false;launcher.hidden=true;launcher.setAttribute("aria-expanded","true");close.focus();
+ panel.hidden=false;launcher.hidden=true;launcher.setAttribute("aria-expanded","true");restorePosition();close.focus();
  starter("Checking your saved study progress…");
  const opened=++generation;
  try{
@@ -146,7 +236,7 @@ async function open(){
   },()=>{sequence++;if(opened===generation&&!panel.hidden)starter("Sign-in status unavailable. Open Study Buddy to continue.")});
  }catch{if(opened===generation&&!panel.hidden)starter("Personalised guidance is temporarily unavailable. Open Study Buddy to continue.")}
 }
-launcher.addEventListener("click",open);close.addEventListener("click",()=>dismiss());
+launcher.addEventListener("click",e=>{if(skipClick&&e.detail!==0){skipClick=false;e.preventDefault();return}skipClick=false;open()});close.addEventListener("click",()=>dismiss());
 shadow.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden){e.preventDefault();dismiss()}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&!panel.hidden)dismiss(false)});
 window.addEventListener("pagehide",()=>dismiss(false));

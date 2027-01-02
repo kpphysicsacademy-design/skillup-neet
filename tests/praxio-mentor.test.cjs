@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {allowedPage,recentTrend,guidance,safeLink}=require('../assets/praxio-mentor.js');
+const {allowedPage,recentTrend,guidance,safeLink,positionFraction,positionWithin,isDrag}=require('../assets/praxio-mentor.js');
 const model=require('../assets/study-academic.js');
 const row=(uid,correct,wrong,time,exam='NEET',topic='Bohr Energy Levels')=>({user_id:uid,subject:'TestCentre',exam,completed:true,correct_answers:correct,incorrect_answers:wrong,quiz_finished_at:time,responses:[{subject:'Physics',concept:topic,outcome:'incorrect'}]});
 test('mentor appears on learning surfaces and never on assessment, auth, rooms or admin routes',()=>{
@@ -26,4 +26,18 @@ test('trend compares only eligible dated tests of the same exam; invalid and und
 test('internal-only routes prevent data-driven external navigation',()=>{
  assert.equal(safeLink('physics-bohr-model.html?view=learn'),'/physics-bohr-model.html?view=learn');
  for(const t of ['https://example.org/learn.html','//example.org/test.html','javascript:alert(1)','https://skillupedu.in.evil.example/learn.html','/admin/secret.html'])assert.equal(safeLink(t),'/daily-progress.html?view=study-buddy',t);
+});
+
+test('position persists proportionally across screen sizes and clamps off-screen coordinates',()=>{
+ const phone={minX:8,minY:8,maxX:262,maxY:460};
+ const desktop={minX:8,minY:8,maxX:1160,maxY:680};
+ assert.deepEqual(positionFraction(phone,135,234),{x:.5,y:.5});
+ assert.deepEqual(positionWithin(desktop,{x:.5,y:.5}),{x:584,y:344});
+ assert.deepEqual(positionFraction(phone,-100,2000),{x:0,y:1});
+ assert.deepEqual(positionWithin(phone,{x:0,y:1}),{x:8,y:460});
+ assert.deepEqual(positionFraction({minX:8,maxX:8,minY:8,maxY:8},8,8),{x:0,y:0});
+});
+test('small pointer gestures remain taps while intentional movement starts a drag',()=>{
+ assert.equal(isDrag(0,0),false);assert.equal(isDrag(4,4),false);
+ assert.equal(isDrag(7,0),true);assert.equal(isDrag(-5,-5),true);
 });

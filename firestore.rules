@@ -80,6 +80,14 @@ service cloud.firestore {
         get(/databases/$(database)/documents/skillup_communities/skillup-main/members/$(request.auth.uid)).data.user_id == request.auth.uid;
     }
 
+    // Mentor privileges are provisioned by an administrator only.
+    function isCommunityModerator() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/skillup_community_moderators/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/skillup_community_moderators/$(request.auth.uid)).data.enabled == true &&
+        get(/databases/$(database)/documents/skillup_community_moderators/$(request.auth.uid)).data.role in ['mentor', 'admin'];
+    }
+
     // Community posts and all nested activity are restricted to joined members.
     match /skillup_posts/{postId} {
       allow read: if mainCommunityMember();
@@ -87,11 +95,15 @@ service cloud.firestore {
         request.resource.data.keys().hasAll(['user_id', 'text', 'type', 'created_at']) &&
         request.resource.data.text is string &&
         request.resource.data.type is string;
-      allow update: if mainCommunityMember() &&
+      allow update: if (mainCommunityMember() &&
         resource.data.user_id == request.auth.uid &&
         request.resource.data.user_id == resource.data.user_id &&
-        request.resource.data.created_at == resource.data.created_at;
-      allow delete: if mainCommunityMember() && resource.data.user_id == request.auth.uid;
+        request.resource.data.created_at == resource.data.created_at) ||
+        (isCommunityModerator() &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['moderation_status','moderated_by','moderated_at']) &&
+         request.resource.data.moderation_status in ['visible','hidden'] &&
+         request.resource.data.moderated_by == request.auth.uid);
+      allow delete: if (mainCommunityMember() && resource.data.user_id == request.auth.uid) || isCommunityModerator();
 
       match /likes/{uid} {
         allow read: if mainCommunityMember();
@@ -108,7 +120,7 @@ service cloud.firestore {
           request.resource.data.text is string;
         allow update: if mainCommunityMember() && resource.data.user_id == request.auth.uid &&
           request.resource.data.user_id == resource.data.user_id;
-        allow delete: if mainCommunityMember() && resource.data.user_id == request.auth.uid;
+        allow delete: if (mainCommunityMember() && resource.data.user_id == request.auth.uid) || isCommunityModerator();
       }
 
       match /saves/{uid} {
@@ -145,7 +157,17 @@ service cloud.firestore {
         request.resource.data.keys().hasAll(['reported_by', 'post_id']) &&
         request.resource.data.reported_by == request.auth.uid &&
         request.resource.data.post_id is string;
-      allow read, update, delete: if false;
+      allow read: if isCommunityModerator();
+      allow update: if isCommunityModerator() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewed_by','reviewed_at']) &&
+        request.resource.data.reviewed_by == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // Only an administrator using trusted Firebase tooling may provision mentor records.
+    match /skillup_community_moderators/{uid} {
+      allow get: if signedIn() && uid == request.auth.uid;
+      allow list, create, update, delete: if false;
     }
 
     // Learning communities.

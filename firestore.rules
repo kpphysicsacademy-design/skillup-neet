@@ -427,7 +427,7 @@ service cloud.firestore {
         allow list: if groupOwner(groupId);
         allow create: if signedIn() && uid == request.auth.uid &&
           request.resource.data.user_id == request.auth.uid &&
-          ((request.resource.data.role == 'mentor' && groupOwner(groupId)) ||
+          ((request.resource.data.role == 'mentor' && approvedMentor() && getAfter(/databases/$(database)/documents/skillup_mentor_groups/$(groupId)).data.owner_id == request.auth.uid) ||
            (request.resource.data.role == 'member' &&
             getAfter(/databases/$(database)/documents/skillup_mentor_groups/$(groupId)).data.member_count ==
               get(/databases/$(database)/documents/skillup_mentor_groups/$(groupId)).data.member_count + 1));

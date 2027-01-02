@@ -16,6 +16,7 @@ DISPLAY = {"alt", "title", "aria-label", "aria-description", "placeholder"}
 META = {"description", "application-name", "apple-mobile-web-app-title", "og:title", "og:description", "og:site_name", "twitter:title", "twitter:description"}
 SKIP = {"script", "style", "code", "pre", "textarea"}
 RUNTIME = '<script defer src="/assets/praxio-branding.js?v=20270101-2"></script>'
+MENTOR = '<script defer src="/assets/praxio-mentor.js?v=20270102-1"></script>'
 LOGOS = {
     "skillup-logo-exact.webp": "/assets/praxio-mark.webp",
     "skillup-logo.png": "/assets/praxio-mark-512.png",
@@ -119,6 +120,8 @@ class BrandingParser(HTMLParser):
             position = self.body_end if self.body_end is not None else self.head_end
             if position is not None:
                 self.edits.append((position, position, RUNTIME + "\n"))
+        if "/assets/praxio-mentor.js" not in self.source and self.body_end is not None:
+            self.edits.append((self.body_end, self.body_end, MENTOR + "\n"))
         output = self.source
         for start, end, value in sorted(self.edits, reverse=True):
             output = output[:start] + value + output[end:]

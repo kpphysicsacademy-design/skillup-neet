@@ -3,7 +3,7 @@
  * Firebase and all cross-origin requests remain network-only; user progress/API data
  * is never added to Cache Storage.
  */
-const CACHE_NAME = 'skillup-offline-v41-praxio-mentor-drag';
+const CACHE_NAME = 'skillup-offline-v42-praxio-mentor-context';
 const PRECACHE_URLS = [
   '/index.html',
   '/learn.html',
@@ -25,7 +25,7 @@ const PRECACHE_URLS = [
   '/offline.html',
   '/manifest.webmanifest',
   '/assets/praxio-branding.js?v=20270101-2',
-  '/assets/praxio-mentor.js?v=20270102-2',
+  '/assets/praxio-mentor.js?v=20270102-3',
   '/assets/praxio-mark.svg',
   '/assets/praxio-mark.webp',
   '/assets/praxio-mark-192.png',

@@ -18,6 +18,7 @@
 .right-card{padding:16px;margin-bottom:15px}.right-card h2{font-size:14px;margin:0 0 8px;color:var(--navy)}.right-card p{font-size:11px;color:#6c7a8f;line-height:1.65;margin:0}.rule-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}.rule-list li{font-size:11px;color:#4e5d73;line-height:1.55;display:flex;gap:8px}.rule-list span{color:#20845a;font-weight:950}.path-link{display:flex;align-items:center;gap:10px;border:1px solid #e8edf5;border-radius:13px;padding:10px;margin-top:9px}.path-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#edf4ff;font-size:17px}.path-text{min-width:0;flex:1}.path-text b{display:block;font-size:11px}.path-text small{display:block;margin-top:3px;font-size:9px;color:#8290a4}.arrow{font-size:17px;color:#9aa6b6}.notice-small{font-size:10px;color:#8a95a6;line-height:1.6;margin-top:12px}
 @media(max-width:1120px){.layout{grid-template-columns:190px minmax(0,1fr)}.right-sidebar{display:none}.top-inner{padding:0 16px}}
 @media(max-width:720px){.topbar{height:64px}.top-inner{padding:0 12px;gap:10px}.brand{gap:7px}.brand img{width:36px;height:36px}.brand strong{font-size:17px}.search-wrap{height:40px;padding:0 10px}.search-wrap input{font-size:12px}.top-link{width:35px;height:35px}.layout{display:block;padding:15px 10px 28px}.left-sidebar{display:none}.page-head h1{font-size:22px}.page-head{margin-bottom:12px}.card{padding:13px;border-radius:16px}.post{padding:14px}.compose-tools{gap:7px}.field{flex:1;min-width:110px}.compose-spacer{display:none}.compose-tools .primary-btn{width:100%}.post-actions{justify-content:space-between;gap:2px}.action-btn{font-size:10px;padding:8px 6px}.page-head .small-btn{font-size:10px;padding:8px 10px;min-height:36px}}
+ .community-gate{text-align:center;padding:28px 20px}.community-gate h2{margin:10px 0 6px;color:var(--navy);font-size:19px}.community-gate p{max-width:440px;margin:0 auto 16px;color:var(--muted);font-size:12px;line-height:1.6}.community-gate[hidden]{display:none!important}
 </style>
 <style id="skillup-single-navigation">
 /* The universal bottom navigation is the only site navigation; retain the community feed and composer. */
@@ -51,6 +52,14 @@
   </aside>
 
   <section class="feed-column" id="feed">
+    <section class="card community-gate" id="communityGate" hidden>
+      <div class="empty-icon">🔒</div>
+      <h2 id="communityGateTitle">Join SkillUp Main Community</h2>
+      <p id="communityGateMessage">Join to view posts, ask questions, and connect with other learners.</p>
+      <button class="primary-btn" id="joinCommunityBtn" type="button">Join community</button>
+      <div class="status" id="joinCommunityStatus" role="status" aria-live="polite"></div>
+    </section>
+
     <header class="page-head"><div><h1>Community feed</h1><p>Ask questions, share notes, and celebrate learning wins.</p></div><button class="small-btn" id="refreshBtn" type="button">↻ Refresh</button></header>
 
     <section class="card" id="composer" aria-label="Create a community post">
@@ -116,7 +125,8 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const A=window.SkillUpAuth;
-  let session=null, profile={}, allPosts=[], currentFilter='all', liveUnsubscribe=null;
+  let session=null, profile={}, allPosts=[], currentFilter='all', liveUnsubscribe=null, isCommunityMember=false;
+  const COMMUNITY_ID='skillup-main';
   const postList=$('postList');
   function textValue(v){return String(v==null?'':v).trim();}
   function initials(name){const parts=textValue(name).split(/\s+/).filter(Boolean);return (parts.length>1?parts[0][0]+parts[parts.length-1][0]:textValue(name).slice(0,1)||'S').toUpperCase();}
@@ -154,8 +164,65 @@
     if(showComposer)box.append(button('Write the first post','primary-btn',()=>{$('composer').scrollIntoView({behavior:'smooth',block:'center'});$('postText').focus();}));
     return box;
   }
+  function showCommunityGate(title,message,canJoin){
+    $('communityGate').hidden=false;
+    $('communityGateTitle').textContent=title;
+    $('communityGateMessage').textContent=message;
+    $('joinCommunityBtn').hidden=!canJoin;
+    $('page-head')?.setAttribute('hidden','');
+    $('composer').hidden=true;
+    document.querySelector('.filters').hidden=true;
+    $('feedStatus').hidden=true;
+    postList.hidden=true;
+  }
+  function showCommunityFeed(){
+    $('communityGate').hidden=true;
+    document.querySelector('.page-head').hidden=false;
+    $('composer').hidden=false;
+    document.querySelector('.filters').hidden=false;
+    $('feedStatus').hidden=false;
+    postList.hidden=false;
+  }
+  async function checkCommunityMembership(){
+    const communityRef=A.db.collection('skillup_communities').doc(COMMUNITY_ID);
+    const community=await communityRef.get();
+    if(!community.exists){
+      showCommunityGate('Community setup pending','SkillUp Main Community has not been provisioned by an administrator yet. Please try again later.',false);
+      return false;
+    }
+    const membership=await communityRef.collection('members').doc(session.user.uid).get();
+    isCommunityMember=membership.exists && membership.data().user_id===session.user.uid;
+    if(!isCommunityMember){
+      showCommunityGate('Join SkillUp Main Community','This is a private learning space. Join to view posts, comments, and community activity.',true);
+      return false;
+    }
+    showCommunityFeed();
+    return true;
+  }
+  async function joinCommunity(){
+    const btn=$('joinCommunityBtn');btn.disabled=true;clearStatus('joinCommunityStatus');
+    try{
+      const communityRef=A.db.collection('skillup_communities').doc(COMMUNITY_ID);
+      const memberRef=communityRef.collection('members').doc(session.user.uid);
+      await A.db.runTransaction(async tx=>{
+        const communitySnap=await tx.get(communityRef);
+        const memberSnap=await tx.get(memberRef);
+        if(!communitySnap.exists)throw new Error('COMMUNITY_NOT_PROVISIONED');
+        if(memberSnap.exists)return;
+        const count=Number(communitySnap.data().member_count);
+        if(!Number.isInteger(count)||count<0)throw new Error('COMMUNITY_COUNT_INVALID');
+        tx.set(memberRef,{user_id:session.user.uid,role:'member',joined_at:new Date().toISOString()});
+        tx.update(communityRef,{member_count:count+1});
+      });
+      isCommunityMember=true;showCommunityFeed();await loadPosts();
+    }catch(e){
+      console.error('Community join failed',e);
+      const message=e&&e.message==='COMMUNITY_NOT_PROVISIONED'?'The community has not been set up by an administrator yet.':e&&e.message==='COMMUNITY_COUNT_INVALID'?'Community setup needs an administrator check.':'Could not join the community. Please refresh and try again.';
+      setStatus('joinCommunityStatus',message,'error');
+    }finally{btn.disabled=false;}
+  }
   async function loadPosts(){
-    if(!A||!A.db||!session){return;}
+    if(!A||!A.db||!session||!isCommunityMember){return;}
     clearStatus('feedStatus');
     postList.replaceChildren(emptyState('Loading community posts','Getting the latest updates…',false));
     if(liveUnsubscribe){liveUnsubscribe();liveUnsubscribe=null;}
@@ -293,6 +360,7 @@
     }finally{$('postBtn').disabled=false;}
   });
   $('refreshBtn').addEventListener('click',loadPosts);
+  $('joinCommunityBtn').addEventListener('click',joinCommunity);
   $('communitySearch').addEventListener('input',renderFeed);
   document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{
     currentFilter=btn.dataset.filter;
@@ -307,7 +375,7 @@
     currentDisplayName=textValue(profile.display_name||profile.name||session.user.displayName||session.user.email&&session.user.email.split('@')[0])||'SkillUp learner';
     $('topAvatar').textContent=initials(currentDisplayName);$('composeAvatar').textContent=initials(currentDisplayName);
     $('topAvatar').title=currentDisplayName;
-    await loadPosts();
+    if(await checkCommunityMembership()) await loadPosts();
   }catch(e){
     console.error('Community initialization failed',e);
     postList.replaceChildren(emptyState('Unable to open the community','Please refresh the page and try again.',false));

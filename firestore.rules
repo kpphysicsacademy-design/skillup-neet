@@ -141,7 +141,7 @@ service cloud.firestore {
     // Reports may be submitted by signed-in users.
     // Reports are not readable from the client.
     match /skillup_reports/{reportId} {
-      allow create: if signedIn() &&
+      allow create: if mainCommunityMember() &&
         request.resource.data.keys().hasAll(['reported_by', 'post_id']) &&
         request.resource.data.reported_by == request.auth.uid &&
         request.resource.data.post_id is string;

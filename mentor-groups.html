@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f4f7fc"><title>SkillUp Mentor Groups</title>
+<style>
+:root{font-family:Inter,system-ui,Arial;color:#17243b;background:#f4f7fc}*{box-sizing:border-box}body{margin:0;padding:22px}main{max-width:1050px;margin:auto}h1{margin:0 0 6px}.muted{color:#64748b}.panel,.group{background:white;border:1px solid #dce5f0;border-radius:15px;padding:16px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}input,textarea,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin:6px 0 12px;font:inherit}button{background:#245fe0;color:white;border:0;border-radius:9px;padding:10px 14px;font-weight:750;cursor:pointer}button:disabled{opacity:.5}.secondary{background:#eaf0fa;color:#203653}.status{background:#eef4ff;border-radius:10px;padding:12px;margin:12px 0}.hidden{display:none}.group h3{margin:0 0 6px}.pill{font-size:12px;color:#245fe0;background:#edf3ff;padding:4px 8px;border-radius:20px}
+</style></head><body><main>
+<h1>SkillUp Mentor Groups</h1><p class="muted">Create subject groups, manage membership and keep discussions respectful.</p>
+<div id="status" class="status">Checking your account…</div>
+<section id="mentorPanel" class="panel hidden"><h2>Create a mentor group</h2><form id="createForm"><label>Group name</label><input id="groupName" maxlength="80" placeholder="e.g. Physics – Class 12" required><label>Subject</label><select id="subject"><option>Physics</option><option>Chemistry</option><option>Botany</option><option>Zoology</option><option>Mathematics</option><option>General</option></select><label>Description</label><textarea id="description" rows="3" maxlength="500" placeholder="What will students learn here?"></textarea><button>Create group</button></form></section>
+<section class="panel"><h2>Groups</h2><div id="groups" class="grid">Loading groups…</div></section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script><script src="/central-config.js"></script><script src="/central-auth.js"></script>
+<script>
+(async function(){
+ const $=id=>document.getElementById(id),A=window.SkillUpAuth;let uid='',isMentor=false;
+ const say=s=>$('status').textContent=s,esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ try{
+  if(!A||!A.db)throw Error('Firebase configuration unavailable.');
+  const session=await A.getSession();if(!session||!session.user)throw Error('Please sign in first.');
+  uid=session.user.uid;
+  const mentor=await A.db.collection('skillup_community_moderators').doc(uid).get();
+  isMentor=mentor.exists&&mentor.data().enabled===true&&['mentor','admin'].includes(mentor.data().role);
+  if(isMentor)$('mentorPanel').classList.remove('hidden');
+  say(isMentor?'Mentor access verified. You can create and manage your groups.':'Signed in. You can browse and join available groups.');
+  async function load(){
+   const snap=await A.db.collection('skillup_mentor_groups').orderBy('name').get(),host=$('groups');host.replaceChildren();
+   if(snap.empty){host.textContent='No mentor groups have been created yet.';return;}
+   for(const doc of snap.docs){const g=doc.data(),member=await doc.ref.collection('members').doc(uid).get(),card=document.createElement('article');card.className='group';
+    card.innerHTML='<h3>'+esc(g.name)+'</h3><p class="muted">'+esc(g.description||'')+'</p><p><span class="pill">'+esc(g.subject||'General')+'</span> · '+Number(g.member_count||0)+' members</p>';
+    if(member.exists){const label=document.createElement('p');label.textContent=member.data().role==='mentor'?'You manage this group':'You are a member';card.append(label);}
+    else{const join=document.createElement('button');join.textContent='Join group';join.onclick=async()=>{join.disabled=true;try{await A.db.runTransaction(async tx=>{const fresh=await tx.get(doc.ref),mr=doc.ref.collection('members').doc(uid);if(!fresh.exists)throw Error('Group no longer exists');const current=await tx.get(mr);if(current.exists)return;tx.set(mr,{user_id:uid,role:'member',joined_at:new Date().toISOString()});tx.update(doc.ref,{member_count:Number(fresh.data().member_count||0)+1});});await load();}catch(e){say('Could not join group: '+e.message);join.disabled=false;}};card.append(join);}
+    if(isMentor&&g.owner_id===uid){const own=document.createElement('p');own.innerHTML='<strong>Your group</strong>';card.append(own);}
+    host.append(card);
+   }
+  }
+  $('createForm').onsubmit=async e=>{e.preventDefault();if(!isMentor)return;const name=$('groupName').value.trim();if(name.length<2)return;const ref=A.db.collection('skillup_mentor_groups').doc();try{await A.db.runTransaction(async tx=>{tx.set(ref,{name,subject:$('subject').value,description:$('description').value.trim(),owner_id:uid,member_count:1,created_at:new Date().toISOString()});tx.set(ref.collection('members').doc(uid),{user_id:uid,role:'mentor',joined_at:new Date().toISOString()});});$('createForm').reset();say('Group created successfully.');await load();}catch(err){say('Group creation failed: '+err.message);}};
+  await load();
+ }catch(e){say(e.message||'Unable to load mentor groups.');}
+})();
+</script></body></html>

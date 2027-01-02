@@ -88,6 +88,13 @@ service cloud.firestore {
         get(/databases/$(database)/documents/skillup_community_moderators/$(request.auth.uid)).data.role in ['mentor', 'admin'];
     }
 
+    function isCommunityAdmin() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/skillup_community_moderators/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/skillup_community_moderators/$(request.auth.uid)).data.enabled == true &&
+        get(/databases/$(database)/documents/skillup_community_moderators/$(request.auth.uid)).data.role == 'admin';
+    }
+
     // Community posts and all nested activity are restricted to joined members.
     match /skillup_posts/{postId} {
       allow read: if mainCommunityMember() || isCommunityModerator();
@@ -164,10 +171,47 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Only an administrator using trusted Firebase tooling may provision mentor records.
+    // Mentor applications: applicants can submit/read their own; only admins review.
+    match /skillup_mentor_applications/{uid} {
+      allow get: if signedIn() && (uid == request.auth.uid || isCommunityAdmin());
+      allow list: if isCommunityAdmin();
+      allow create: if signedIn() && uid == request.auth.uid &&
+        request.resource.data.user_id == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.full_name is string && request.resource.data.full_name.size() > 1 &&
+        request.resource.data.subjects is string && request.resource.data.subjects.size() > 0 &&
+        request.resource.data.qualification is string &&
+        request.resource.data.experience is string &&
+        request.resource.data.introduction is string &&
+        request.resource.data.introduction.size() <= 800;
+      allow update: if (
+        signedIn() && uid == request.auth.uid && resource.data.status == 'rejected' &&
+        request.resource.data.user_id == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'full_name','email','subjects','qualification','experience','introduction','status','submitted_at'
+        ])
+      ) || (
+        isCommunityAdmin() &&
+        request.resource.data.user_id == resource.data.user_id &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewed_at','reviewed_by']) &&
+        request.resource.data.status in ['approved','rejected'] &&
+        request.resource.data.reviewed_by == request.auth.uid
+      );
+      allow delete: if false;
+    }
+
+    // Only admins can provision mentor records; applicants cannot grant themselves access.
     match /skillup_community_moderators/{uid} {
       allow get: if signedIn() && uid == request.auth.uid;
-      allow list, create, update, delete: if false;
+      allow list: if false;
+      allow create: if isCommunityAdmin() && uid != request.auth.uid &&
+        request.resource.data.keys().hasOnly(['enabled','role']) &&
+        request.resource.data.enabled == true && request.resource.data.role == 'mentor';
+      allow update: if isCommunityAdmin() && uid != request.auth.uid &&
+        request.resource.data.keys().hasOnly(['enabled','role']) &&
+        request.resource.data.enabled is bool && request.resource.data.role in ['mentor','admin'];
+      allow delete: if false;
     }
 
     // Learning communities.

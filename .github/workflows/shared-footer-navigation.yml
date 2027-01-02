@@ -5,6 +5,7 @@ on:
       - 'shared-nav.js'
       - 'assets/skillup-footer-nav.js'
       - 'index.html'
+      - 'daily-progress.html'
       - 'service-worker.js'
       - '.github/workflows/shared-footer-navigation.yml'
 permissions:
@@ -51,9 +52,9 @@ jobs:
                   await nav.locator('[aria-current=page][data-tab='+active+']').waitFor({state:'visible'});
                   assert.equal(await nav.locator('[aria-current=page]').getAttribute('data-tab'),active);
                   const labels=await nav.locator('a span').allTextContents();
-                  assert.deepEqual(labels,['Home','Learn','Tests','Progress','Profile']);
+                  assert.deepEqual(labels,['Home','Learn','Study Buddy','Tests','Profile']);
                   const hrefs=await nav.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
-                  assert.deepEqual(hrefs,['/index.html','/learn.html','/take-a-test.html','/daily-progress.html?view=progress','/profile.html']);
+                  assert.deepEqual(hrefs,['/index.html','/learn.html','/daily-progress.html?view=study-buddy','/take-a-test.html','/profile.html']);
                   const geometry=await nav.evaluate(el=>{const r=el.getBoundingClientRect();return {bottom:r.bottom,top:r.top,left:r.left,right:r.right,height:r.height,position:getComputedStyle(el).position,viewportHeight:innerHeight,viewportWidth:innerWidth};});
                   assert.equal(geometry.position,'fixed');
                   assert.ok(Math.abs(geometry.bottom-geometry.viewportHeight)<=1&&geometry.left>=0&&geometry.right<=geometry.viewportWidth+1&&geometry.height>=60,'footer geometry '+width+' '+path);

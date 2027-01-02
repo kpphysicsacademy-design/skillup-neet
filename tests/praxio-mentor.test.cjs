@@ -7,6 +7,7 @@ test('mentor appears on learning surfaces and never on assessment, auth, rooms o
  for(const p of ['/','/index.html','/learn.html','/profile.html','/daily-progress.html','/physics-home-fast.html','/chemistry-home.html','/zoology-topic-cheat-sheet.html','/physics-force-learn.html','/study-topic.html','/maths-class11-basic-derivatives-class11-learn.html'])assert.equal(allowedPage(p,''),true,p);
  for(const p of ['/take-a-test.html','/physics-si-prefixes-practice.html','/chemistry-mcq.html','/zoology-chapter-test.html','/maths-class11-quiz.html','/central-login.html','/central-register.html','/study-rooms.html','/admin/index.html','/teacher/','/community.html','/physics-bohr-model.html','/physics-si-prefixes-simulator.html','/unknown.html'])assert.equal(allowedPage(p,''),false,p);
  assert.equal(allowedPage('/learn.html','?view=practice'),false);
+ assert.equal(allowedPage('/daily-progress.html','?view=community'),false);
 });
 test('personalised guide only considers the signed-in owner, prioritises due reviews and uses real topic evidence',()=>{
  const rows=[row('a',10,10,1000),row('a',15,5,2000),row('b',0,20,3000,'NEET','Other student topic')];

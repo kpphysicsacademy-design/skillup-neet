@@ -12,7 +12,7 @@ function allowedPage(path,search){
  if(/(?:^|[-_])(?:login|register|signup|signin|auth|admin|teacher|room|chat|community|share|quiz|mcq|practice|test|exam|mock|assessment|olympiad|simulator)(?:$|[-_])/.test(name))return false;
  if(/^(physics-bohr-model|physics-ohms-law|physics-photoelectric-effect)$/.test(name))return false; // combined learn/practice pages can switch modes without a navigation
  const view=new URLSearchParams(search||"").get("view");
- if(view&&/practice|quiz|test|simulat|exam/i.test(view))return false;
+ if(view&&/practice|quiz|test|simulat|exam|community/i.test(view))return false;
  return /^(?:|index|home|learn|profile|progress|daily-progress|study-topic)$/.test(name)||
    /(?:^|[-_])(?:home|learn|quicklearn|cheat-sheet|lesson|revision|concepts|path-concept|curriculum|syllabus|chapter|unit)(?:$|[-_])/.test(name);
 }

@@ -3,7 +3,7 @@
  * Firebase and all cross-origin requests remain network-only; user progress/API data
  * is never added to Cache Storage.
  */
-const CACHE_NAME = 'skillup-offline-v42-mistake-notebook';
+const CACHE_NAME = 'skillup-offline-v43-study-hub';
 const PRECACHE_URLS = [
   '/index.html',
   '/learn.html',
@@ -19,15 +19,19 @@ const PRECACHE_URLS = [
   '/zoology-chapter-test.html',
   '/maths-home.html',
   '/profile.html',
+  '/daily-progress.html',
   '/community.html',
   '/share.html',
   '/progress.html',
   '/offline.html',
   '/manifest.webmanifest',
   '/assets/praxio-branding.js?v=20270101-2',
-  '/assets/praxio-mentor.js?v=20270102-notebook',
+  '/assets/praxio-mentor.js?v=20270102-study-hub',
   '/assets/mistake-notebook.js?v=20270102-notebook',
   '/assets/study-academic.js?v=20270102-notebook',
+  '/assets/study-community.js?v=20270102-study-hub',
+  '/assets/study-hub.css?v=20270102-study-hub',
+  '/assets/skillup-footer-nav.js?v=20270102-study-hub',
   '/assets/praxio-mark.svg',
   '/assets/praxio-mark.webp',
   '/assets/praxio-mark-192.png',
@@ -103,7 +107,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(request);
-    const freshTheme = ['/assets/praxio-mentor.js','/assets/mistake-notebook.js','/assets/study-academic.js','/assets/home-learning-weekly.js','/assets/daily-journey.js','/assets/skillup-footer-nav.js','/assets/skillup-practice.css','/assets/skillup-practice.js','/assets/skillup-physics-topic.css','/assets/skillup-physics-routes.js','/assets/skillup-physics-shell.js','/assets/zoology-cheat-route.js'].includes(url.pathname) || /^\/(?:shared-nav\.js|maths-standard-header\.js|physics-design-system\.css|physics-duolingo-quiz\.css|physics-physical-quantities-theme\.css)$/.test(url.pathname);
+    const freshTheme = ['/assets/praxio-mentor.js','/assets/mistake-notebook.js','/assets/study-academic.js','/assets/study-community.js','/assets/study-hub.css','/assets/home-learning-weekly.js','/assets/daily-journey.js','/assets/skillup-footer-nav.js','/assets/skillup-practice.css','/assets/skillup-practice.js','/assets/skillup-physics-topic.css','/assets/skillup-physics-routes.js','/assets/skillup-physics-shell.js','/assets/zoology-cheat-route.js'].includes(url.pathname) || /^\/(?:shared-nav\.js|maths-standard-header\.js|physics-design-system\.css|physics-duolingo-quiz\.css|physics-physical-quantities-theme\.css)$/.test(url.pathname);
     const networkFetch = fetch(request, freshTheme ? {cache:'no-cache'} : {}).then(response => {
       if (response && response.ok && response.type === 'basic') {
         cache.put(request, response.clone()).catch(() => {});

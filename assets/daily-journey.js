@@ -5,7 +5,7 @@
  ['Number of oxygen atoms in 1 mol of H₂O is:','6.022 × 10²³','Each water molecule contains one oxygen atom. One mole of water contains Avogadro’s number of molecules, so it contains approximately 6.022 × 10²³ oxygen atoms.'],
  ['For CaCO3 → CaO + CO2, 1 mol CaCO3 produces:','1 mol CO2','The balanced decomposition reaction is CaCO₃ → CaO + CO₂. The coefficient ratio of CaCO₃ to CO₂ is 1:1, so one mole of calcium carbonate produces one mole of carbon dioxide.'],
  ['The atomic number represents the number of:','Protons','The atomic number Z equals the number of protons in an atom’s nucleus. It identifies the element; the neutron count can vary between isotopes.']
- ];for(const [q,a,explanation] of verified){if(question===key(q)&&answer===key(a))return explanation}return ''}function count(v){return Number.isSafeInteger(v)&&v>=0?v:0}function accuracy(c,w){return c+w?Math.round(100*c/(c+w))+'%':'Not attempted'}function benchmark(r){if(r.scoring_version!==2||r.total_questions!==60||!window.SkillUpBenchmarkRank)return null;try{return window.SkillUpBenchmarkRank.estimate(r.score,String(r.exam||String(r.topic||'').split('-')[0]).toUpperCase())}catch(e){return null}}function summary(rows,label){const n=card(label),c=rows.reduce((v,r)=>v+count(r.correct_answers),0),w=rows.reduce((v,r)=>v+count(r.incorrect_answers),0);el('p',rows.length+' saved daily results · Accuracy: '+accuracy(c,w),n);el('p',c+' correct · '+w+' incorrect',n)}function retry(m,n,onCorrect){const feedback=el('p','',n);feedback.setAttribute('role','status');const options=Array.isArray(m.options)?m.options:[];if(options.length){for(const option of options){const b=el('button',String(option),n);b.type='button';b.onclick=()=>{feedback.textContent=option===m.correct?'Correct!':'Try again.';if(option===m.correct)onCorrect()}}}else{const input=el('input','',n);input.setAttribute('aria-label','Retry answer');const b=el('button','Check answer',n);b.type='button';b.onclick=()=>{const v=input.value.trim(),key=String(m.correct);feedback.textContent=v&&(typeof m.correct==='number'||/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(key)?/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(v)&&Number.isFinite(Number(v))&&Number(v)===Number(key):v.toLowerCase()===key.trim().toLowerCase())?'Correct!':'Try again.';if(feedback.textContent==='Correct!')onCorrect()}}}function render(rows,corrections=[],owner=null,ticket=generation){if(!rows.length&&mode!=='progress'){status.textContent='Complete a daily test to see your progress.';return}status.textContent='Showing your saved daily test results.';if(mode==='analysis'){
+ ];for(const [q,a,explanation] of verified){if(question===key(q)&&answer===key(a))return explanation}return ''}function count(v){return Number.isSafeInteger(v)&&v>=0?v:0}function accuracy(c,w){return c+w?Math.round(100*c/(c+w))+'%':'Not attempted'}function benchmark(r){if(r.scoring_version!==2||r.total_questions!==60||!window.SkillUpBenchmarkRank)return null;try{return window.SkillUpBenchmarkRank.estimate(r.score,String(r.exam||String(r.topic||'').split('-')[0]).toUpperCase())}catch(e){return null}}function summary(rows,label){const n=card(label),c=rows.reduce((v,r)=>v+count(r.correct_answers),0),w=rows.reduce((v,r)=>v+count(r.incorrect_answers),0);el('p',rows.length+' saved daily results · Accuracy: '+accuracy(c,w),n);el('p',c+' correct · '+w+' incorrect',n)}function render(rows,corrections=[],owner=null,ticket=generation){if(!rows.length&&mode!=='progress'){status.textContent='Complete a daily test to see your progress.';return}status.textContent='Showing your saved daily test results.';if(mode==='analysis'){
  root.classList.add('standard-analysis');
  const add=(tag,t,p,cls)=>{const n=el(tag,t,p);if(cls)n.className=cls;return n};
  const button=(text,p,cls,fn)=>{const b=add('button',text,p,cls);b.type='button';b.onclick=fn;return b};
@@ -62,7 +62,93 @@
   drawRevision();const action=add('a','Open Correct Mistakes',panel,'an-action');action.href='daily-progress.html?view=mistakes';
  }
  picker.onchange=show;show()
-}else if(mode==='mistakes'){const entries=rows.flatMap(r=>(Array.isArray(r.mistake_review)?r.mistake_review:[]).map((m,i)=>({...m,attemptTopic:String(r.topic),attemptLabel:attemptLabel(r,rows),exam:String(r.exam||String(r.topic||'').split('-')[0]),scoringVersion:r.scoring_version??'Legacy',correctionKey:String(r.topic)+'-mistake-'+i})).filter(m=>m&&typeof m.question==='string'&&m.correct!=null));if(!entries.length){status.textContent='No saved question-level mistakes yet. Older tests may contain summary results only.';return}const savedKeys=new Map(corrections.filter(r=>r.completed===true).map(r=>[r.topic,r])),corrected=new Set(entries.map((m,i)=>{const saved=savedKeys.get(m.correctionKey);return saved&&saved.question===m.question&&saved.correct_answer===m.correct?i:-1}).filter(i=>i>=0)),pending=new Set(),filter=el('select','',root);filter.setAttribute('aria-label','Filter mistakes by subject');for(const subject of ['All subjects',...new Set(entries.map(m=>String(m.subject||'Practice')))]){const o=el('option',subject,filter);o.value=subject}const examFilter=el('select','',root);examFilter.setAttribute('aria-label','Filter mistakes by exam');for(const exam of ['All exams',...new Set(entries.map(m=>m.exam))])el('option',exam,examFilter).value=exam;const attemptFilter=el('select','',root);attemptFilter.setAttribute('aria-label','Filter mistakes by attempt');function populateAttempts(){attemptFilter.replaceChildren();el('option','All attempts',attemptFilter).value='';for(const [topic,label] of new Map(entries.filter(m=>examFilter.value==='All exams'||m.exam===examFilter.value).map(m=>[m.attemptTopic,m.attemptLabel])))el('option',label,attemptFilter).value=topic}populateAttempts();const tally=el('p','',root);tally.setAttribute('role','status');const panel=el('section','',root);function update(){tally.textContent=entries.length+' questions to review'}function show(){panel.replaceChildren();entries.forEach((m,i)=>{if(examFilter.value!=='All exams'&&m.exam!==examFilter.value)return;if(attemptFilter.value&&m.attemptTopic!==attemptFilter.value)return;if(filter.value!=='All subjects'&&filter.value!==String(m.subject||'Practice'))return;const n=el('article','',panel);el('h2',String(m.subject||'Practice'),n);const meta=el('p',m.attemptLabel,n);meta.className='revision-meta';const question=el('p',m.question,n);question.className='revision-question';const wrong=el('div','',n);wrong.className='revision-wrong';el('strong',m.selected==null||m.selected===''?'Skipped question':'Your answer',wrong);el('p',String(m.selected==null||m.selected===''?'Not answered':m.selected),wrong);const right=el('div','',n);right.className='revision-right';el('strong','Correct answer',right);el('p',String(m.correct),right);const explanation=el('div','',n);explanation.className='revision-explanation';el('strong','Explanation',explanation);el('p',revisionContent(m)||'Explanation not available yet.',explanation);if(corrected.has(i))el('p','Previously corrected',n);})}filter.onchange=show;attemptFilter.onchange=show;examFilter.onchange=()=>{populateAttempts();show()};update();show()}else{
+}else if(mode==='mistakes'){
+ const notebook=window.PraxioMistakeNotebook;
+ if(!notebook){status.textContent='Mistake Notebook unavailable. Please refresh to retry.';return}
+ const active=()=>ticket===generation&&api.auth.currentUser?.uid===owner;
+ const ownedRows=rows.filter(r=>r.user_id===owner);
+ const labels=new Map(ownedRows.map(r=>[r.topic,attemptLabel(r,ownedRows)]));
+ const model=notebook.build([...ownedRows,...corrections],owner);
+ const entries=model.entries.map(m=>({...m,attemptLabel:labels.get(m.attemptTopic)||m.exam}));
+ if(!entries.length){status.textContent='No saved question-level mistakes yet. Older tests may contain summary results only.';return}
+ const pending=new Set(),params=new URLSearchParams(location.search);
+ const toolbar=el('div','',root);toolbar.className='notebook-toolbar';
+ const buddy=el('a','← Study Buddy',toolbar);buddy.className='notebook-buddy-link';buddy.href='daily-progress.html?view=study-buddy#pa-mistakes';
+ function select(label,values,host){
+   const n=el('select','',host);n.setAttribute('aria-label',label);
+   for(const [value,title] of values)el('option',title,n).value=value;
+   return n;
+ }
+ const filters=el('div','',toolbar);filters.className='notebook-filters';
+ const filter=select('Filter mistakes by subject',[['All subjects','All subjects'],...[...new Set(entries.map(m=>m.subject))].map(v=>[v,v])],filters);
+ const examFilter=select('Filter mistakes by exam',[['All exams','All exams'],...[...new Set(entries.map(m=>m.exam))].map(v=>[v,v])],filters);
+ const attemptFilter=select('Filter mistakes by attempt',[],filters);
+ const topicKey=m=>JSON.stringify([m.topic,m.level,m.conceptId]);
+ const topicFilter=select('Filter mistakes by topic',[],filters);
+ const statusFilter=select('Filter mistakes by correction status',[['all','All saved questions'],['pending','Pending correction'],['corrected','Corrected']],filters);
+ const requestedSubject=params.get('subject');if(entries.some(m=>m.subject===requestedSubject))filter.value=requestedSubject;
+ if(['all','pending','corrected'].includes(params.get('status')))statusFilter.value=params.get('status');
+ function populateAttempts(){
+   attemptFilter.replaceChildren();el('option','All attempts',attemptFilter).value='';
+   for(const [topic,label] of new Map(entries.filter(m=>examFilter.value==='All exams'||m.exam===examFilter.value).map(m=>[m.attemptTopic,m.attemptLabel])))el('option',label,attemptFilter).value=topic;
+ }
+ function populateTopics(){
+   topicFilter.replaceChildren();el('option','All topics',topicFilter).value='';
+   for(const [key,m] of new Map(entries.filter(m=>filter.value==='All subjects'||m.subject===filter.value).map(m=>[topicKey(m),m])))el('option',m.topic+' · '+m.level,topicFilter).value=key;
+ }
+ populateAttempts();populateTopics();
+ const requestedTopic=params.get('topic'),requestedLevel=params.get('level'),requestedConcept=params.get('concept');
+ const selectedTopic=entries.find(m=>(filter.value==='All subjects'||m.subject===filter.value)&&m.topic===requestedTopic&&m.level===requestedLevel&&(!requestedConcept||m.conceptId===requestedConcept));
+ if(selectedTopic)topicFilter.value=topicKey(selectedTopic);
+ const tally=el('p','',toolbar);tally.setAttribute('role','status');
+ const notice=el('p','',toolbar);notice.className='notebook-notice';notice.setAttribute('role','status');
+ const panel=el('section','',root);
+ function update(){const done=entries.filter(m=>m.corrected).length;tally.textContent=(entries.length-done)+' pending · '+done+' corrected · '+entries.length+' saved questions'}
+ function show(){
+   if(!active())return;
+   update();panel.replaceChildren();
+   const visible=entries.filter(m=>(examFilter.value==='All exams'||m.exam===examFilter.value)&&(!attemptFilter.value||m.attemptTopic===attemptFilter.value)&&(filter.value==='All subjects'||filter.value===m.subject)&&(!topicFilter.value||topicFilter.value===topicKey(m))&&(statusFilter.value==='all'||(statusFilter.value==='corrected'?m.corrected:!m.corrected)));
+   if(!visible.length){el('p','No questions match these filters. Choose All saved questions or return to Study Buddy.',panel);return}
+   for(const m of visible){
+     const n=el('article','',panel);el('h2',m.subject,n);const meta=el('p',m.attemptLabel+' · '+m.topic,n);meta.className='revision-meta';
+     const question=el('p',m.question,n);question.className='revision-question';
+     const wrong=el('div','',n);wrong.className='revision-wrong';el('strong',m.outcome==='skipped'?'Skipped question':'Your answer',wrong);el('p',String(m.outcome==='skipped'?'Not answered':m.selected),wrong);
+     const right=el('div','',n);right.className='revision-right';el('strong','Correct answer',right);el('p',String(m.correct),right);
+     const explanation=el('div','',n);explanation.className='revision-explanation';el('strong','Explanation',explanation);el('p',revisionContent(m)||'Explanation not available yet.',explanation);
+     const action=el('div','',n);action.className='notebook-actions';
+     const route=window.PraxioDailyTopics?.routeDetails(m.subject,m.conceptId,m.topic,m.level);
+     if(route?.exact){const link=el('a','Review concept',action);link.href=route.target;}
+     if(m.corrected){el('p','Previously corrected',action);continue}
+     const start=el('button','Retry question',action);start.type='button';start.disabled=pending.has(m.correctionKey);
+     const retryBox=el('div','',n);retryBox.className='notebook-retry';retryBox.hidden=true;
+     start.onclick=()=>{
+       if(!active()||pending.size)return;
+       retryBox.replaceChildren();retryBox.hidden=false;wrong.hidden=true;right.hidden=true;explanation.hidden=true;start.hidden=true;
+       const feedback=el('p','Choose or enter your answer.',retryBox);feedback.setAttribute('role','status');
+       const controls=el('div','',retryBox);controls.className='notebook-retry-controls';const buttons=[];
+       const cancel=el('button','Show explanation',retryBox);cancel.type='button';cancel.onclick=()=>{if(pending.has(m.correctionKey))return;retryBox.hidden=true;wrong.hidden=false;right.hidden=false;explanation.hidden=false;start.hidden=false};
+       async function check(value){
+         if(!active()||pending.size){feedback.textContent='Another correction is saving. Please wait.';return}
+         if(!notebook.matchesAnswer(m,value)){feedback.textContent='Not quite. Try again or review the explanation.';return}
+         pending.add(m.correctionKey);for(const input of [filter,examFilter,attemptFilter,topicFilter,statusFilter])input.disabled=true;for(const b of buttons)b.disabled=true;cancel.disabled=true;feedback.textContent='Correct! Saving your correction…';
+         try{
+           await api.saveProgress(notebook.correctionRecord(m));
+           if(!active())return;
+           m.corrected=true;notice.textContent='Correction saved. Study Buddy will use your updated notebook.';show();
+         }catch(e){if(active()){feedback.textContent='Correct answer, but the correction could not be saved. Please retry.';for(const b of buttons)b.disabled=false;cancel.disabled=false}}
+         finally{pending.delete(m.correctionKey);if(active())for(const input of [filter,examFilter,attemptFilter,topicFilter,statusFilter])input.disabled=false;}
+       }
+       if(Array.isArray(m.options)&&m.options.length){
+         for(const option of m.options){const b=el('button',String(option),controls);b.type='button';b.onclick=()=>check(option);buttons.push(b)}
+       }else{
+         const input=el('input','',controls);input.setAttribute('aria-label','Retry answer');const b=el('button','Check answer',controls);b.type='button';b.onclick=()=>check(input.value);buttons.push(b);
+       }
+       (controls.querySelector('button,input')||cancel).focus();
+     };
+   }
+ }
+ filter.onchange=()=>{populateTopics();show()};examFilter.onchange=()=>{populateAttempts();show()};attemptFilter.onchange=topicFilter.onchange=statusFilter.onchange=show;show();
+}else{
  root.classList.add('smart-track');
  const examOf=r=>String(r.exam||String(r.topic||'').split('-')[0]).toUpperCase();
  const requested=new URLSearchParams(location.search).get('exam');
@@ -151,4 +237,5 @@
  }
  show()
 }}
-if(!api?.auth){status.textContent='Account service unavailable. Please retry.';return}api.auth.onAuthStateChanged(async user=>{if((user?.uid||null)!==(api.auth.currentUser?.uid||null))return;const ticket=++generation;root.replaceChildren();status.textContent=user?'Loading saved tests…':'Sign in to view your personal progress.';if(!user)return;try{const rows=await api.getProgress('TestCentre');if(ticket!==generation||api.auth.currentUser?.uid!==user.uid)return;const corrections=mode==='mistakes'?await api.getProgress('TestCentreCorrection'):[];if(ticket!==generation||api.auth.currentUser?.uid!==user.uid)return;render(rows.filter(r=>r.completed===true).sort((a,b)=>date(b)-date(a)),corrections,user.uid,ticket)}catch(e){if(ticket===generation)status.textContent='Unable to load progress. Please refresh to retry.'}})})();
+if(mode==='mistakes'){window.addEventListener('pagehide',e=>{if(e.persisted){generation++;root.replaceChildren();status.textContent='Checking account…'}});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});}
+ if(!api?.auth){status.textContent='Account service unavailable. Please retry.';return}api.auth.onAuthStateChanged(async user=>{if((user?.uid||null)!==(api.auth.currentUser?.uid||null))return;const ticket=++generation;root.replaceChildren();status.textContent=user?'Loading saved tests…':'Sign in to view your personal progress.';if(!user)return;try{const rows=await api.getProgress('TestCentre');if(ticket!==generation||api.auth.currentUser?.uid!==user.uid)return;const corrections=mode==='mistakes'?await api.getProgress('TestCentreCorrection'):[];if(ticket!==generation||api.auth.currentUser?.uid!==user.uid)return;render(rows.filter(r=>r.completed===true).sort((a,b)=>date(b)-date(a)),corrections,user.uid,ticket)}catch(e){if(ticket===generation)status.textContent='Unable to load progress. Please refresh to retry.'}})})();

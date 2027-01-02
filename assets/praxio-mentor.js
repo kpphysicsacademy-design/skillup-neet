@@ -28,10 +28,10 @@ function recentTrend(rows){
 }
 function guidance(model,rows,reviews,today,uid){
  const owned=uid&&Array.isArray(rows)?rows.filter(r=>r&&r.user_id===uid):[];
- const stats=model.analyse(owned),valid=Array.isArray(reviews)?reviews.filter(r=>r&&typeof r.topic==="string"&&Number.isInteger(r.step)&&r.step>=0&&r.step<4&&typeof r.due==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(r.due)):[];
+ const stats=model.analyse(owned,uid),valid=Array.isArray(reviews)?reviews.filter(r=>r&&typeof r.topic==="string"&&Number.isInteger(r.step)&&r.step>=0&&r.step<4&&typeof r.due==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(r.due)):[];
  const due=uid?valid.filter(r=>r.due<=today):[],task=model.planFor(stats,due,today)[0];
  const weak=stats.priorities.find(r=>r.level==="Concept"&&r.wrong>0)||stats.priorities.find(r=>r.level==="Chapter"&&r.wrong>0)||stats.priorities[0];
- return {task,weak,stats,due,trend:recentTrend(owned)};
+ return {task,weak,stats,due,notebook:stats.notebook,trend:recentTrend(owned)};
 }
 function safeLink(target,fallback=hub){
  if(typeof target!=="string"||!target)return fallback;
@@ -178,11 +178,13 @@ function starter(message){
 function showGuidance(g){
  cards.replaceChildren();
  status.textContent=g.stats.attempts?"Based on "+g.stats.attempts+" recorded test attempt"+(g.stats.attempts===1?"":"s")+".":"No saved daily results yet. Start with a practice test.";
- const task=g.task;
- card("What should I study today?",task.title,task.detail,task.action==="review"?review:(task.target||learn),task.action==="review"?"Review due topics":"Open lesson");
+ const task=g.task,nb=g.notebook,notebookUrl="daily-progress.html?view=mistakes&status=pending";
+ card("What should I study today?",task.title,task.detail,task.action==="review"?review:(task.target||learn),task.action==="review"?"Review due topics":task.action==="mistakes"?"Open Mistake Notebook":"Open lesson");
  if(g.weak){const w=g.weak;card("Which concepts need work?",w.topic,w.subject+" · "+w.level+" · "+w.wrong+" incorrect, "+w.skipped+" skipped",window.PraxioDailyTopics?.routeFor(w.subject,w.conceptId,w.topic,w.level)||hub,w.level==="Subject only"?"Open subject":"Revise topic")}
  else card("Which concepts need work?",g.stats.attempts?"No recorded weak topic yet":"Not enough evidence yet","Practice to build a useful topic history.",tests,"Take a test");
- card("What should I revise?",g.due.length?g.due.length+" topic"+(g.due.length===1?" is":"s are")+" due":"No reviews due",g.due.length?g.due.slice(0,2).map(r=>r.topic).join(" · "):"Schedule topics from your weak-topic list.",review,"Review planner");
+ if(g.due.length)card("What should I revise?",g.due.length+" topic"+(g.due.length===1?" is":"s are")+" due",g.due.slice(0,2).map(r=>r.topic).join(" · ")+(nb?.pending?" · "+nb.pending+" notebook questions pending":""),review,"Review planner");
+ else if(nb?.pending)card("What should I revise?",nb.pending+" saved question"+(nb.pending===1?"":"s")+" to correct",nb.corrected+" previously corrected · "+(nb.groups[0]?.topic||"Review saved questions"),notebookUrl,"Open Mistake Notebook");
+ else card("What should I revise?",nb?.total?"All notebook questions corrected":"No reviews due",nb?.total?"Review your corrected questions or schedule a topic.":"Schedule topics from your weak-topic list.",nb?.total?"daily-progress.html?view=mistakes":review,nb?.total?"Open Mistake Notebook":"Review planner");
  if(g.trend){const t=g.trend;card("Am I improving?",t.delta===0?"Accuracy unchanged":(t.delta>0?"+":"")+t.delta+" percentage points",t.exam+" · last two comparable attempts: "+t.before+"% → "+t.now+"% accuracy on answered questions.",analysis,"View analysis")}
  else card("Am I improving?",g.stats.accuracy==null?"Not enough evidence yet":g.stats.accuracy+"% recorded accuracy","Two dated tests of the same exam with at least 10 answers each are needed for a trend.",analysis,"View analysis");
 }
@@ -194,7 +196,8 @@ function script(src){
 }
 async function getModel(){
  if(!window.PraxioDailyTopics)await script("/assets/daily-topic-metadata.js?v=20270102-routes");
- if(!window.PraxioAcademicModel)await script("/assets/study-academic.js?v=20270102-mentor-model");
+ if(!window.PraxioMistakeNotebook)await script("/assets/mistake-notebook.js?v=20270102-notebook");
+ if(!window.PraxioAcademicModel)await script("/assets/study-academic.js?v=20270102-notebook");
  return window.PraxioAcademicModel;
 }
 async function getAuth(){

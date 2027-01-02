@@ -4,10 +4,11 @@ const widths=[320,360,390,768,1440];
 async function mockAccount(page){
  await page.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!==base)return r.abort();if(u.pathname==='/central-config.js')return r.fulfill({contentType:'application/javascript',body:''});if(u.pathname==='/central-auth.js')return r.fulfill({contentType:'application/javascript',body:`
  const now=Date.now(),day=86400000;
- const row=(exam,i,t,c=20,w=5)=>({exam,topic:exam+'-'+i,completed:true,test_date:'2020-01-'+String(i+1).padStart(2,'0'),quiz_finished_at:t,correct_answers:c,incorrect_answers:w,skipped_answers:60-c-w,total_questions:60,subject_breakdown:{Physics:{correct:c,wrong:w,skip:60-c-w}},mistake_review:[{subject:'Physics',question:'Revision example',selected:'A',correct:'B'}]});
+ const row=(exam,i,t,c=20,w=5)=>({user_id:'a',subject:'TestCentre',exam,topic:exam+'-'+i,completed:true,test_date:'2020-01-'+String(i+1).padStart(2,'0'),quiz_finished_at:t,correct_answers:c,incorrect_answers:w,skipped_answers:60-c-w,total_questions:60,subject_breakdown:{Physics:{correct:c,wrong:w,skip:60-c-w}},mistake_review:[{subject:'Physics',question:'Revision example',selected:'A',correct:'B'}]});
  const rows=[...Array.from({length:7},(_,i)=>row('NEET',i,now)),...Array.from({length:7},(_,i)=>row('JEE',i,now-i*day)),row('NEET',7,now,3,1),row('NEET',8,now,1,3),row('NEET',9,now,0,1),row('NEET',10,now,0,0)];
- const auth={currentUser:null,onAuthStateChanged(fn){window.emitUser=(uid,stale=false)=>{const user=uid?{uid}:null;if(!stale)auth.currentUser=user;fn(user);};window.emitUser('a');}};
- window.progressReads=0;window.SkillUpAuth={auth,getProgress:async(subject)=>{window.progressReads++;const uid=auth.currentUser.uid;await new Promise(r=>setTimeout(r,30));return uid==='a'&&subject==='TestCentre'?rows:[];},saveProgress(){throw Error('Unexpected write');}};
+ const listeners=[],auth={currentUser:{uid:'a'},onAuthStateChanged(fn){listeners.push(fn);Promise.resolve().then(()=>fn(auth.currentUser));return ()=>{};}};
+ window.emitUser=(uid,stale=false)=>{const user=uid?{uid}:null;if(!stale)auth.currentUser=user;for(const fn of listeners)fn(user);};
+ window.progressReads=0;window.progressSubjects=[];window.SkillUpAuth={auth,getProgress:async(subject)=>{window.progressReads++;window.progressSubjects.push(subject||'all');const uid=auth.currentUser?.uid;await new Promise(r=>setTimeout(r,30));return uid==='a'&&(!subject||subject==='TestCentre')?rows:[];},saveProgress(){throw Error('Unexpected write');}};
  `});return r.continue();});
 }
 async function noOverflow(page){
@@ -72,9 +73,14 @@ for(const width of widths)test('Study Buddy private routines, dimensions and per
  await expect(page.locator('.progress-tabs [aria-current=page]')).toHaveText('Study Buddy');
  await expect(page.locator('#buddyGrid .buddy')).toHaveCount(6);
  await expect(page.locator('#skillup-footer-navigation')).toBeVisible();
- await expect(page.locator('.privacy-notice')).toContainText('No live matching or messages');
- await expect(page.locator('#content')).toBeHidden();await noOverflow(page);
- expect(await page.evaluate(()=>window.progressReads||0)).toBe(0);
+ await expect(page.locator('.privacy-notice')).toContainText('separated by sign-in');
+ await expect(page.locator('.pa-rooms')).toContainText('Live rooms remain disabled pending verified adult supervision and approval.');
+ await expect(page.locator('#buddySection')).toContainText('Preset routines');
+ await expect(page.locator('#content')).toBeHidden();
+ await expect(page.locator('#pa-attempts')).toHaveText('18');
+ await expect(page.locator('#pa-mistake-pending')).toHaveText('18');
+ expect(await page.evaluate(()=>window.progressSubjects)).toContain('all');
+ await noOverflow(page);
  await page.locator('#examTabs [data-exam=NEET]').click();
  await expect(page.locator('#buddyGrid .buddy')).toHaveCount(2);
  await page.locator('#buddyGrid .buddy button').first().click();
@@ -82,7 +88,7 @@ for(const width of widths)test('Study Buddy private routines, dimensions and per
  await page.locator('#sessionName').fill('Physics revision');
  await page.getByRole('button',{name:'Create session',exact:true}).click();
  await expect(page.locator('#activeSession')).toHaveText('Physics revision');
- await page.getByRole('button',{name:'Start focus',exact:true}).click();await expect(page.locator('#startTimer')).toHaveText('Pause');
+ await page.locator('#startTimer').click();await expect(page.locator('#startTimer')).toHaveText('Pause');
  await page.locator('#resetTimer').click();await expect(page.locator('#timer')).toHaveText('25:00');
  await page.locator('#study-buddy [data-view=home]:visible').first().click();
  await page.locator('#goalInput').fill('Review vectors');await page.locator('#goalForm button').click();
@@ -97,6 +103,17 @@ for(const width of widths)test('Study Buddy private routines, dimensions and per
  page.once('dialog',d=>d.accept());await page.locator('#clearStudyData').click();
  await expect(page.locator('#goalList')).not.toContainText('Review vectors');
  await expect(page.locator('#feed')).not.toContainText('Revision note for mechanics');
- expect(await page.evaluate(()=>window.progressReads||0)).toBe(0);
+ await expect(page.locator('#pa-mistake-pending')).toHaveText('18');
+ // Clearing a local workspace must not delete the saved test data, and changing
+ // accounts must not reveal the previous learner's notebook or private routines.
+ await page.evaluate(()=>window.emitUser('b'));
+ await expect(page.locator('#pa-mistake-pending')).toHaveText('0');
+ await expect(page.locator('#pa-attempts')).toHaveText('0');
+ await expect(page.locator('#pa-mistake-list')).not.toContainText('Physics');
+ await page.evaluate(()=>window.emitUser('a'));
+ await expect(page.locator('#pa-mistake-pending')).toHaveText('18');
+ await page.evaluate(()=>window.emitUser(null));
+ await expect(page.locator('#pa-mistake-pending')).toHaveText('—');
+ await expect(page.locator('#pa-mistake-list')).toBeEmpty();
  expect(errors).toEqual([]);
 });

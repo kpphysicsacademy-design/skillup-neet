@@ -4,6 +4,16 @@ on:
   pull_request:
     paths:
       - 'assets/daily-test.js'
+      - 'daily-progress.html'
+      - 'assets/progress-hub.css'
+      - 'assets/daily-journey.js'
+      - 'assets/mistake-notebook.js'
+      - 'assets/study-academic.js'
+      - 'assets/praxio-mentor.js'
+      - 'tests/mistake-notebook*'
+      - 'tests/study-privacy.test.cjs'
+      - 'tests/study-academic.test.cjs'
+      - 'tests/praxio-mentor.test.cjs'
       - 'assets/test-centre.css'
       - 'tests/test_test_centre_mobile_css.py'
       - 'take-a-test.html'
@@ -29,3 +39,11 @@ jobs:
         run: node .github/scripts/test-daily-test.cjs
       - name: Validate Test Centre mobile layout
         run: python3 tests/test_test_centre_mobile_css.py
+      - name: Qualify shared notebook and Study Buddy model
+        run: node --test tests/mistake-notebook.test.cjs tests/study-academic.test.cjs tests/study-privacy.test.cjs tests/praxio-mentor.test.cjs
+      - name: Install isolated browser test dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Qualify notebook correction flow and responsive isolation
+        run: node tests/mistake-notebook-browser.cjs

@@ -17,13 +17,13 @@ function setup(shared=new Map()){
  const callbacks=[],windowEvents={},intervals=new Map();let time=Date.parse('2027-01-02T05:00:00Z'),seq=0;
  class Clock extends Date{constructor(...a){super(...(a.length?a:[time]))}static now(){return time}}
  const A={uid:'student-A'},B={uid:'student-B'};
- const rows={A:[{subject:'TestCentre',correct_answers:1,incorrect_answers:1,responses:[{subject:'Physics',concept:'Bohr Energy Levels',outcome:'wrong'}]}],B:[{subject:'TestCentre',correct_answers:3,incorrect_answers:1,responses:[{subject:'Chemistry',concept:'Stoichiometry',outcome:'wrong'}]}]};
+ const rows={A:[{user_id:A.uid,subject:'TestCentre',correct_answers:1,incorrect_answers:1,responses:[{subject:'Physics',concept:'Bohr Energy Levels',outcome:'wrong'}]}],B:[{user_id:B.uid,subject:'TestCentre',correct_answers:3,incorrect_answers:1,responses:[{subject:'Chemistry',concept:'Stoichiometry',outcome:'wrong'}]}]};
  const auth={currentUser:null,onAuthStateChanged(f,err){callbacks.push({f,err})}};
  let deferA=false,resolveA;
  const api={auth,getProgress(){const id=auth.currentUser?.uid;if(id===A.uid&&deferA)return new Promise(r=>{resolveA=r});return Promise.resolve(id===A.uid?rows.A:rows.B)}};
  const doc={getElementById:get,createElement:node,addEventListener(){}};
- const ctx={document:doc,window:{SkillUpAuth:api,PraxioDailyTopics:topics,addEventListener:(k,f)=>windowEvents[k]=f},localStorage:{getItem:k=>shared.get(k)||null,setItem:(k,v)=>shared.set(k,v),removeItem:k=>shared.delete(k)},Date:Clock,location:{pathname:'/daily-progress.html',search:'?view=study-buddy',reload(){}},Event:class{constructor(type){this.type=type}},Option:function(t,v){this.textContent=t;this.value=v},confirm:()=>true,setTimeout:()=>++seq,clearTimeout(){},setInterval:f=>{intervals.set(++seq,f);return seq},clearInterval:i=>intervals.delete(i),crypto:{randomUUID:()=> 'audit-'+(++seq)}};
- vm.createContext(ctx);for(const f of ['assets/study-buddy.js','assets/study-academic.js'])vm.runInContext(source(f),ctx);
+ const ctx={URLSearchParams,document:doc,window:{SkillUpAuth:api,PraxioDailyTopics:topics,addEventListener:(k,f)=>windowEvents[k]=f},localStorage:{getItem:k=>shared.get(k)||null,setItem:(k,v)=>shared.set(k,v),removeItem:k=>shared.delete(k)},Date:Clock,location:{pathname:'/daily-progress.html',search:'?view=study-buddy',reload(){}},Event:class{constructor(type){this.type=type}},Option:function(t,v){this.textContent=t;this.value=v},confirm:()=>true,setTimeout:()=>++seq,clearTimeout(){},setInterval:f=>{intervals.set(++seq,f);return seq},clearInterval:i=>intervals.delete(i),crypto:{randomUUID:()=> 'audit-'+(++seq)}};
+ vm.createContext(ctx);for(const f of ['assets/mistake-notebook.js','assets/study-buddy.js','assets/study-academic.js'])vm.runInContext(source(f),ctx);
  const fire=(id,type='click')=>{const event={type,preventDefault(){},stopImmediatePropagation(){this.stopped=true},target:get(id)};for(const x of root.events[type]||[])if(x.capture)x.f(event);if(!event.stopped&&!root.inert)get(id).dispatchEvent(event)};
  const change=u=>{auth.currentUser=u;for(const x of callbacks)x.f(u)};
  const note=t=>{get('postText').value=t;get('postExam').value='NEET';get('postTag').value='Study Note';fire('postForm','submit')};

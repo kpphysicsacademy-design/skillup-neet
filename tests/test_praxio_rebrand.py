@@ -26,6 +26,8 @@ class BrandingTests(unittest.TestCase):
             self.assertIn(expected, output)
         for unchanged in ['content="SkillUp"', 'href="https://skillupedu.in/"', 'href="skillup-logo.svg" id="skillup-home"', "localStorage.setItem('skillup.progress', 'SkillUp'); window.SkillUpAuth = true;", '<code>SkillUp</code>', 'name="SkillUp" value="SkillUp"', 'SkillUp is now Praxio!', 'help@skillupedu.in or https://skillupedu.in.']:
             self.assertIn(unchanged, output)
+        self.assertIn(mod.MENTOR, output)
+        self.assertEqual(output.count(mod.MENTOR), 1)
         self.assertEqual(output, mod.transform(output))
 
     def test_only_public_pages(self):

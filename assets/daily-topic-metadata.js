@@ -320,7 +320,306 @@ const numericals=[
   }
 ];
 const subjectRoutes={Physics:"physics-home-fast.html",Chemistry:"chemistry-home.html",Botany:"botany-home.html",Zoology:"zoology-home.html",Mathematics:"maths-home.html"};
-const directRoutes={"physics:physics-dimensional-analysis":"physics-dimensional-analysis-learn.html"};
+// Exact, reviewed destinations. Unknown subjects/topics never become guessed URLs.
+const revisionRoutes=[
+  {
+    "subject": "Physics",
+    "title": "Kinematics",
+    "id": "physics:kinematics",
+    "path": null,
+    "bullets": [
+      "Describe motion using position, displacement, velocity and acceleration; displacement includes direction.",
+      "For constant acceleration use v = u + at, s = ut + ½at² and v² = u² + 2as.",
+      "On a position–time graph, slope is velocity; on a velocity–time graph, slope is acceleration and signed area is displacement."
+    ],
+    "example": "A body starting from rest at 2 m/s² for 4 s reaches 8 m/s and travels 16 m."
+  },
+  {
+    "subject": "Physics",
+    "title": "Dimensional Analysis",
+    "id": "physics:physics-dimensional-analysis",
+    "path": "physics-dimensional-analysis-learn.html"
+  },
+  {
+    "subject": "Physics",
+    "title": "Photoelectric Effect",
+    "id": "physics:photoelectric-effect",
+    "path": "physics-photoelectric-effect.html?view=learn"
+  },
+  {
+    "subject": "Physics",
+    "title": "Bohr Energy Levels",
+    "id": "physics:bohr-energy-levels",
+    "path": "physics-bohr-model.html?view=learn"
+  },
+  {
+    "subject": "Chemistry",
+    "title": "Mole Concept",
+    "id": "chemistry:mole-concept",
+    "path": "chemistry-mole-concept-cheat-sheet.html"
+  },
+  {
+    "subject": "Chemistry",
+    "title": "Stoichiometry",
+    "id": "chemistry:stoichiometry",
+    "path": "chemistry-stoichiometry-cheat-sheet.html"
+  },
+  {
+    "subject": "Chemistry",
+    "title": "Chemical Equations",
+    "id": "chemistry:chemical-equations",
+    "path": "chemistry-chemical-equations-cheat-sheet.html"
+  },
+  {
+    "subject": "Chemistry",
+    "title": "Redox Reactions",
+    "id": "chemistry:redox-reactions",
+    "path": null,
+    "practice": "chemistry-mcq.html?concept=Redox%20Reactions&micro=redox-reactions",
+    "bullets": [
+      "Oxidation is loss of electrons or increase in oxidation number; reduction is the reverse.",
+      "The oxidizing agent is reduced, and the reducing agent is oxidized.",
+      "Balance electron loss and gain before balancing charge and atoms."
+    ],
+    "example": "Zn + Cu²⁺ → Zn²⁺ + Cu: zinc is oxidized and copper ions are reduced."
+  },
+  {
+    "subject": "Chemistry",
+    "title": "Atomic Mass",
+    "id": "chemistry:atomic-mass",
+    "path": "chemistry-atomic-mass-cheat-sheet.html"
+  },
+  {
+    "subject": "Botany",
+    "title": "Algae",
+    "id": "botany:algae",
+    "path": "botany-topic-cheat-sheet.html?concept=Algae"
+  },
+  {
+    "subject": "Botany",
+    "title": "Aestivation",
+    "id": "botany:aestivation",
+    "path": "botany-topic-cheat-sheet.html?concept=Aestivation"
+  },
+  {
+    "subject": "Botany",
+    "title": "Abscisic Acid",
+    "id": "botany:abscisic-acid",
+    "path": null,
+    "practice": "botany-mcq.html?concept=Abscisic%20Acid",
+    "bullets": [
+      "Abscisic acid (ABA) is a plant hormone involved in stress tolerance and seed dormancy.",
+      "During water deficit, ABA signaling helps close stomata and reduce water loss.",
+      "ABA often opposes growth-promoting signals, but its effects depend on tissue and conditions."
+    ],
+    "example": "A drought-stressed plant increases ABA signaling; guard cells lose turgor and stomata close."
+  },
+  {
+    "subject": "Botany",
+    "title": "Active Transport",
+    "id": "botany:active-transport",
+    "path": null,
+    "practice": "botany-mcq.html?concept=Active%20Transport",
+    "bullets": [
+      "Active transport moves solutes against their electrochemical gradient using energy.",
+      "Primary active transport directly uses energy such as ATP; secondary transport uses a stored ion gradient.",
+      "Transport proteins are selective; the plasma membrane is not freely permeable to every solute."
+    ],
+    "example": "A plant root proton pump uses ATP to create a gradient that can drive nutrient uptake."
+  },
+  {
+    "subject": "Zoology",
+    "title": "Adrenal Gland",
+    "id": "zoology:adrenal-gland",
+    "path": "zoology-topic-cheat-sheet.html?concept=Adrenal%20Gland&conceptId=zoo-Neural%2520and%2520Chemical%2520Coordination--Adrenal%2520Gland"
+  },
+  {
+    "subject": "Zoology",
+    "title": "Alimentary Canal",
+    "id": "zoology:alimentary-canal",
+    "path": null,
+    "bullets": [
+      "The human alimentary canal extends from mouth to anus: mouth, pharynx, oesophagus, stomach, small intestine, large intestine, rectum and anus.",
+      "Digestion begins mechanically in the mouth; the small intestine is the main site of nutrient absorption.",
+      "The large intestine absorbs water and electrolytes; accessory glands supply digestive secretions."
+    ],
+    "example": "Food moves from the stomach into the duodenum, where bile and pancreatic secretions assist digestion."
+  },
+  {
+    "subject": "Zoology",
+    "title": "Acquired Immunity",
+    "id": "zoology:acquired-immunity",
+    "path": "zoology-topic-cheat-sheet.html?concept=Acquired%20Immunity&conceptId=zoo-Human%2520Health%2520and%2520Disease--Acquired%2520Immunity"
+  },
+  {
+    "subject": "Zoology",
+    "title": "Actin and Myosin",
+    "id": "zoology:actin-and-myosin",
+    "path": "zoology-topic-cheat-sheet.html?concept=Actin%20and%20Myosin&conceptId=zoo-Locomotion%2520and%2520Movement--Actin%2520and%2520Myosin"
+  },
+  {
+    "subject": "Mathematics",
+    "title": "Algebra of Complex Numbers",
+    "id": "mathematics:algebra-of-complex-numbers",
+    "path": null,
+    "practice": "maths-class11-algebra-of-complex-numbers-class11-quiz.html",
+    "bullets": [
+      "A complex number is z = a + bi where i² = −1.",
+      "Add/subtract real and imaginary components separately; multiply using i² = −1.",
+      "Divide by multiplying numerator and denominator by the conjugate of the denominator."
+    ],
+    "example": "(2 + 3i) + (4 − i) = 6 + 2i."
+  },
+  {
+    "subject": "Mathematics",
+    "title": "Algebra of Functions",
+    "id": "mathematics:algebra-of-functions",
+    "path": null,
+    "bullets": [
+      "For functions f and g, (f + g)(x) = f(x) + g(x), (fg)(x) = f(x)g(x).",
+      "The quotient f/g is defined only where both functions exist and g(x) ≠ 0.",
+      "Composition (f ∘ g)(x) = f(g(x)); it differs from multiplication."
+    ],
+    "example": "If f(x) = x + 2 and g(x) = 2x, then (f ∘ g)(3) = 8."
+  },
+  {
+    "subject": "Mathematics",
+    "title": "Algebra of Sets",
+    "id": "mathematics:algebra-of-sets",
+    "path": null,
+    "practice": "maths-class11-union-intersection-difference-and-complement-class11-quiz.html",
+    "bullets": [
+      "Union contains elements in either set; intersection contains common elements.",
+      "A − B contains elements in A but not B; complement requires a specified universal set.",
+      "De Morgan’s laws relate complements, unions and intersections."
+    ],
+    "example": "For A = {1,2,3} and B = {2,3,4}, A ∩ B = {2,3} and A ∪ B = {1,2,3,4}."
+  },
+  {
+    "subject": "Mathematics",
+    "title": "Absolute Value Function",
+    "id": "mathematics:absolute-value-function",
+    "path": null,
+    "bullets": [
+      "|x| is the distance of x from zero: |x| = x for x ≥ 0 and −x for x < 0.",
+      "The graph is V-shaped and symmetric about the y-axis.",
+      "For a ≥ 0, |x| ≤ a means −a ≤ x ≤ a."
+    ],
+    "example": "Solve |x − 2| = 3: x = 5 or x = −1."
+  },
+  {
+    "subject": "Physics",
+    "title": "Speed",
+    "id": "physics:speed",
+    "path": "physics-speed-learn.html"
+  },
+  {
+    "subject": "Physics",
+    "title": "Newton's Second Law",
+    "id": "physics:newton-s-second-law",
+    "path": "physics-newtons-second-law-learn.html"
+  },
+  {
+    "subject": "Physics",
+    "title": "Work",
+    "id": "physics:work",
+    "path": "physics-work-learn.html"
+  },
+  {
+    "subject": "Physics",
+    "title": "Ohm's Law",
+    "id": "physics:ohm-s-law",
+    "path": "physics-ohms-law.html?view=learn"
+  },
+  {
+    "subject": "Physics",
+    "title": "Uniform Motion",
+    "id": "physics:uniform-motion",
+    "path": "physics-uniform-motion-learn.html"
+  },
+  {
+    "subject": "Chemistry",
+    "title": "Atomic Number",
+    "id": "chemistry:atomic-number",
+    "path": null,
+    "bullets": [
+      "Atomic number Z equals the number of protons in the nucleus.",
+      "A neutral atom has Z electrons; ions have a different electron count.",
+      "Isotopes of the same element have the same Z but different neutron counts."
+    ],
+    "example": "Carbon has Z = 6; carbon-12 has six neutrons, while carbon-14 has eight."
+  },
+  {
+    "subject": "Chemistry",
+    "title": "pH",
+    "id": "chemistry:ph",
+    "path": null,
+    "bullets": [
+      "pH = −log₁₀(aH⁺); for dilute ideal solutions, hydrogen-ion activity is approximated by concentration.",
+      "At 25 °C, pH 7 is neutral in water; lower values are acidic and higher values are basic.",
+      "Every unit change in pH corresponds to a tenfold change in hydrogen-ion activity."
+    ],
+    "example": "For ideal dilute 0.001 M HCl, [H⁺] ≈ 10⁻³ M and pH ≈ 3."
+  },
+  {
+    "subject": "Chemistry",
+    "title": "Molar Mass",
+    "id": "chemistry:molar-mass",
+    "path": "chemistry-molar-mass-cheat-sheet.html"
+  },
+  {
+    "subject": "Mathematics",
+    "title": "Powers and Exponents",
+    "id": "mathematics:powers-and-exponents",
+    "path": null,
+    "practice": "maths-class7-powers-integer-exponents-quiz.html",
+    "bullets": [
+      "For nonzero a, a⁰ = 1 and a⁻ⁿ = 1/aⁿ.",
+      "Use aᵐ × aⁿ = aᵐ⁺ⁿ and (aᵐ)ⁿ = aᵐⁿ where the expressions are defined.",
+      "Evaluate powers before addition or subtraction."
+    ],
+    "example": "5² + 3 = 25 + 3 = 28."
+  },
+  {
+    "subject": "Mathematics",
+    "title": "Derivative of a Power",
+    "id": "mathematics:derivative-of-a-power",
+    "path": null,
+    "practice": "maths-class11-basic-derivatives-class11-quiz.html",
+    "bullets": [
+      "The derivative is the instantaneous rate of change of a function.",
+      "For integer n, d(xⁿ)/dx = nxⁿ⁻¹ where defined.",
+      "Use linearity to differentiate sums and constant multiples."
+    ],
+    "example": "For f(x) = x³, f′(x) = 3x², so f′(2) = 12."
+  },
+  {
+    "subject": "Mathematics",
+    "title": "Arithmetic Series",
+    "id": "mathematics:arithmetic-series",
+    "path": null,
+    "practice": "maths-class11-arithmetic-progression-class11-quiz.html",
+    "bullets": [
+      "An arithmetic progression has common difference d and nth term aₙ = a + (n − 1)d.",
+      "The sum of the first n terms is Sₙ = n(a + aₙ)/2.",
+      "Equivalently, Sₙ = n[2a + (n − 1)d]/2."
+    ],
+    "example": "1 + 2 + … + 10 = 10(1 + 10)/2 = 55."
+  },
+  {
+    "subject": "Mathematics",
+    "title": "Permutations",
+    "id": "mathematics:permutations",
+    "path": null,
+    "practice": "maths-class11-permutations-class11-quiz.html",
+    "bullets": [
+      "A permutation is an arrangement in which order matters.",
+      "Arrange r distinct items chosen from n distinct items in n!/(n − r)! ways.",
+      "All n distinct objects can be arranged in n! ways."
+    ],
+    "example": "Four distinct objects can be arranged in 4! = 24 ways."
+  }
+];
 const label=x=>typeof x==="string"?x.trim().slice(0,120):"";
 const slug=x=>x.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const findBank=(subject,source,sha)=>banks.find(x=>x.subject===subject&&x.source===source&&x.sha===sha);
@@ -342,6 +641,16 @@ function savedFields(row){
  const match=bankFields(label(row.subject),row);
  return match.chapter?match:{};
 }
-function routeFor(subject,conceptId){return directRoutes[conceptId]||subjectRoutes[subject]||"learn.html"}
-return {bankFields,numericalFields,savedFields,routeFor};
+function matchRoute(subject,conceptId,topic){
+ const s=label(subject).toLowerCase(),id=label(conceptId).toLowerCase(),title=label(topic).toLowerCase();
+ return revisionRoutes.find(r=>r.subject.toLowerCase()===s&&(!title||r.title.toLowerCase()===title)&&(id?r.id===id:r.title.toLowerCase()===title))||null;
+}
+function lessonFor(id){return revisionRoutes.find(r=>r.id===id&&!r.path)||null}
+function routeDetails(subject,conceptId,topic,level){
+ const r=level==="Subject only"?null:matchRoute(subject,conceptId,topic);
+ if(r)return {target:r.path||"study-topic.html?topic="+encodeURIComponent(r.id),exact:true};
+ return {target:Object.hasOwn(subjectRoutes,subject)?subjectRoutes[subject]:"learn.html",exact:false};
+}
+function routeFor(subject,conceptId,topic,level){return routeDetails(subject,conceptId,topic,level).target}
+return {bankFields,numericalFields,savedFields,routeFor,routeDetails,lessonFor};
 });

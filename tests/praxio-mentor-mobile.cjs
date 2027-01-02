@@ -36,7 +36,7 @@ function html(path){
    if(r.request().resourceType()==='document')return r.fulfill({contentType:'text/html',body:html(url.pathname)});
    return r.abort();
   });
-  const page=await context.newPage();const session=touch?await context.newCDPSession(page):null;
+  const page=await context.newPage();page.setDefaultTimeout(8000);page.on('pageerror',e=>console.log('PAGE ERROR',e.message));page.on('console',m=>{if(m.type()==='error')console.log('PAGE CONSOLE',m.text())});console.log('START',width,height);const session=touch?await context.newCDPSession(page):null;
   await page.goto(origin+'/physics-force-learn.html');
   const button=page.getByRole('button',{name:'Open Study Buddy academic guide'}),panel=page.getByRole('dialog',{name:'Study Buddy academic guide'}),head=page.locator('#praxio-mentor-host .head');
   await button.waitFor();await page.locator('#skillup-footer-navigation').waitFor();await page.waitForFunction(()=>document.querySelector('#praxio-mentor-host').getBoundingClientRect().bottom<=document.querySelector('#skillup-footer-navigation').getBoundingClientRect().top-7);
@@ -49,7 +49,7 @@ function html(path){
   await page.waitForFunction(()=>document.querySelector('#praxio-mentor-host').getBoundingClientRect().top<80);
   const restored=await position(button);assert.ok(Math.abs(saved.x-restored.x)<3&&Math.abs(saved.y-restored.y)<3,'saved position');
   if(touch)await button.tap();else await button.click();
-  await panel.waitFor();await panel.getByText(/1 incorrect, 0 skipped recorded for this concept/).waitFor();
+  await panel.waitFor();try{await panel.getByText(/1 incorrect, 0 skipped recorded for this concept/).waitFor()}catch(e){console.log('PANEL TEXT',await panel.innerText());console.log('MODEL STATE',await page.evaluate(()=>({model:!!window.PraxioAcademicModel,metadata:!!window.PraxioDailyTopics,heading:document.querySelector('h1')?.textContent})));throw e}
   const contextCard=panel.locator('[data-mentor-context]');assert.match(await contextCard.innerText(),/Force/);assert.doesNotMatch(await panel.innerText(),/PrivateOtherStudent/);
   const opened=await position(panel),nav=await position(page.locator('#skillup-footer-navigation'));
   assert.ok(opened.x>=7&&opened.y>=7&&opened.x+opened.width<=width-7&&opened.y+opened.height<=nav.y-7,'panel within visible viewport');

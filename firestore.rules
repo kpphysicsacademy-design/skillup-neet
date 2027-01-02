@@ -390,6 +390,73 @@ service cloud.firestore {
     match /{document=**} {
       allow read, write: if false;
     }
+
+    // Multi-mentor groups: each approved mentor owns and moderates only their groups.
+    function approvedMentor() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/skillup_community_moderators/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/skillup_community_moderators/$(request.auth.uid)).data.enabled == true &&
+        get(/databases/$(database)/documents/skillup_community_moderators/$(request.auth.uid)).data.role in ['mentor','admin'];
+    }
+    function groupOwner(groupId) {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/skillup_mentor_groups/$(groupId)) &&
+        get(/databases/$(database)/documents/skillup_mentor_groups/$(groupId)).data.owner_id == request.auth.uid;
+    }
+    function groupMember(groupId) {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/skillup_mentor_groups/$(groupId)/members/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/skillup_mentor_groups/$(groupId)/members/$(request.auth.uid)).data.user_id == request.auth.uid;
+    }
+
+    match /skillup_mentor_groups/{groupId} {
+      allow get, list: if signedIn();
+      allow create: if approvedMentor() &&
+        request.resource.data.owner_id == request.auth.uid &&
+        request.resource.data.name is string && request.resource.data.name.size() > 1 &&
+        request.resource.data.name.size() <= 80 &&
+        request.resource.data.member_count == 1;
+      allow update: if groupOwner(groupId) &&
+        request.resource.data.owner_id == resource.data.owner_id &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','description','subject','updated_at','member_count']) &&
+        request.resource.data.member_count >= resource.data.member_count;
+      allow delete: if groupOwner(groupId);
+
+      match /members/{uid} {
+        allow get: if signedIn() && (uid == request.auth.uid || groupOwner(groupId));
+        allow list: if groupOwner(groupId);
+        allow create: if signedIn() && uid == request.auth.uid &&
+          request.resource.data.user_id == request.auth.uid &&
+          ((request.resource.data.role == 'mentor' && approvedMentor() && getAfter(/databases/$(database)/documents/skillup_mentor_groups/$(groupId)).data.owner_id == request.auth.uid) ||
+           (request.resource.data.role == 'member' &&
+            getAfter(/databases/$(database)/documents/skillup_mentor_groups/$(groupId)).data.member_count ==
+              get(/databases/$(database)/documents/skillup_mentor_groups/$(groupId)).data.member_count + 1));
+        allow update: if groupOwner(groupId) &&
+          request.resource.data.user_id == resource.data.user_id &&
+          request.resource.data.role == resource.data.role &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+        allow delete: if groupOwner(groupId) || (signedIn() && uid == request.auth.uid);
+      }
+    }
+
+    match /skillup_group_posts/{postId} {
+      allow read: if groupMember(resource.data.group_id) || groupOwner(resource.data.group_id);
+      allow create: if groupMember(request.resource.data.group_id) &&
+        request.resource.data.user_id == request.auth.uid &&
+        request.resource.data.text is string && request.resource.data.text.size() > 0 &&
+        request.resource.data.text.size() <= 5000;
+      allow update: if (groupMember(resource.data.group_id) &&
+        resource.data.user_id == request.auth.uid &&
+        request.resource.data.group_id == resource.data.group_id &&
+        request.resource.data.user_id == resource.data.user_id) ||
+        (groupOwner(resource.data.group_id) &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['moderation_status','moderated_by','moderated_at']) &&
+         request.resource.data.moderation_status in ['visible','hidden'] &&
+         request.resource.data.moderated_by == request.auth.uid);
+      allow delete: if (groupOwner(resource.data.group_id) ||
+        (groupMember(resource.data.group_id) && resource.data.user_id == request.auth.uid));
+    }
+
   }
 }
 

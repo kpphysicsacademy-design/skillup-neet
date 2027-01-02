@@ -249,7 +249,7 @@
   // Shared primary navigation mounts only on app and subject hubs.
   if (!document.querySelector('script[data-skillup-footer-loader]')) {
     const footer = document.createElement('script');
-    footer.src = '/assets/skillup-footer-nav.js?v=20261218-1';
+    footer.src = '/assets/skillup-footer-nav.js?v=20270102-study-hub';
     footer.dataset.skillupFooterLoader = 'true';
     document.head.appendChild(footer);
   }

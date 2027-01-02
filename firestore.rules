@@ -181,7 +181,11 @@ service cloud.firestore {
         allow create: if signedIn() && uid == request.auth.uid &&
           request.resource.data.user_id == request.auth.uid &&
           (
-            request.resource.data.role == 'member' ||
+            (
+              request.resource.data.role == 'member' &&
+              getAfter(/databases/$(database)/documents/skillup_communities/$(communityId)).data.member_count ==
+                get(/databases/$(database)/documents/skillup_communities/$(communityId)).data.member_count + 1
+            ) ||
             (
               request.resource.data.role == 'owner' &&
               get(/databases/$(database)/documents/skillup_communities/$(communityId)).data.owner_id == request.auth.uid

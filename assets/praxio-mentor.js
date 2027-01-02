@@ -11,10 +11,56 @@ function allowedPage(path,search){
  // simulators, social/room pages or unknown/admin routes.
  if(/(?:^|[-_])(?:login|register|signup|signin|auth|admin|teacher|room|chat|community|share|quiz|mcq|practice|test|exam|mock|assessment|olympiad|simulator)(?:$|[-_])/.test(name))return false;
  if(/^(physics-bohr-model|physics-ohms-law|physics-photoelectric-effect)$/.test(name))return false; // combined learn/practice pages can switch modes without a navigation
- const view=new URLSearchParams(search||"").get("view");
- if(view&&/practice|quiz|test|simulat|exam/i.test(view))return false;
+ const params=new URLSearchParams(search||"");
+ if(["view","mode","tab"].some(k=>/practice|quiz|test|simulat|exam|assessment/i.test(params.get(k)||"")))return false;
  return /^(?:|index|home|learn|profile|progress|daily-progress|study-topic)$/.test(name)||
    /(?:^|[-_])(?:home|learn|quicklearn|cheat-sheet|lesson|revision|concepts|path-concept|curriculum|syllabus|chapter|unit)(?:$|[-_])/.test(name);
+}
+// Context comes from an explicitly allowed learning route and its rendered lesson
+// heading (or a recognized revision record), not notes, answers or arbitrary page text.
+const subjectNames={physics:"Physics",chemistry:"Chemistry",botany:"Botany",zoology:"Zoology",maths:"Mathematics",mathematics:"Mathematics"};
+const normalize=v=>String(v||"").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+function topicLabel(v){
+ const t=String(v||"").trim().replace(/\s*[·—–|]\s*(?:learn|quick learn|revision|cheat sheet)(?:\s*[|·—–].*)?$/i,"").trim();
+ return t.length>=2&&t.length<=120&&/^[\p{L}\p{N}][\p{L}\p{N}\s.,:;()'’&+×²³−–—/?-]*$/u.test(t)&&!/(?:^|\s)(?:loading|unavailable|select a|learning path|coming soon|not found|invalid)(?:\s|$|…)/i.test(t)?t:"";
+}
+function pageContext(path,search,rendered={},metadata){
+ if(!allowedPage(path,search))return null;
+ const name=path.toLowerCase().split("/").pop().replace(/\.html$/,""),params=new URLSearchParams(search||"");
+ if(name==="study-topic"){
+  const lesson=metadata?.lessonFor(params.get("topic"));
+  return lesson&&rendered.revisionReady&&normalize(rendered.heading)===normalize(lesson.title)?{subject:lesson.subject,topic:lesson.title,id:lesson.id,kind:"topic"}:null;
+ }
+ const subject=subjectNames[name.split("-")[0]];
+ if(!subject)return null;
+ if(/(?:^|-)home(?:-fast)?$|^maths-class-?\d+$/.test(name))return {subject,kind:"subject"};
+ if(/^physics-path-concept-/.test(name))return null; // redirect shell
+ let heading=topicLabel(rendered.heading);
+ if(/(?:quick-?learn|topic-cheat-sheet)$/.test(name)){
+  const selected=topicLabel(params.get("concept"));
+  if(!selected||!heading||normalize(selected)!==normalize(heading))return {subject,kind:"subject"};
+ }
+ if(!heading||normalize(heading)===normalize(subject))return {subject,kind:"subject"};
+ return {subject,topic:heading,kind:"topic"};
+}
+const strategies={
+ Physics:"Identify the quantities and units, explain the governing principle, then solve one example without looking.",
+ Chemistry:"Recall the definition or equation, explain why it works, then check one example or exception.",
+ Botany:"Recall the key structures or steps, draw and label them when relevant, then explain their function.",
+ Zoology:"Recall the key structures or process, describe the sequence and function, then check an NCERT-aligned question.",
+ Mathematics:"Recall the rule and its conditions, solve one example step by step, then check the result."
+};
+function contextualAdvice(context,g){
+ if(!context)return null;
+ const subjects=(g?.stats?.priorities||[]).filter(r=>normalize(r.subject)===normalize(context.subject));
+ if(context.kind==="topic"){
+  const match=subjects.find(r=>r.level==="Concept"&&normalize(r.topic)===normalize(context.topic));
+  const due=(g?.due||[]).find(r=>normalize(r.subject)===normalize(context.subject)&&normalize(r.topic)===normalize(context.topic));
+  const evidence=match?match.wrong+" incorrect, "+match.skipped+" skipped recorded for this concept. ":g?"No matching missed-question evidence yet; this is not a mastery score. ":"";
+  return {title:context.topic,detail:context.subject+" · "+(due?"Review due today. ":"")+evidence+strategies[context.subject],href:due?review:match?"/daily-progress.html?view=mistakes":review,label:due?"Review due topics":match?"Open mistake notebook":"Open revision planner"};
+ }
+ const weak=subjects.find(r=>r.level==="Concept")||subjects.find(r=>r.level==="Chapter");
+ return {title:weak?"Review "+weak.topic:context.subject+" learning path",detail:weak?weak.wrong+" incorrect, "+weak.skipped+" skipped · "+weak.level+". "+strategies[context.subject]:strategies[context.subject],href:weak?(g.routeFor?.(weak.subject,weak.conceptId,weak.topic,weak.level)||hub):learn,label:weak?"Open recommended topic":"Browse lessons"};
 }
 const posInt=v=>Number.isSafeInteger(v)&&v>=0?v:0;
 function recentTrend(rows){
@@ -41,7 +87,7 @@ const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 function positionWithin(box,position){return {x:box.minX+position.x*(box.maxX-box.minX),y:box.minY+position.y*(box.maxY-box.minY)}}
 function positionFraction(box,x,y){return {x:box.maxX===box.minX?0:clamp((x-box.minX)/(box.maxX-box.minX),0,1),y:box.maxY===box.minY?0:clamp((y-box.minY)/(box.maxY-box.minY),0,1)}}
 function isDrag(dx,dy){return Math.hypot(dx,dy)>=7}
-if(typeof module==="object"&&module.exports){module.exports={allowedPage,recentTrend,guidance,safeLink,positionWithin,positionFraction,isDrag};return}
+if(typeof module==="object"&&module.exports){module.exports={allowedPage,recentTrend,guidance,safeLink,positionWithin,positionFraction,isDrag,pageContext,contextualAdvice};return}
 if(window!==window.top||!allowedPage(location.pathname,location.search)||document.getElementById("praxio-mentor-host"))return;
 const host=document.createElement("div");host.id="praxio-mentor-host";
 const shadow=host.attachShadow({mode:"open"});
@@ -52,9 +98,9 @@ button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible
 .launch{display:flex;align-items:center;justify-content:center;gap:7px;border:2px solid #d5f5eb;background:#fff;border-radius:999px;padding:4px 12px 4px 4px;box-shadow:0 5px 24px #10243c25;color:#10243c;font-size:13px;font-weight:750;min-height:48px;touch-action:none;user-select:none;cursor:grab}
 .launch:active,.head:active{cursor:grabbing}
 .mascot{width:42px;height:42px;object-fit:cover;border-radius:50%;display:block;background:#e5eee9;flex:none}
-.panel{width:min(362px,calc(100vw - 24px));max-height:min(660px,calc(100dvh - 112px - env(safe-area-inset-bottom,0px)));display:flex;flex-direction:column;background:#f5f8fb;border:1px solid #dce6eb;border-radius:22px;box-shadow:0 16px 56px #12263e35;overflow:hidden}
+.panel{width:min(362px,calc(100vw - 40px));max-height:min(660px,calc(100dvh - 112px - env(safe-area-inset-bottom,0px)));display:flex;flex-direction:column;background:#f5f8fb;border:1px solid #dce6eb;border-radius:22px;box-shadow:0 16px 56px #12263e35;overflow:hidden}
 [hidden]{display:none!important}
-.head{background:#102b46;color:white;padding:14px 14px 13px;display:flex;gap:10px;align-items:center;touch-action:none;user-select:none;cursor:grab}
+.head{flex:none;background:#102b46;color:white;padding:14px 14px 13px;display:flex;gap:10px;align-items:center;touch-action:none;user-select:none;cursor:grab}
 .head .mascot{width:50px;height:50px;border:2px solid #66dcc0}.head-copy{flex:1;min-width:0}.head h2{margin:0;font-size:17px;font-weight:750;line-height:1.25}.head p{margin:4px 0 0;font-size:11px;color:#c9e7e4;line-height:1.4}
 .close{border:0;background:#ffffff22;color:white;font-size:22px;border-radius:11px;min-width:40px;min-height:40px;line-height:1}
 .body{padding:10px 12px;overflow:auto;overscroll-behavior:contain;min-height:0}
@@ -65,9 +111,9 @@ button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible
 .card p{font-size:12px;margin:0;line-height:1.45;color:#516377;overflow-wrap:anywhere}
 .card a{font-size:13px;font-weight:700;color:#076e5d;text-decoration:none;display:inline-flex;align-items:center;min-height:36px;justify-self:start}
 .card a:hover{text-decoration:underline}
-.footer{background:#fff;border-top:1px solid #e0e8ed;padding:9px 12px}
+.footer{flex:none;background:#fff;border-top:1px solid #e0e8ed;padding:9px 12px}
 .primary{background:#087c68;color:#fff;text-decoration:none;border-radius:12px;display:flex;min-height:44px;align-items:center;justify-content:center;text-align:center;font-weight:750;font-size:14px}
-@media(max-width:480px){:host{right:10px;bottom:calc(78px + env(safe-area-inset-bottom,0px))}.launch{padding:4px;min-width:50px}.launch span{display:none}.panel{width:calc(100vw - 20px);max-height:calc(100dvh - 96px - env(safe-area-inset-bottom,0px))}}
+@media(max-width:480px){:host{right:10px;bottom:calc(78px + env(safe-area-inset-bottom,0px))}.launch{padding:4px;min-width:50px}.launch span{display:none}.panel{width:min(362px,calc(100vw - 40px));max-height:calc(100dvh - 96px - env(safe-area-inset-bottom,0px))}}
 @media(max-height:500px){:host{bottom:8px}.panel{max-height:calc(100dvh - 16px)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 `;
@@ -100,7 +146,7 @@ function bounds(){
  const active=panel.hidden?launcher:panel;
  // Fit the opened panel to the visual viewport, including on keyboard resize.
  if(!panel.hidden){
-  panel.style.maxHeight=Math.max(80, bottom-top-margin)+"px";
+  panel.style.maxHeight=Math.max(80,Math.min(620,(bottom-top-margin)*.82))+"px";
   panel.style.maxWidth=Math.max(50,width-margin*2)+"px";
  }
  const r=active.getBoundingClientRect(),minX=left+margin,minY=top+margin;
@@ -164,19 +210,55 @@ window.visualViewport?.addEventListener("resize",restorePosition);
 window.visualViewport?.addEventListener("scroll",restorePosition);
 window.addEventListener("pageshow",restorePosition);
 requestAnimationFrame(restorePosition);
-if(window.ResizeObserver){const ro=new ResizeObserver(restorePosition);ro.observe(launcher);ro.observe(panel)}
+if(window.ResizeObserver){
+ const ro=new ResizeObserver(restorePosition);ro.observe(launcher);ro.observe(panel);
+ // Shared navigation can mount after the deferred mentor script. Re-clamp
+ // immediately when it appears and on later height changes.
+ let nav=null;const watchNav=()=>{
+  const next=document.getElementById("skillup-footer-navigation");
+  if(next===nav)return;
+  if(nav)ro.unobserve(nav);nav=next;if(nav)ro.observe(nav);restorePosition();
+ };
+ watchNav();new MutationObserver(watchNav).observe(document.body,{childList:true});
+}
 function card(question,title,detail,href,label){
  const section=el("section","card");section.append(el("h3","",question),el("strong","",title),el("p","",detail));const a=el("a","",label+" →");a.href=safeLink(href);section.append(a);cards.append(section);
 }
+function currentContext(){
+ const visible=selector=>{
+  const node=document.querySelector(selector);
+  return node&&node.getClientRects().length&&getComputedStyle(node).visibility!=="hidden"?node.textContent:"";
+ };
+ const name=location.pathname.toLowerCase().split("/").pop();
+ let heading=visible("#topicTitle")||visible("#topic-title")||visible("main h1")||visible("h1");
+ if(name==="botany-quick-learn.html"){
+  // qmeta is set only after the selected question bank has matched.
+  heading=visible("#qmeta").replace(/^LEARNING CARD \d+\s*·\s*/i,"");
+ }
+ return pageContext(location.pathname,location.search,{heading,revisionReady:!!visible("#lesson #topic-title")},window.PraxioDailyTopics);
+}
+let currentGuide=null,contextFingerprint="";
+function renderContext(g){
+ currentGuide=g;const c=contextualAdvice(currentContext(),g),fingerprint=JSON.stringify(c);
+ const previous=cards.querySelector("[data-mentor-context]");
+ if(previous&&contextFingerprint===fingerprint)return;
+ contextFingerprint=fingerprint;previous?.remove();
+ if(c){card("On this page",c.title,c.detail,c.href,c.label);const node=cards.lastElementChild;node.setAttribute("data-mentor-context","");cards.prepend(node)}
+}
+const contextObserver=new MutationObserver(()=>{if(!panel.hidden)renderContext(currentGuide)});
+for(const selector of ["#topicTitle","#topic-title","#qmeta","main h1","h1"]){
+ const node=document.querySelector(selector);
+ if(node)contextObserver.observe(node,{childList:true,characterData:true,subtree:true});
+}
 function starter(message){
- status.textContent=message;cards.replaceChildren();
+ status.textContent=message;cards.replaceChildren();renderContext(null);
  card("What should I study today?","Choose a syllabus concept","Open a lesson, then try its practice questions.",learn,"Explore lessons");
  card("Which concepts need work?","Complete a daily practice test","Recommendations use recorded incorrect and skipped answers.",tests,"Take a practice test");
  card("What should I revise?","Schedule a topic","Add topics to your personal review schedule.",review,"Open revision planner");
  card("Am I improving?","Build a test history","Compare results after completing comparable tests.",analysis,"View analysis");
 }
 function showGuidance(g){
- cards.replaceChildren();
+ cards.replaceChildren();renderContext({...g,routeFor:window.PraxioDailyTopics?.routeFor});
  status.textContent=g.stats.attempts?"Based on "+g.stats.attempts+" recorded test attempt"+(g.stats.attempts===1?"":"s")+".":"No saved daily results yet. Start with a practice test.";
  const task=g.task;
  card("What should I study today?",task.title,task.detail,task.action==="review"?review:(task.target||learn),task.action==="review"?"Review due topics":"Open lesson");
@@ -211,7 +293,7 @@ async function getAuth(){
  return window.SkillUpAuth?.configured?window.SkillUpAuth:null;
 }
 let generation=0,unsubscribe=null;
-function dismiss(restore=true){generation++;if(unsubscribe){unsubscribe();unsubscribe=null}panel.hidden=true;launcher.hidden=false;launcher.setAttribute("aria-expanded","false");cards.replaceChildren();status.textContent="";restorePosition();if(restore)launcher.focus()}
+function dismiss(restore=true){generation++;if(unsubscribe){unsubscribe();unsubscribe=null}panel.hidden=true;launcher.hidden=false;launcher.setAttribute("aria-expanded","false");cards.replaceChildren();currentGuide=null;contextFingerprint="";status.textContent="";restorePosition();if(restore)launcher.focus()}
 async function open(){
  if(!panel.hidden)return;
  panel.hidden=false;launcher.hidden=true;launcher.setAttribute("aria-expanded","true");restorePosition();close.focus();

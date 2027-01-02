@@ -47,15 +47,16 @@ if(typeof module==="object"&&module.exports){module.exports={day,plus,analyse,ad
 const root=document.getElementById("study-buddy"),panel=document.getElementById("academic-dashboard");if(!root||root.hidden||!panel)return;
 const $=id=>document.getElementById(id);
 const empty=()=>({reviews:[],done:{}});
-let data=empty(),stats=analyse([]),owner=null,generation=0,status="Checking saved progress…";
+let data=empty(),stats=analyse([]),owner=null,ready=false,generation=0,status="Checking saved progress…";
 const prefix="skillup.studyBuddy.academic.v1.";
-const storageKey=()=>prefix+(owner?"user."+owner:"guest");
-function read(){try{const x=JSON.parse(localStorage.getItem(storageKey())||"null");if(!x||!Array.isArray(x.reviews)||!x.done||typeof x.done!=="object")return empty();return {reviews:x.reviews.filter(r=>r&&typeof r.key==="string"&&typeof r.topic==="string"&&Number.isInteger(r.step)&&r.step>=0&&r.step<=4&&(r.step===4||/^\d{4}-\d{2}-\d{2}$/.test(r.due))),done:x.done}}catch{return empty()}}
-function save(){try{localStorage.setItem(storageKey(),JSON.stringify(data));$("pa-feedback").textContent=""}catch{$("pa-feedback").textContent="Browser storage unavailable; changes are temporary."}}
+const storageKey=()=>owner?prefix+"user."+owner:null;
+const ownsWorkspace=()=>ready&&owner===(api?.auth?.currentUser?.uid||null);
+function read(){const key=storageKey();if(!key)return empty();try{const x=JSON.parse(localStorage.getItem(key)||"null");if(!x||!Array.isArray(x.reviews)||!x.done||typeof x.done!=="object")return empty();return {reviews:x.reviews.filter(r=>r&&typeof r.key==="string"&&typeof r.topic==="string"&&Number.isInteger(r.step)&&r.step>=0&&r.step<=4&&(r.step===4||/^\d{4}-\d{2}-\d{2}$/.test(r.due))),done:x.done}}catch{return empty()}}
+function save(){if(!ownsWorkspace())return;const key=storageKey();if(!key)return;try{localStorage.setItem(key,JSON.stringify(data));$("pa-feedback").textContent=""}catch{$("pa-feedback").textContent="Browser storage unavailable; changes are temporary."}}
 function el(tag,txt,cls){const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n}
 function button(txt,action){const n=el("button",txt,"pa-button");n.type="button";n.addEventListener("click",action);return n}
 function go(action,target){if(action==="review"){$("pa-review").scrollIntoView({block:"start"});return}if(action==="focus"){$("praxioFocusJump").click();return}if(action==="notes"){root.querySelector('[data-view="feed"]').click();return}if(action==="goals"){root.querySelector('[data-view="goals"]').click();return}location.href=action==="learn"&&target?target:{learn:"learn.html",practice:"take-a-test.html",mistakes:"daily-progress.html?view=mistakes"}[action]}
-function addReview(subject,topic){topic=label(topic);subject=label(subject)||"Personal";if(!topic)return;const key=keyOf(subject,topic);if(data.reviews.some(r=>r.key===key)){$("pa-feedback").textContent="This topic is already on your review list.";return}data.reviews.push({key,subject,topic,step:0,due:plus(day(),1)});save();render()}
+function addReview(subject,topic){if(!ownsWorkspace())return;topic=label(topic);subject=label(subject)||"Personal";if(!topic)return;const key=keyOf(subject,topic);if(data.reviews.some(r=>r.key===key)){$("pa-feedback").textContent="This topic is already on your review list.";return}data.reviews.push({key,subject,topic,step:0,due:plus(day(),1)});save();render()}
 function render(){
  const today=day();$("pa-date").textContent=new Intl.DateTimeFormat("en-IN",{dateStyle:"full",timeZone:"Asia/Kolkata"}).format(new Date());
  $("pa-source").textContent=status;$("pa-login").hidden=!!owner;
@@ -74,13 +75,17 @@ function render(){
 }
 $("pa-add-review").addEventListener("submit",e=>{e.preventDefault();const input=$("pa-topic");addReview("Personal",input.value);input.value=""});
 panel.querySelectorAll("[data-pa-action]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.paAction)));
-root.addEventListener("praxio:clear-academic",()=>{try{localStorage.removeItem(storageKey());data=empty();render()}catch{$("pa-feedback").textContent="Could not clear planner storage."}});
+root.addEventListener("praxio:clear-academic",()=>{if(!ownsWorkspace())return;try{const key=storageKey();if(key)localStorage.removeItem(key);data=empty();render()}catch{$("pa-feedback").textContent="Could not clear planner storage."}});
 const api=window.SkillUpAuth;
 $("pa-login").href="central-login.html?next="+encodeURIComponent(location.pathname+location.search);
 async function account(user){
- const ticket=++generation;owner=user?.uid||null;stats=analyse([]);data=read();status=owner?"Loading saved test progress…":"Sign in for personalized test priorities. Your planner works offline.";render();if(!owner)return;
+ const next=user?.uid||null;if(next!==(api?.auth?.currentUser?.uid||null))return;
+ const ticket=++generation;ready=false;owner=next;stats=analyse([]);data=read();
+ $("pa-topic").value="";$("pa-feedback").textContent="";
+ status=owner?"Loading saved test progress…":"Sign in for personalized test priorities. Guest plans are temporary.";
+ ready=true;render();if(!owner)return;
  try{const uid=owner,rows=await api.getProgress();if(ticket!==generation||api.auth.currentUser?.uid!==uid)return;stats=analyse(rows);status="Saved test results · "+stats.correct+" correct · "+stats.wrong+" incorrect · "+stats.skipped+" skipped";render()}
  catch{if(ticket===generation){status="Saved progress unavailable. Try again later; your local planner still works.";render()}}
 }
-render();if(api?.auth&&typeof api.getProgress==="function")api.auth.onAuthStateChanged(account,()=>account(null));else account(null);
+render();if(api?.auth&&typeof api.getProgress==="function")api.auth.onAuthStateChanged(account,()=>{generation++;ready=false;owner=null;data=empty();stats=analyse([]);status="Account unavailable. Reload to try again.";render()});else account(null);
 })();

@@ -15,6 +15,9 @@ on:
       - 'question-banks/**'
       - 'data/**'
       - '.github/scripts/**'
+      - 'tests/study-privacy.test.cjs'
+      - 'tests/firestore-student-privacy.test.cjs'
+      - 'firestore.rules'
       - 'tests/test_test_centre_mobile_css.py'
       - 'tests/test_physics_topic_release.py'
       - '.github/workflows/deploy.yml'
@@ -84,7 +87,15 @@ jobs:
           node --check assets/daily-topic-metadata.js
           node --check assets/study-academic.js
           node --check assets/study-buddy.js
-          node --test tests/study-academic.test.cjs
+          node --test tests/study-academic.test.cjs tests/study-privacy.test.cjs
+
+      - name: Verify two-student Firestore access in an isolated emulator
+        run: |
+          set -euo pipefail
+          deps="$RUNNER_TEMP/praxio-privacy-deps"
+          npm install --prefix "$deps" --no-audit --no-fund firebase@10.12.5 @firebase/rules-unit-testing@3.0.3 firebase-tools@13.35.1
+          export NODE_PATH="$deps/node_modules"
+          "$deps/node_modules/.bin/firebase" emulators:exec --project demo-praxio-privacy --only firestore --config firebase.json "node --test tests/firestore-student-privacy.test.cjs"
 
       - name: Test SEO build enrichment
         run: python3 tests/test_seo_enrich.py

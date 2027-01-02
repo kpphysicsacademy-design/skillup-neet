@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {allowedPage,recentTrend,guidance,safeLink,positionFraction,positionWithin,isDrag}=require('../assets/praxio-mentor.js');
+const {allowedPage,recentTrend,guidance,safeLink,positionFraction,positionWithin,isDrag,pageContext,contextualAdvice}=require('../assets/praxio-mentor.js');
 const model=require('../assets/study-academic.js');
 const row=(uid,correct,wrong,time,exam='NEET',topic='Bohr Energy Levels')=>({user_id:uid,subject:'TestCentre',exam,completed:true,correct_answers:correct,incorrect_answers:wrong,quiz_finished_at:time,responses:[{subject:'Physics',concept:topic,outcome:'incorrect'}]});
 test('mentor appears on learning surfaces and never on assessment, auth, rooms or admin routes',()=>{
@@ -40,4 +40,28 @@ test('position persists proportionally across screen sizes and clamps off-screen
 test('small pointer gestures remain taps while intentional movement starts a drag',()=>{
  assert.equal(isDrag(0,0),false);assert.equal(isDrag(4,4),false);
  assert.equal(isDrag(7,0),true);assert.equal(isDrag(-5,-5),true);
+});
+
+test('context is grounded in allowed routes, rendered headings and verified revision metadata',()=>{
+ const metadata=require('../assets/daily-topic-metadata.js');
+ assert.deepEqual(pageContext('/physics-force-learn.html','',{heading:'Force · Learn'}),{subject:'Physics',topic:'Force',kind:'topic'});
+ assert.deepEqual(pageContext('/chemistry-home.html','',{heading:'Chemistry learning path'}),{subject:'Chemistry',kind:'subject'});
+ assert.deepEqual(pageContext('/zoology-topic-cheat-sheet.html','?concept=Adrenal%20Gland',{heading:'Adrenal Gland'}),{subject:'Zoology',topic:'Adrenal Gland',kind:'topic'});
+ assert.deepEqual(pageContext('/botany-quick-learn.html','?concept=Algae',{heading:'ALGAE'}),{subject:'Botany',topic:'ALGAE',kind:'topic'});
+ assert.deepEqual(pageContext('/zoology-topic-cheat-sheet.html','?concept=Fake',{heading:'Adrenal Gland'}),{subject:'Zoology',kind:'subject'});
+ assert.equal(pageContext('/physics-force-learn.html','?mode=practice',{heading:'Force'}),null);
+ assert.equal(pageContext('/physics-path-concept-3.html','',{heading:'Physics learning path'}),null);
+ assert.equal(pageContext('/study-topic.html','?topic=mathematics:absolute-value-function',{heading:'Absolute Value Function',revisionReady:false},metadata),null);
+ assert.deepEqual(pageContext('/study-topic.html','?topic=mathematics:absolute-value-function',{heading:'Absolute Value Function',revisionReady:true},metadata),{subject:'Mathematics',topic:'Absolute Value Function',id:'mathematics:absolute-value-function',kind:'topic'});
+ assert.equal(pageContext('/index.html','',{heading:'Fake topic'}),null);
+});
+test('contextual advice uses exact owned concept evidence, never cross-subject or another account',()=>{
+ const rows=[row('a',10,10,1000,'NEET','Force'),row('b',0,20,2000,'NEET','Force'),row('a',10,10,3000,'NEET','Speed')];
+ const g=guidance(model,rows,[{subject:'Physics',topic:'Force',step:0,due:'2027-01-02'}],'2027-01-02','a');
+ const c=contextualAdvice({subject:'Physics',topic:'Force',kind:'topic'},g);
+ assert.match(c.detail,/1 incorrect, 0 skipped/);assert.match(c.detail,/Review due today/);
+ assert.doesNotMatch(c.detail,/2 incorrect/);
+ assert.match(contextualAdvice({subject:'Chemistry',topic:'Force',kind:'topic'},g).detail,/No matching/);
+ assert.doesNotMatch(contextualAdvice({subject:'Physics',topic:'Force',kind:'topic'},null).detail,/incorrect/);
+ assert.equal(contextualAdvice({subject:'Botany',kind:'subject'},g).title,'Botany learning path');
 });

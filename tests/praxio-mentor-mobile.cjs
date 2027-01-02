@@ -15,7 +15,7 @@ async function drag(page,session,from,to){
 }
 function html(path){
  const heading=path.includes('speed')?'Speed · Learn':path.includes('home')?'Physics learning path':'Force · Learn';
- return `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><main><h1>${heading}</h1><p>Learning content</p><div style="height:1200px"></div></main>
+ return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><main><h1>${heading}</h1><p>Learning content</p><div style="height:1200px"></div></main>
  <script>
  window.SkillUpAuth={configured:true,auth:{currentUser:{uid:'student-a'},onAuthStateChanged(fn){queueMicrotask(()=>fn(this.currentUser));return ()=>{};}},async getProgress(){return [
  {user_id:'student-a',subject:'TestCentre',exam:'NEET',completed:true,correct_answers:10,incorrect_answers:10,quiz_finished_at:100,responses:[{subject:'Physics',concept:'Force',outcome:'incorrect'},{subject:'Physics',concept:'Speed',outcome:'skipped'}]},
@@ -32,8 +32,8 @@ function html(path){
   await context.route('**/*',r=>{
    const url=new URL(r.request().url());
    if(url.origin!==origin)return r.abort();
-   if(assets[url.pathname])return r.fulfill({contentType:'application/javascript',body:assets[url.pathname]});
-   if(r.request().resourceType()==='document')return r.fulfill({contentType:'text/html',body:html(url.pathname)});
+   if(assets[url.pathname])return r.fulfill({contentType:'application/javascript; charset=utf-8',body:assets[url.pathname]});
+   if(r.request().resourceType()==='document')return r.fulfill({contentType:'text/html; charset=utf-8',body:html(url.pathname)});
    return r.abort();
   });
   const page=await context.newPage();page.setDefaultTimeout(8000);page.on('pageerror',e=>console.log('PAGE ERROR',e.message));page.on('console',m=>{if(m.type()==='error')console.log('PAGE CONSOLE',m.text())});console.log('START',width,height);const session=touch?await context.newCDPSession(page):null;

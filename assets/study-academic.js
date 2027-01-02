@@ -44,6 +44,7 @@ function planFor(stats,reviews,today){
  return tasks;
 }
 if(typeof module==="object"&&module.exports){module.exports={day,plus,analyse,advance,planFor};return}
+window.PraxioAcademicModel=Object.freeze({day,plus,analyse,advance,planFor});
 const root=document.getElementById("study-buddy"),panel=document.getElementById("academic-dashboard");if(!root||root.hidden||!panel)return;
 const $=id=>document.getElementById(id);
 const empty=()=>({reviews:[],done:{}});

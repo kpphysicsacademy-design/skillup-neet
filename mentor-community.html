@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SkillUp Mentor Moderation</title>
+<style>
+body{font-family:system-ui,Arial,sans-serif;background:#f3f6fb;color:#17243b;margin:0;padding:24px}main{max-width:1000px;margin:auto}h1{margin:0 0 8px}.muted{color:#64748b}.panel,.item{background:#fff;border:1px solid #dce5f0;border-radius:14px;padding:16px;margin:14px 0}.item p{white-space:pre-wrap;overflow-wrap:anywhere}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.btn{border:0;border-radius:9px;padding:9px 13px;background:#245fe0;color:white;font-weight:700;cursor:pointer}.btn.danger{background:#b42318}.btn.light{background:#eaf0fa;color:#203653}.status{padding:12px;border-radius:10px;background:#eef4ff;margin:12px 0}.hidden{display:none}
+</style></head>
+<body><main>
+<h1>SkillUp Mentor Moderation</h1><p class="muted">Review community posts and learner reports. Actions are recorded in Firestore.</p>
+<div id="status" class="status">Checking mentor access…</div>
+<section id="dashboard" class="hidden">
+<div class="panel"><h2>Reported content</h2><div id="reports"></div></div>
+<div class="panel"><h2>Community posts</h2><div id="posts"></div></div>
+</section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="/central-config.js"></script><script src="/central-auth.js"></script>
+<script>
+(async function(){
+ const status=document.getElementById('status'),dashboard=document.getElementById('dashboard');
+ const reportsEl=document.getElementById('reports'),postsEl=document.getElementById('posts');
+ const A=window.SkillUpAuth;
+ const say=(s)=>{status.textContent=s;};
+ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ try{
+  if(!A||!A.db)throw new Error('Firebase is not configured.');
+  const session=await A.getSession();if(!session||!session.user)throw new Error('Please sign in with your mentor account.');
+  const uid=session.user.uid;
+  const mentor=await A.db.collection('skillup_community_moderators').doc(uid).get();
+  if(!mentor.exists||mentor.data().enabled!==true||!['mentor','admin'].includes(mentor.data().role))throw new Error('Access denied. This Firebase account is not an approved mentor.');
+  dashboard.classList.remove('hidden');say('Mentor access verified.');
+  async function load(){
+   const [postSnap,reportSnap]=await Promise.all([
+    A.db.collection('skillup_posts').orderBy('created_at','desc').limit(100).get(),
+    A.db.collection('skillup_reports').orderBy('created_at','desc').limit(100).get()
+   ]);
+   postsEl.replaceChildren();reportsEl.replaceChildren();
+   if(postSnap.empty)postsEl.textContent='No community posts found.';
+   postSnap.forEach(doc=>{
+    const d=doc.data(),el=document.createElement('article');el.className='item';
+    el.innerHTML='<strong>'+esc(d.display_name||d.author_name||d.user_id||'Learner')+'</strong> · '+esc(d.moderation_status||'visible')+'<p>'+esc(d.text)+'</p><div class="row"></div>';
+    const actions=el.querySelector('.row');
+    const toggle=document.createElement('button');toggle.className='btn light';toggle.textContent=d.moderation_status==='hidden'?'Restore post':'Hide post';
+    toggle.onclick=async()=>{toggle.disabled=true;try{await doc.ref.update({moderation_status:d.moderation_status==='hidden'?'visible':'hidden',moderated_by:uid,moderated_at:new Date().toISOString()});await load();}catch(e){say('Could not update post: '+e.message);}finally{toggle.disabled=false;}};
+    const remove=document.createElement('button');remove.className='btn danger';remove.textContent='Delete post';
+    remove.onclick=async()=>{if(!confirm('Permanently delete this post?'))return;try{await doc.ref.delete();await load();}catch(e){say('Could not delete post: '+e.message);}};
+    actions.append(toggle,remove);postsEl.append(el);
+   });
+   if(reportSnap.empty)reportsEl.textContent='No reports submitted.';
+   reportSnap.forEach(doc=>{
+    const d=doc.data(),el=document.createElement('article');el.className='item';
+    el.innerHTML='<strong>Report · '+esc(d.status||'new')+'</strong><p>'+esc(d.reason||'No reason supplied')+'</p><small>Post: '+esc(d.post_id)+'</small>';
+    const done=document.createElement('button');done.className='btn';done.textContent='Mark reviewed';
+    done.onclick=async()=>{try{await doc.ref.update({status:'reviewed',reviewed_by:uid,reviewed_at:new Date().toISOString()});await load();}catch(e){say('Could not update report: '+e.message);}};
+    el.append(done);reportsEl.append(el);
+   });
+  }
+  await load();
+ }catch(e){say(e.message||'Unable to open mentor dashboard.');}
+})();
+</script></body></html>

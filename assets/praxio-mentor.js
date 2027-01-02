@@ -190,6 +190,12 @@ function dragHandle(handle){
   if(moved){skipClick=true;remember()}
   if(handle.hasPointerCapture(e.pointerId))handle.releasePointerCapture(e.pointerId);
   restorePosition();
+  // Mobile browsers may retarget the compatibility click after releasing
+  // capture. Activate a stationary touch/pen release explicitly, never a
+  // cancelled pointer or a drag. Delay until the current event finishes.
+  if(!moved&&e.type==="pointerup"&&handle===launcher&&(e.pointerType==="touch"||e.pointerType==="pen")){
+   skipClick=true; e.preventDefault();setTimeout(()=>{if(panel.hidden)open()},0);
+  }
  }
  handle.addEventListener("pointerup",finish);
  handle.addEventListener("pointercancel",finish);

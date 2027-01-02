@@ -1,0 +1,25 @@
+name: Praxio mentor mobile interaction
+on:
+  pull_request:
+    paths:
+      - 'assets/praxio-mentor.js'
+      - 'assets/study-academic.js'
+      - 'assets/daily-topic-metadata.js'
+      - 'tests/praxio-mentor*'
+      - '.github/workflows/praxio-mentor-mobile.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mentor-mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/praxio-mentor.test.cjs
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/praxio-mentor-mobile.cjs

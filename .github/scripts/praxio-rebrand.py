@@ -16,7 +16,7 @@ DISPLAY = {"alt", "title", "aria-label", "aria-description", "placeholder"}
 META = {"description", "application-name", "apple-mobile-web-app-title", "og:title", "og:description", "og:site_name", "twitter:title", "twitter:description"}
 SKIP = {"script", "style", "code", "pre", "textarea"}
 RUNTIME = '<script defer src="/assets/praxio-branding.js?v=20270101-2"></script>'
-MENTOR = '<script defer src="/assets/praxio-mentor.js?v=20270102-2"></script>'
+MENTOR = '<script defer src="/assets/praxio-mentor.js?v=20270102-3"></script>'
 LOGOS = {
     "skillup-logo-exact.webp": "/assets/praxio-mark.webp",
     "skillup-logo.png": "/assets/praxio-mark-512.png",

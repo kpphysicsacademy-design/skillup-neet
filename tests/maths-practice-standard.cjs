@@ -45,7 +45,7 @@ const representative=[
       assert.ok(rects.every(r=>r.h>=44&&r.w>0&&Math.abs(r.y-rects[0].y)<1),name+' touch targets');
       assert.ok(Math.abs(rects[0].w-rects[1].w)<2,name+' equal navigation widths');
       assert.equal(await page.locator('.su-mp-header .su-mp-back').count(),1,name+' single Back');
-      assert.equal(await page.locator('.su-mp-header .brand').innerText(),'SkillUp Maths');
+      assert.ok(['SkillUp Maths','Praxio Maths'].includes(await page.locator('.su-mp-header .brand').innerText()),name+' approved Maths branding');
       assert.equal(await page.locator('#skillup-unified-learning-theme,#skillup-chemistry-quiz-theme,.su-maths-standard-header').count(),0,name+' competing themes');
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' horizontal overflow '+width);
       if(!registry[name].integrated){

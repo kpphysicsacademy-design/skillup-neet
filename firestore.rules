@@ -73,43 +73,49 @@ service cloud.firestore {
       allow delete: if ownExisting();
     }
 
-    // Community posts are readable by authenticated learners.
-    // Only the author can edit/delete their own post.
+    // SkillUp Main Community is private: only joined members can access activity.
+    function mainCommunityMember() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/skillup_communities/skillup-main/members/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/skillup_communities/skillup-main/members/$(request.auth.uid)).data.user_id == request.auth.uid;
+    }
+
+    // Community posts and all nested activity are restricted to joined members.
     match /skillup_posts/{postId} {
-      allow read: if signedIn();
-      allow create: if ownNew() &&
+      allow read: if mainCommunityMember();
+      allow create: if mainCommunityMember() && ownNew() &&
         request.resource.data.keys().hasAll(['user_id', 'text', 'type', 'created_at']) &&
         request.resource.data.text is string &&
         request.resource.data.type is string;
-      allow update: if signedIn() &&
+      allow update: if mainCommunityMember() &&
         resource.data.user_id == request.auth.uid &&
         request.resource.data.user_id == resource.data.user_id &&
         request.resource.data.created_at == resource.data.created_at;
-      allow delete: if signedIn() && resource.data.user_id == request.auth.uid;
+      allow delete: if mainCommunityMember() && resource.data.user_id == request.auth.uid;
 
       match /likes/{uid} {
-        allow read: if signedIn();
-        allow create: if signedIn() && uid == request.auth.uid &&
+        allow read: if mainCommunityMember();
+        allow create: if mainCommunityMember() && uid == request.auth.uid &&
           request.resource.data.user_id == request.auth.uid;
-        allow delete: if signedIn() && uid == request.auth.uid;
+        allow delete: if mainCommunityMember() && uid == request.auth.uid;
         allow update: if false;
       }
 
       match /comments/{commentId} {
-        allow read: if signedIn();
-        allow create: if signedIn() &&
+        allow read: if mainCommunityMember();
+        allow create: if mainCommunityMember() &&
           request.resource.data.user_id == request.auth.uid &&
           request.resource.data.text is string;
-        allow update: if signedIn() && resource.data.user_id == request.auth.uid &&
+        allow update: if mainCommunityMember() && resource.data.user_id == request.auth.uid &&
           request.resource.data.user_id == resource.data.user_id;
-        allow delete: if signedIn() && resource.data.user_id == request.auth.uid;
+        allow delete: if mainCommunityMember() && resource.data.user_id == request.auth.uid;
       }
 
       match /saves/{uid} {
-        allow read: if signedIn() && uid == request.auth.uid;
-        allow create: if signedIn() && uid == request.auth.uid &&
+        allow read: if mainCommunityMember() && uid == request.auth.uid;
+        allow create: if mainCommunityMember() && uid == request.auth.uid &&
           request.resource.data.user_id == request.auth.uid;
-        allow delete: if signedIn() && uid == request.auth.uid;
+        allow delete: if mainCommunityMember() && uid == request.auth.uid;
         allow update: if false;
       }
     }
@@ -135,7 +141,7 @@ service cloud.firestore {
     // Reports may be submitted by signed-in users.
     // Reports are not readable from the client.
     match /skillup_reports/{reportId} {
-      allow create: if signedIn() &&
+      allow create: if mainCommunityMember() &&
         request.resource.data.keys().hasAll(['reported_by', 'post_id']) &&
         request.resource.data.reported_by == request.auth.uid &&
         request.resource.data.post_id is string;
@@ -144,7 +150,8 @@ service cloud.firestore {
 
     // Learning communities.
     match /skillup_communities/{communityId} {
-      allow read: if signedIn();
+      allow get: if signedIn();
+      allow list: if false;
 
       allow create: if signedIn() &&
         request.resource.data.owner_id == request.auth.uid &&
@@ -169,11 +176,16 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.owner_id == request.auth.uid;
 
       match /members/{uid} {
-        allow read: if signedIn();
+        allow get: if signedIn() && uid == request.auth.uid;
+        allow list: if false;
         allow create: if signedIn() && uid == request.auth.uid &&
           request.resource.data.user_id == request.auth.uid &&
           (
-            request.resource.data.role == 'member' ||
+            (
+              request.resource.data.role == 'member' &&
+              getAfter(/databases/$(database)/documents/skillup_communities/$(communityId)).data.member_count ==
+                get(/databases/$(database)/documents/skillup_communities/$(communityId)).data.member_count + 1
+            ) ||
             (
               request.resource.data.role == 'owner' &&
               get(/databases/$(database)/documents/skillup_communities/$(communityId)).data.owner_id == request.auth.uid
